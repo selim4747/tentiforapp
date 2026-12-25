@@ -1,48 +1,24 @@
 /* TentiforApp servis çalışanı — sayfa ve veri önce ağdan (yavaşsa son kopya), sürümlü dosyalar önbellekten.
    Yeni bir sürüm yayınlanınca sayfalar kendiliğinden yenilenir; eski kopya yalnızca çevrimdışı ya da yavaş ağda kullanılır. */
-const ONBELLEK = "tentiforapp-c2d1a5b3907a";
+const ONBELLEK = "tentiforapp-dc29a8ed212e";
 /* Hesap kütüphanesi burada yok: yalnızca hesabı kullanan indirir (ilk kullanımda önbelleğe girer). */
 const ILK = [
   "./",
   "index.html",
   "favicon.ico",
-  "css/style.css?v=7351dc6fda1a",
-  "css/v65.css?v=c2d1a5b3907a",
   "veri.json",
-  "js/paket-1.js?v=c2d1a5b3907a",
-  "js/paket-2.js?v=c2d1a5b3907a",
-  "js/paket-3.js?v=c2d1a5b3907a",
-  "js/paket-4.js?v=c2d1a5b3907a",
   "manifest.webmanifest",
   "ikon/ikon-192.png",
   "yazitipi/karla-normal-400-latin.woff2",
-  "js/core/24-arsiv-mantigi.js?v=c2d1a5b3907a",
-  "js/engine/user-universe-secret-identities.js?v=c2d1a5b3907a",
-  "js/engine/88-v46-yenilikler.js?v=c2d1a5b3907a",
-  "js/engine/92-v51-dashboard.js?v=c2d1a5b3907a",
-  "js/core/93-offline-queue.js?v=c2d1a5b3907a",
-  "js/core/94-cakisma.js?v=c2d1a5b3907a",
-  "js/engine/91-v473-uyelik.js?v=c2d1a5b3907a",
-  "js/engine/evren-harita-zaman-cizelgesi.js?v=c2d1a5b3907a",
-  "js/engine/seo-meta.js?v=c2d1a5b3907a",
-  "js/engine/free-universe-cleanup-6313.js?v=c2d1a5b3907a",
-  "js/engine/profile-sharing-6313.js?v=c2d1a5b3907a",
-  "js/engine/secure-sharing.js?v=c2d1a5b3907a",
-  "js/core/54-v54-olgunlastirma.js?v=c2d1a5b3907a",
-  "js/arayuz/32-ux-642.js?v=c2d1a5b3907a",
-  "js/arayuz/33-ux-644.js?v=c2d1a5b3907a",
-  "js/arayuz/34-ux-645.js?v=c2d1a5b3907a",
-  "js/core/100-v60-native.js?v=c2d1a5b3907a",
-  "js/core/110-v62-platform.js?v=c2d1a5b3907a",
-  "js/core/120-mobil-ambiyans-uretim-aliskanlik.js?v=c2d1a5b3907a",
-  "js/core/125-live-site-bootstrap.js?v=c2d1a5b3907a",
-  "js/engine/101-v61-universe.js?v=615",
-  "js/core/99-v50-mobil.js?v=c2d1a5b3907a",
-  "js/core/v65-offline-sync-center.js?v=c2d1a5b3907a",
-  "js/engine/v65-universe-navigation.js?v=c2d1a5b3907a",
-  "js/engine/v65-universe-publication-check.js?v=c2d1a5b3907a",
-  "css/terminal.css?v=c2d1a5b3907a",
-  "js/engine/tentifor-terminal.js?v=c2d1a5b3907a"
+  "css/v65.css?v=dc29a8ed212e",
+  "js/core/125-live-site-bootstrap.js?v=dc29a8ed212e",
+  "css/style.css?v=7351dc6fda1a",
+  "css/terminal.css?v=dc29a8ed212e",
+  "js/paket-1.js?v=dc29a8ed212e",
+  "js/paket-2.js?v=dc29a8ed212e",
+  "js/paket-3.js?v=dc29a8ed212e",
+  "js/paket-4.js?v=dc29a8ed212e",
+  "js/paket-5.js?v=dc29a8ed212e",
 ];
 
 self.addEventListener("message", function (e) {

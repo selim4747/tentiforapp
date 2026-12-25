@@ -343,8 +343,7 @@ if (updateBundle.slice(quickStartBundleRange.start, quickStartBundleRange.end) !
 }
 fs.writeFileSync(updateBundlePath, updateBundle, 'utf8');
 
-// Paket-4 sonrasındaki klasik scriptleri tek indirilebilir pakette tut; kaynaklar
-// ayrı script elementleri olarak çalıştırılarak mevcut global scope ve sıraya sadık kalır.
+// Paket-4 sonrasındaki klasik scriptleri tek statik dosyada, özgün yükleme sırasıyla birleştir.
 const POST_PAKET_SCRIPTS = [
   "js/core/24-arsiv-mantigi.js",
   "js/engine/kanon-gizli-kimlikler-6314.js",
@@ -353,6 +352,8 @@ const POST_PAKET_SCRIPTS = [
   "js/core/95-offline-transport.js",
   "js/core/94-cakisma.js",
   "js/engine/88-v46-yenilikler.js",
+  "js/engine/89-v47-ic-evren.js",
+  "js/engine/90-v472-ic-sinir.js",
   "js/engine/91-v473-uyelik.js",
   "js/engine/moderasyon-karantina.js",
   "js/engine/okuma-serisi-gorevler.js",
@@ -398,17 +399,25 @@ const scriptPayloads = POST_PAKET_SCRIPTS.map((relative) => {
   if (!fs.existsSync(sourcePath)) throw new Error(`Paket script kaynağı bulunamadı: ${relative}`);
   return fs.readFileSync(sourcePath, 'utf8');
 });
-const bundleBody = `(function(){\nconst labels=${JSON.stringify(POST_PAKET_SCRIPTS)};\nconst sources=${JSON.stringify(scriptPayloads)};\nvoid labels;\nfor(const source of sources){const script=document.createElement('script');script.textContent=source;document.head.appendChild(script)}\n})();\n`;
+const bundleBody = POST_PAKET_SCRIPTS.map((relative, index) => {
+  const source = scriptPayloads[index].replace(/\s+$/, '');
+  return `${index ? ';\n' : ''}/* === ${relative} === */\n${source}`;
+}).join('') + '\n;\n';
 fs.writeFileSync(bundleScriptsPath, bundleBody, 'utf8');
 const package4Tag = /<script\s+src=["']js\/paket-4\.js[^"']*["']><\/script>/;
-if (!package4Tag.test(indexForScripts)) throw new Error('index.html paket-4 scripti bulunamadı; paket üretimi durduruldu.');
-// Idempotently replace either individual source tags or a previous paket-5 reference.
 const bundledNames = new Set(POST_PAKET_SCRIPTS);
-indexForScripts = indexForScripts.replace(/<script\b[^>]*src=["']([^"']+)["'][^>]*><\/script>/gi, (tag, src) => {
-  const clean = src.split('?')[0];
-  return bundledNames.has(clean) || clean === 'js/paket-5.js' ? '' : tag;
-});
-indexForScripts = indexForScripts.replace(package4Tag, (tag) => tag + '\n<script src="js/paket-5.js?v=build"></script>');
+function addStaticPackageReference(html, label) {
+  if (!package4Tag.test(html)) throw new Error(`${label} paket-4 scripti bulunamadı; paket üretimi durduruldu.`);
+  let result = html.replace(/<script\b[^>]*src=["']([^"']+)["'][^>]*><\/script>/gi, (tag, src) => {
+    const clean = src.split('?')[0];
+    return bundledNames.has(clean) || clean === 'js/paket-5.js' ? '' : tag;
+  });
+  if (!/src=["']js\/paket-5\.js(?:\?|["'])/.test(result)) {
+    result = result.replace(package4Tag, (tag) => `${tag}\n<script src="js/paket-5.js?v=build"></script>`);
+  }
+  return result.replace(/\n{3,}/g, '\n\n');
+}
+indexForScripts = addStaticPackageReference(indexForScripts, 'index.html');
 indexForScripts = indexForScripts.replace(/\n{3,}/g, '\n\n');
 fs.writeFileSync(indexPathForScripts, indexForScripts, 'utf8');
 
@@ -500,7 +509,7 @@ function hashGirdisi(relative) {
   if (relative === 'index.html') {
     content = Buffer.from(content.toString('utf8')
       .replace(/<meta name="tentifor-paket" content="[^"]*">/, '<meta name="tentifor-paket" content="<paket>">')
-      .replace(/((?:js|css)\/(?!style\.css\?v=|engine\/101-v61-universe\.js\?v=)[^"'\s?]+\?v=)[^"'&\s]+/g, '$1<paket>'));
+      .replace(/((?:js|css)\/(?!style\.css\?v=)[^"'\s?]+\?v=)[^"'&\s]+/g, '$1<paket>'));
   }
   paketHash.update(relative).update('\0').update(content).update('\0');
 }
@@ -538,7 +547,7 @@ if (fs.existsSync(swPath)) {
     `const ONBELLEK = "tentiforapp-${karma}";`
   );
   swIcerik = swIcerik.replace(/css\/style\.css\?v=[^"'\s]+/g, `css/style.css?v=${cssHash}`);
-  swIcerik = swIcerik.replace(/((?:js|css)\/(?!style\.css\?v=|engine\/101-v61-universe\.js\?v=)[^"'\s?]+\?v=)[^"'&\s]+/g, `$1${karma}`);
+  swIcerik = swIcerik.replace(/((?:js|css)\/(?!style\.css\?v=)[^"'\s?]+\?v=)[^"'&\s]+/g, `$1${karma}`);
   fs.writeFileSync(swPath, swIcerik, 'utf-8');
   console.log(`✓ sw.js önbellek anahtarı güncellendi (tentiforapp-${karma})`);
 }
@@ -557,13 +566,35 @@ if (fs.existsSync(indexPath)) {
       `<meta name="tentifor-surum" content="${veri.surum || '4.6.1'}">`
     );
   }
-  indexIcerik = indexIcerik.replace(/((?:js|css)\/(?!style\.css\?v=|engine\/101-v61-universe\.js\?v=)[^"'\s?]+\?v=)[^"'&\s]+/g, `$1${karma}`);
-  indexIcerik = indexIcerik.replace(/js\/engine\/101-v61-universe\.js\?v=[^"']+/g, 'js/engine/101-v61-universe.js?v=615');
+  indexIcerik = indexIcerik.replace(/((?:js|css)\/(?!style\.css\?v=)[^"'\s?]+\?v=)[^"'&\s]+/g, `$1${karma}`);
   indexIcerik = indexIcerik.replace(/css\/style\.css\?v=[^"']+/g, `css/style.css?v=${cssHash}`);
-  indexIcerik = indexIcerik.replace(/js\/arayuz\/33-ux-644\.js(?:\?v=[^"']+)?/g, `js/arayuz/33-ux-644.js?v=${karma}`);
-  indexIcerik = indexIcerik.replace(/js\/arayuz\/34-ux-645\.js(?:\?v=[^"']+)?/g, `js/arayuz/34-ux-645.js?v=${karma}`);
   fs.writeFileSync(indexPath, indexIcerik, 'utf-8');
   console.log(`✓ index.html meta paketi güncellendi (${karma})`);
+}
+
+// Service Worker'ın JS/CSS precache URL'leri index'in gerçekten yüklediği
+// dosyalardan türetilir; diğer başlangıç varlıkları mevcut sırada korunur.
+if (fs.existsSync(swPath) && fs.existsSync(indexPath)) {
+  const indexIcerik = fs.readFileSync(indexPath, 'utf8');
+  const indexAssets = [];
+  for (const match of indexIcerik.matchAll(/<(script|link)\b[^>]*>/gi)) {
+    const tag = match[0];
+    const attr = match[1].toLowerCase() === 'script' ? 'src' : 'href';
+    const url = tag.match(new RegExp(`\\b${attr}=["']([^"']+)["']`, 'i'))?.[1];
+    if (!url || !/^(?:js|css)\/.+\.(?:js|css)(?:\?|$)/.test(url)) continue;
+    if (!url.includes('?v=')) throw new Error(`Sürümsüz uygulama asset’i index.html içinde: ${url}`);
+    indexAssets.push(url);
+  }
+  const assetUrls = [...new Set([...indexAssets, `css/terminal.css?v=${karma}`])];
+  let swIcerik = fs.readFileSync(swPath, 'utf8');
+  const ilkMatch = swIcerik.match(/const ILK\s*=\s*\[([\s\S]*?)\];/);
+  if (!ilkMatch) throw new Error('sw.js ILK precache listesi bulunamadı; paket üretimi durduruldu.');
+  const oldUrls = [...ilkMatch[1].matchAll(/["']([^"']+)["']/g)].map((item) => item[1]);
+  const nonAssetUrls = oldUrls.filter((url) => !/^(?:js|css)\//.test(url));
+  const allUrls = [...new Set([...nonAssetUrls, ...assetUrls])];
+  const newList = `const ILK = [\n${allUrls.map((url) => `  ${JSON.stringify(url)},`).join('\n')}\n];`;
+  swIcerik = swIcerik.replace(/const ILK\s*=\s*\[[\s\S]*?\];/, newList);
+  fs.writeFileSync(swPath, swIcerik, 'utf8');
 }
 
 // 5. Capacitor kabuk için www dizinini senkronize et
@@ -789,6 +820,45 @@ if (fs.existsSync(wwwDir)) {
 }
 if (fs.existsSync(path.join(distDir, 'sitemap.xml'))) {
   fs.copyFileSync(path.join(distDir, 'sitemap.xml'), path.join(ROOT_DIR, 'sitemap.xml'));
+}
+
+function deduplicateCriticalFonts(html) {
+  return html.replace(/(<style\b[^>]*\bid=["']kritikCss["'][^>]*>)([\s\S]*?)(<\/style>)/gi, (_match, open, css, close) => {
+    const seen = new Set();
+    const cleaned = css.replace(/@font-face\s*\{[^{}]*\}/g, (face) => {
+      const signature = face.replace(/\s+/g, ' ').trim();
+      if (seen.has(signature)) return '';
+      seen.add(signature);
+      return face;
+    });
+    return `${open}${cleaned}${close}`;
+  });
+}
+
+function collectHtmlFiles(directory, output = []) {
+  if (!directory || !fs.existsSync(directory)) return output;
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    if (entry.name === '.git' || entry.name === 'node_modules') continue;
+    const full = path.join(directory, entry.name);
+    if (entry.isDirectory()) collectHtmlFiles(full, output);
+    else if (entry.isFile() && entry.name.toLowerCase().endsWith('.html')) output.push(full);
+  }
+  return output;
+}
+
+const htmlTargets = new Set([
+  ...collectHtmlFiles(ROOT_DIR),
+  ...collectHtmlFiles(distDir),
+  ...collectHtmlFiles(wwwDir)
+]);
+for (const file of htmlTargets) {
+  let html = fs.readFileSync(file, 'utf8');
+  if (package4Tag.test(html)) html = addStaticPackageReference(html, path.relative(ROOT_DIR, file));
+  html = html.replace(/<meta name="tentifor-paket" content="[^"]*">/g, `<meta name="tentifor-paket" content="${karma}">`);
+  html = html.replace(/((?:js|css)\/[^"'\s?]+\?v=)[^"'&\s]+/g, `$1${karma}`);
+  html = html.replace(/css\/style\.css\?v=[^"'&\s]+/g, `css/style.css?v=${cssHash}`);
+  html = deduplicateCriticalFonts(html).replace(/[ \t]+$/gm, '');
+  if (html !== fs.readFileSync(file, 'utf8')) fs.writeFileSync(file, html, 'utf8');
 }
 console.log(`✓ ${routeCount} public SEO sayfası ve yalnızca açık rotaları içeren sitemap üretildi`);
 console.log('✓ dist üretim dizini senkronize edildi (Cloudflare Pages uyumlu)');

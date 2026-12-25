@@ -186,7 +186,7 @@
     turler: AMBIENCE_TYPES,
     aktifTur: function () { return currentType; },
     aktifMi: function () { return currentType !== 'kapali'; },
-    
+
     etiket: function () {
       var item = AMBIENCE_TYPES.find(function (x) { return x.id === currentType; });
       return item ? item.ikon + ' ' + item.ad : 'Ambiyans';
@@ -683,7 +683,7 @@
       ambBtn.setAttribute('aria-label', 'Ambiyans değiştir');
       ambBtn.className = 'ses-ambiyans-btn';
       ambBtn.textContent = TentiforAmbiyans.etiket();
-      
+
       // Hız butonunun soluna yerleştir
       var hizBtn = dugmeler.querySelector('[data-dinle="hiz"]');
       if (hizBtn) dugmeler.insertBefore(ambBtn, hizBtn);

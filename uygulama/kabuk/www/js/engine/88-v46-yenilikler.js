@@ -149,28 +149,8 @@
     perde.hidden = false;
   };
 
-  function v47IcEvrenYukle() {
-    if (document.querySelector('script[data-v47]')) return;
-    const s = document.createElement('script');
-    s.src = 'js/engine/89-v47-ic-evren.js?v=6314';
-    s.defer = true;
-    s.setAttribute('data-v47', '1');
-    document.head.appendChild(s);
-  }
-
-  function v472IcSinirYukle() {
-    if (document.querySelector('script[data-v472]')) return;
-    const s = document.createElement('script');
-    s.src = 'js/engine/90-v472-ic-sinir.js?v=472';
-    s.defer = true;
-    s.setAttribute('data-v472', '1');
-    document.head.appendChild(s);
-  }
-
   function baslat() {
     supabaseYukOnleyici();
-    v47IcEvrenYukle();
-    v472IcSinirYukle();
     setInterval(senSayfasiAyarEkle, 500);
     window.addEventListener('hashchange', () => {
 
