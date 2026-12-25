@@ -8,7 +8,8 @@ const index = fs.readFileSync(`${root}index.html`, 'utf8');
 const sql = fs.readFileSync(`${root}supabase/kurulum.sql`, 'utf8');
 const css = fs.readFileSync(`${root}css/style.css`, 'utf8');
 
-assert.match(index, /js\/core\/54-v54-olgunlastirma\.js/);
+assert.match(index, /js\/paket-5\.js/);
+assert.ok(fs.readFileSync(`${root}js/paket-5.js`, 'utf8').includes('js/core/54-v54-olgunlastirma.js'));
 assert.match(moduleText, /Bildirimler/);
 assert.match(moduleText, /data-v54-bildirim-filtre/);
 assert.match(moduleText, /data-v54-bildirim-okundu/);

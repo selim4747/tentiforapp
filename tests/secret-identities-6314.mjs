@@ -112,8 +112,8 @@ const loader = read('js/admin/65-yonetici-yukle.js');
 const index = read('index.html');
 assert.match(loader, /js\/admin\/86-gizli-kisilik-6314\.js/);
 assert.match(loader, /yoneticiGizliKisilikHazir/);
-assert.ok(index.indexOf('js/paket-3.js') < index.indexOf('js/engine/kanon-gizli-kimlikler-6314.js'),
-  'Kanon renderer karakter açıcı paketinden sonra yüklenmeli');
+assert.ok(index.indexOf('js/paket-3.js') < index.indexOf('js/paket-5.js'), 'Kanon kimlik renderer paket-5 içinde yüklenmeli');
+assert.ok(read('js/paket-5.js').includes('js/engine/kanon-gizli-kimlikler-6314.js'));
 assert.match(read('js/core/24-arsiv-mantigi.js'), /kanonKimlikListedeGorunur/);
 assert.match(read('js/engine/44-evrenler.js'), /kanonKimlikEvrenGorunur/);
 assert.match(read('js/arsiv/63-okuma-rozet.js'), /kanonKimlikRozetKazanabilir/);

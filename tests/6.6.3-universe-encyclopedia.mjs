@@ -266,7 +266,7 @@ assert.match(builderSource, /page && page\.eser/, 'existing editor receives real
 assert.match(builderSource, /data-tf65-check/, 'builder retains manual check control');
 assert.ok(builder.includes("'function evrenAnsiklopediTemizle(a)'"), 'build script synchronizes the sanitizer into paket-3');
 assert.ok(bundle.includes('function evrenAnsiklopediTemizle(a)'), 'served bundle contains the encyclopedia sanitizer after build');
-assert.ok(index.includes('js/engine/104-evren-ansiklopedi.js'), 'app shell loads the encyclopedia editor');
+assert.ok(index.includes('js/paket-5.js') && fs.readFileSync('js/paket-5.js', 'utf8').includes('js/engine/104-evren-ansiklopedi.js'), 'app shell bundles the encyclopedia editor');
 assert.ok(runner.includes('tests/6.6.3-universe-encyclopedia.mjs'), 'unit regression is registered in the full test runner');
 world.ansiklopediMaddeleri = Array.from({ length: 300 }, (_, index) => ({ id: `limit-${index}`, tur: 'diger', baslik: `Etkin madde ${index}`, durum: 'taslak' }));
 world.ansiklopediSilinenMaddeler = [{ id: 'restore-at-limit', tur: 'diger', baslik: 'Geri yüklenecek', durum: 'taslak' }];

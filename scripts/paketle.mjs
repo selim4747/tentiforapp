@@ -343,6 +343,75 @@ if (updateBundle.slice(quickStartBundleRange.start, quickStartBundleRange.end) !
 }
 fs.writeFileSync(updateBundlePath, updateBundle, 'utf8');
 
+// Paket-4 sonrasındaki klasik scriptleri tek indirilebilir pakette tut; kaynaklar
+// ayrı script elementleri olarak çalıştırılarak mevcut global scope ve sıraya sadık kalır.
+const POST_PAKET_SCRIPTS = [
+  "js/core/24-arsiv-mantigi.js",
+  "js/engine/kanon-gizli-kimlikler-6314.js",
+  "js/engine/user-universe-secret-identities.js",
+  "js/core/93-offline-queue.js",
+  "js/core/95-offline-transport.js",
+  "js/core/94-cakisma.js",
+  "js/engine/88-v46-yenilikler.js",
+  "js/engine/91-v473-uyelik.js",
+  "js/engine/moderasyon-karantina.js",
+  "js/engine/okuma-serisi-gorevler.js",
+  "js/engine/arsivci-analitik-gizlilik.js",
+  "js/engine/kesif-kisisellestirme.js",
+  "js/engine/evren-kurucu-calisma-alani.js",
+  "js/engine/evren-gorsel-varlik.js",
+  "js/engine/evren-harita-zaman-cizelgesi.js",
+  "js/engine/takip-akisi-topluluk.js",
+  "js/engine/kisisel-arsiv-araclari.js",
+  "js/engine/kesif-kullanici-profili.js",
+  "js/engine/seo-meta.js",
+  "js/engine/secure-sharing.js",
+  "js/engine/free-universe-cleanup-6313.js",
+  "js/engine/profile-sharing-6313.js",
+  "js/admin/75-kanon-evren-yetki.js",
+  "js/engine/92-v51-dashboard.js",
+  "js/core/99-v50-mobil.js",
+  "js/core/54-v54-olgunlastirma.js",
+  "js/core/100-v60-native.js",
+  "js/core/110-v62-platform.js",
+  "js/core/120-mobil-ambiyans-uretim-aliskanlik.js",
+  "js/engine/101-v61-universe.js",
+  "js/engine/102-icerik-alim.js",
+  "js/engine/sira-6316.js",
+  "js/engine/tentifor-terminal.js",
+  "js/arayuz/30-ux-iyilestirmeleri.js",
+  "js/arayuz/31-ux-64.js",
+  "js/arayuz/32-ux-642.js",
+  "js/arayuz/33-ux-644.js",
+  "js/arayuz/34-ux-645.js",
+  "js/core/v65-offline-sync-center.js",
+  "js/engine/v65-universe-navigation.js",
+  "js/engine/v65-universe-publication-check.js",
+  "js/engine/103-evren-ozel-varliklar.js",
+  "js/engine/104-evren-ansiklopedi.js"
+];
+const bundleScriptsPath = path.join(ROOT_DIR, 'js/paket-5.js');
+const indexPathForScripts = path.join(ROOT_DIR, 'index.html');
+let indexForScripts = fs.readFileSync(indexPathForScripts, 'utf8');
+const scriptPayloads = POST_PAKET_SCRIPTS.map((relative) => {
+  const sourcePath = path.join(ROOT_DIR, relative);
+  if (!fs.existsSync(sourcePath)) throw new Error(`Paket script kaynağı bulunamadı: ${relative}`);
+  return fs.readFileSync(sourcePath, 'utf8');
+});
+const bundleBody = `(function(){\nconst labels=${JSON.stringify(POST_PAKET_SCRIPTS)};\nconst sources=${JSON.stringify(scriptPayloads)};\nvoid labels;\nfor(const source of sources){const script=document.createElement('script');script.textContent=source;document.head.appendChild(script)}\n})();\n`;
+fs.writeFileSync(bundleScriptsPath, bundleBody, 'utf8');
+const package4Tag = /<script\s+src=["']js\/paket-4\.js[^"']*["']><\/script>/;
+if (!package4Tag.test(indexForScripts)) throw new Error('index.html paket-4 scripti bulunamadı; paket üretimi durduruldu.');
+// Idempotently replace either individual source tags or a previous paket-5 reference.
+const bundledNames = new Set(POST_PAKET_SCRIPTS);
+indexForScripts = indexForScripts.replace(/<script\b[^>]*src=["']([^"']+)["'][^>]*><\/script>/gi, (tag, src) => {
+  const clean = src.split('?')[0];
+  return bundledNames.has(clean) || clean === 'js/paket-5.js' ? '' : tag;
+});
+indexForScripts = indexForScripts.replace(package4Tag, (tag) => tag + '\n<script src="js/paket-5.js?v=build"></script>');
+indexForScripts = indexForScripts.replace(/\n{3,}/g, '\n\n');
+fs.writeFileSync(indexPathForScripts, indexForScripts, 'utf8');
+
 // 2. Paket karması hesapla. Tarih kullanılmaz; aynı girdiler aynı cache adını üretir.
 syncTerminalRoutes(ROOT_DIR);
 const navigationSource = fs.readFileSync(path.join(ROOT_DIR, 'js/arayuz/18-gezinme.js'), 'utf8');

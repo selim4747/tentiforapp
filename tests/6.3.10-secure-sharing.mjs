@@ -93,8 +93,10 @@ assert.doesNotMatch(client, /\.innerHTML\s*=/, 'user/share content must be rende
 assert.ok(androidPackage.dependencies['@capacitor/share'], 'Capacitor Share plugin must be installed for Android');
 assert.match(nativeWrapper, /Share\.share/, 'native wrapper must invoke the Capacitor Share plugin');
 assert.match(seoClient, /announcePublicItem\(item, meta\)/, 'share controls receive only SEO-verified public records');
-assert.match(index, /js\/engine\/secure-sharing\.js/);
-assert.match(sw, /js\/engine\/secure-sharing\.js/);
-assert.match(index, /js\/engine\/seo-meta\.js[\s\S]*?js\/engine\/secure-sharing\.js/);
+assert.match(index, /js\/paket-5\.js/);
+const packagedSources = fs.readFileSync('js/paket-5.js', 'utf8');
+assert.ok(packagedSources.includes('js/engine/secure-sharing.js') && packagedSources.includes('js/engine/seo-meta.js'));
+assert.match(sw, /js\/paket-5\.js/);
+assert.ok(packagedSources.indexOf('js/engine/seo-meta.js') < packagedSources.indexOf('js/engine/secure-sharing.js'), 'SEO module remains before secure sharing module in paket-5');
 
 console.log('6.3.10 secure sharing: PASS (public-only tokens, expiry/revoke, owner history, bounded aggregate metrics, native/clipboard fallback, privacy and version contracts)');

@@ -17,6 +17,7 @@ for (const marker of [
   'data-tf51-offline',
 ]) assert(module.includes(marker), `missing 5.1 feature: ${marker}`);
 
-assert.match(index, /js\/engine\/92-v51-dashboard\.js\?v=[a-f0-9]+/);
+assert.match(index, /js\/paket-5\.js\?v=[a-f0-9]+/);
+assert.ok(fs.readFileSync('js/paket-5.js', 'utf8').includes('js/engine/92-v51-dashboard.js'));
 assert.equal(data.surum, pkg.version);
 console.log('5.1 dashboard feature assertions: PASS');
