@@ -627,7 +627,7 @@ declare
   y text;
   ilk boolean;
 begin
-  if not public.yonetici_mi() then raise exception 'yetki yok'; end if;
+  if not public.tam_yonetici_mi() then raise exception 'yetki yok'; end if;
 
   for y in select jsonb_object_keys(coalesce(p->'banka', '{}')) loop
     if not exists (select 1 from public.yaris_tanim where yaris = y) and y <> 'gunun_kelimesi' then continue; end if;
@@ -3117,7 +3117,13 @@ alter table public.yayindaki_evrenler add column if not exists kanon boolean not
 create or replace function public.yayin_kanon(p_token text, p_slug text, p_kanon boolean) returns boolean
 language plpgsql security definer set search_path = '' as $$
 begin
-  if not (public.tam_yonetici_mi() or public.moderator_kanon_dogrula(p_token, coalesce(p_kanon, false))) then raise exception 'yetki yok'; end if;
+  if not public.tam_yonetici_mi() then
+    if exists (select 1 from public.yayindaki_evrenler where slug = p_slug and kanon) then
+      if not public.moderator_kanon_dogrula(p_token, true) then raise exception 'yetki yok'; end if;
+    elsif not public.moderator_kanon_dogrula(p_token, coalesce(p_kanon, false)) then
+      raise exception 'yetki yok';
+    end if;
+  end if;
   update public.yayindaki_evrenler set kanon = coalesce(p_kanon, false) where slug = p_slug;
   return found;
 end;

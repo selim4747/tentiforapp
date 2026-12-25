@@ -12,5 +12,6 @@ assert.match(migration, /profil_arama_gorunur boolean not null default true/);
 assert.match(module, /c\.rpc\('kesif_ara'/);
 assert.match(module, /c\.rpc\('public_kullanici_profili'/);
 assert.match(module, /c\.rpc\('takip_et'/);
-assert.match(index, /js\/engine\/kesif-kullanici-profili\.js\?v=/);
+assert.match(index, /js\/paket-5\.js/);
+assert.ok(fs.readFileSync('js/paket-5.js', 'utf8').includes('js/engine/kesif-kullanici-profili.js'));
 console.log('6.3 discovery contracts: PASS (search, public profile, follow, privacy and shelf SQL)');

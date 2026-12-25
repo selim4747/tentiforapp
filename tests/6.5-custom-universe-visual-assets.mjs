@@ -57,7 +57,7 @@ assert.ok(bundle.includes('function evrenVarlikGorselTemizle(a)'), 'build synchr
 assert.ok(bundle.includes('function evrenVarliklarTemizle(a)'), 'build synchronizes the custom item/drawing sanitizer into the served bundle');
 assert.equal(extractFunction(bundle, 'function evrenEkTemizle(a,e)'), sourceSanitizer, 'served bundle and source sanitizer must match byte-for-byte');
 assert.ok(builder.includes("'function evrenVarliklarTemizle(a)'"), 'build script enforces bundle synchronization');
-assert.ok(index.includes('js/engine/103-evren-ozel-varliklar.js'), 'user-facing visual editor is loaded by the app shell');
+assert.ok(index.includes('js/paket-5.js') && fs.readFileSync(`${root}/js/paket-5.js`, 'utf8').includes('js/engine/103-evren-ozel-varliklar.js'), 'user-facing visual editor is bundled by the app shell');
 assert.ok(moduleSource.includes('data-eva-varlik-yeni="esya"') && moduleSource.includes('data-eva-varlik-yeni="bina"') && moduleSource.includes('data-eva-varlik-yeni="cizim"'), 'editor exposes item, building and artwork creation');
 assert.ok(moduleSource.includes('data-eva-portre='), 'editor supports custom-character portraits');
 assert.ok(moduleSource.includes('Görsel içeriğini dışa aktar') && moduleSource.includes('Görsel içeriğini içe aktar'), 'visual assets have an explicit portable backup/restore path');

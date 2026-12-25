@@ -83,7 +83,7 @@ assert.ok(fs.existsSync(path.join(root, 'supabase/migrations/20261005_visual_uni
 assert.ok(fs.existsSync(path.join(root, 'scripts/public-seo.mjs')), '6.3.9 static SEO builder eksik');
 assert.ok(fs.existsSync(path.join(root, 'js/engine/seo-meta.js')), '6.3.9 SPA SEO/paylaşım kartı modülü eksik');
 assert.ok(fs.existsSync(path.join(root, 'js/arayuz/32-ux-642.js')), '6.4.2 kişisel merkez modülü eksik');
-assert.match(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), /js\/arayuz\/32-ux-642\.js/);
+assert.match(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), /js\/paket-5\.js/);
 assert.ok(fs.existsSync(path.join(root, 'dist/evren/e126/index.html')), 'public evren SEO rotası eksik');
 assert.ok(fs.existsSync(path.join(root, 'supabase/migrations/20261005_visual_universe_map_timeline_639_seo_cards_6310_secure_sharing.sql')), '6.3.10 güvenli paylaşım migration eksik');
 assert.ok(fs.existsSync(path.join(root, 'supabase/migrations/20261005_release_6313.sql')), '6.3.13 profil paylaşım migration eksik');
@@ -153,9 +153,27 @@ for (const [name, text] of [['index.html', indexText], ['sw.js', swText]]) {
   assert.ok(text.includes(`css/style.css?v=${cssHash}`), `${name} CSS cache-buster must match the current stylesheet`);
 }
 assert.ok(swText.includes('"favicon.ico"'), 'service worker must precache the favicon');
-assert.match(indexText, new RegExp(`js/arayuz/34-ux-645\\.js\\?v=${second.paket}`), '6.4.5 UX script cache sürümü güncel olmalı');
-assert.match(swText, new RegExp(`js/arayuz/33-ux-644\\.js\\?v=${second.paket}`), '6.4.4 UX script Service Worker’da sürümlü olmalı');
-assert.match(swText, new RegExp(`js/arayuz/34-ux-645\\.js\\?v=${second.paket}`), '6.4.5 UX script Service Worker’da sürümlü olmalı');
+assert.match(indexText, new RegExp(`js/paket-5\\.js\\?v=${second.paket}`), 'paket-5 index hash güncel olmalı');
+assert.match(swText, new RegExp(`js/paket-5\\.js\\?v=${second.paket}`), 'paket-5 precache hash’i index ile eşleşmeli');
+const afterPackage4 = indexText.slice(indexText.indexOf('js/paket-5.js'));
+assert.doesNotMatch(afterPackage4, /js\/(?:core|engine|arayuz|admin)\/[^"']+\.js\?v=/, 'paketlenmiş scriptler ayrı istek olarak kalmamalı');
+const criticalCss = indexText.match(/<style id="kritikCss">([\s\S]*?)<\/style>/)?.[1] || '';
+const fontFaces = criticalCss.match(/@font-face\s*\{[^{}]*\}/g) || [];
+const fontSignatures = fontFaces.map((face) => face.replace(/\s+/g, ' ').trim());
+assert.equal(new Set(fontSignatures).size, fontSignatures.length, 'kritik CSS font-face kuralları yinelenmemeli');
+const contestUpload = setupSqlForVersion.match(/create or replace function public\.yaris_icerik_yukle[\s\S]*?\$\$;/)?.[0] || '';
+assert.match(contestUpload, /public\.tam_yonetici_mi\(\)/, 'yarış içerik yükleme yalnızca tam yöneticiye açık olmalı');
+const canonPublish = setupSqlForVersion.match(/create or replace function public\.yayin_kanon[\s\S]*?\$\$;/)?.[0] || '';
+assert.match(canonPublish, /where slug = p_slug and kanon/, 'mevcut kanon statüsü korunmalı');
+const hardeningMigration = fs.readFileSync(path.join(root, 'supabase/migrations/20261225_web_security_hardening.sql'), 'utf8');
+assert.match(hardeningMigration, /public\.tam_yonetici_mi\(\)/);
+for (const name of ['moderasyon', 'odeme-baslat', 'odeme-webhook']) {
+  const edge = fs.readFileSync(path.join(root, `supabase/functions/${name}/index.ts`), 'utf8');
+  assert.match(edge, /req\.method !== 'POST'/, `${name} POST dışı yöntemleri reddetmeli`);
+  assert.match(edge, /}, 501\)/, `${name} entegrasyon hazır değilken fail-closed olmalı`);
+  assert.match(edge, /Access-Control-Allow-Methods.*POST, OPTIONS/);
+}
+
 const headersText = fs.readFileSync(path.join(root, '_headers'), 'utf8');
 assert.doesNotMatch(headersText, /Access-Control-Allow-Origin:\s*\*/i, 'global wildcard CORS başlığı bulunmamalı');
 assert.match(headersText, /Content-Security-Policy-Report-Only:/, 'CSP raporlama politikası bulunmalı');
@@ -170,11 +188,6 @@ assert.match(fs.readFileSync(path.join(root, 'js/topluluk/41-bildirim.js'), 'utf
 assert.match(fs.readFileSync(path.join(root, 'js/core/46-guncelleme.js'), 'utf8'), /getRegistration\("\/"\)/, 'güncelleme worker kaydını kökten almalı');
 assert.ok(fs.existsSync(path.join(root, 'supabase/migrations/20261012_645_device_sessions.sql')), '6.4.5 cihaz oturum migration’ı eksik');
 assert.match(fs.readFileSync(path.join(root, 'supabase/migrations/20261012_645_device_sessions.sql'), 'utf8'), /nullif\(btrim\(coalesce\(p_ad,''\)\), ''\)/, 'boş cihaz adı normalize edilmeli');
-for (const asset of ['js/paket-2.js', 'js/engine/92-v51-dashboard.js', 'js/engine/evren-harita-zaman-cizelgesi.js', 'js/engine/seo-meta.js', 'js/engine/secure-sharing.js', 'js/engine/profile-sharing-6313.js', 'js/engine/free-universe-cleanup-6313.js']) {
-  const escaped = asset.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  assert.match(indexText, new RegExp(`${escaped}\\?v=${second.paket}`), `${asset} index cache sürümü güncel olmalı`);
-  assert.match(swText, new RegExp(`${escaped}\\?v=${second.paket}`), `${asset} service worker cache sürümü güncel olmalı`);
-}
 console.log('Release hygiene: PASS (web/native version separation, deterministic hash, APK/dist sync)');
 
 process.exit(0);
