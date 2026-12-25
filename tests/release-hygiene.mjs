@@ -28,6 +28,25 @@ const versionCompare = (left, right) => {
   }
   return 0;
 };
+function collectHtmlFiles(directory, output = []) {
+  if (!fs.existsSync(directory)) return output;
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    if (entry.name === '.git' || entry.name === 'node_modules') continue;
+    const full = path.join(directory, entry.name);
+    if (entry.isDirectory()) collectHtmlFiles(full, output);
+    else if (entry.isFile() && entry.name.toLowerCase().endsWith('.html')) output.push(full);
+  }
+  return output;
+}
+function localStaticAssets(html) {
+  const assets = [];
+  for (const match of html.matchAll(/<(script|link)\b[^>]*>/gi)) {
+    const attr = match[1].toLowerCase() === 'script' ? 'src' : 'href';
+    const url = match[0].match(new RegExp(`\\b${attr}=["']([^"']+)["']`, 'i'))?.[1];
+    if (url && /^(?:js|css)\/.+\.(?:js|css)(?:\?|$)/.test(url)) assets.push(url);
+  }
+  return [...new Set(assets)];
+}
 
 assert.match(pkg.version, /^\d+\.\d+\.\d+(?:\.\d+)?$/);
 assert.equal(data.surum, pkg.version, 'veri.json package.json ile aynı sürümü taşımalı');
@@ -157,10 +176,56 @@ assert.match(indexText, new RegExp(`js/paket-5\\.js\\?v=${second.paket}`), 'pake
 assert.match(swText, new RegExp(`js/paket-5\\.js\\?v=${second.paket}`), 'paket-5 precache hash’i index ile eşleşmeli');
 const afterPackage4 = indexText.slice(indexText.indexOf('js/paket-5.js'));
 assert.doesNotMatch(afterPackage4, /js\/(?:core|engine|arayuz|admin)\/[^"']+\.js\?v=/, 'paketlenmiş scriptler ayrı istek olarak kalmamalı');
-const criticalCss = indexText.match(/<style id="kritikCss">([\s\S]*?)<\/style>/)?.[1] || '';
-const fontFaces = criticalCss.match(/@font-face\s*\{[^{}]*\}/g) || [];
-const fontSignatures = fontFaces.map((face) => face.replace(/\s+/g, ' ').trim());
-assert.equal(new Set(fontSignatures).size, fontSignatures.length, 'kritik CSS font-face kuralları yinelenmemeli');
+const package5Path = path.join(root, 'js/paket-5.js');
+const package5 = fs.readFileSync(package5Path, 'utf8');
+assert.doesNotMatch(package5, /document\.createElement\s*\(\s*['"]script['"]\s*\)|\beval\s*\(/, 'paket-5 yalnız statik birleştirilmiş JavaScript içermeli');
+const package5Sources = [...package5.matchAll(/^\/\* === (.+\.js) === \*\/$/gm)].map((match) => match[1]);
+assert.ok(package5Sources.length >= 43, 'paket-5 tüm post-paket-4 kaynaklarını taşımalı');
+assert.match(package5, /\/\* === js\/engine\/evren-kurucu-calisma-alani\.js === \*\//);
+assert.match(package5, /\/\* === js\/engine\/evren-gorsel-varlik\.js === \*\//);
+assert.match(package5, /\/\* === js\/engine\/104-evren-ansiklopedi\.js === \*\//);
+const package5Syntax = spawnSync(process.execPath, ['--check', package5Path], { cwd: root, encoding: 'utf8' });
+assert.equal(package5Syntax.status, 0, `paket-5 sözdizimi geçersiz: ${package5Syntax.stderr}`);
+
+const routeFiles = ['tomye', 'sen', 'oyunlar', 'okuma', 'fan', 'dunya', 'harita', 'proje', 'belgeler', 'moderasyon', 'testler', 'yonetici']
+  .flatMap((name) => [`${name}.html`, `${name}/index.html`]);
+const htmlTargets = new Set([
+  ...collectHtmlFiles(root),
+  ...collectHtmlFiles(path.join(root, 'dist')),
+  ...collectHtmlFiles(path.join(root, 'uygulama/kabuk/www'))
+]);
+const cssHashValue = cssHash;
+assert.equal(readJson('surum.json').paket, second.paket, 'surum.json paket hash’i güncel olmalı');
+assert.match(indexText, new RegExp(`<meta name="tentifor-paket" content="${second.paket}">`));
+assert.equal(swText.match(/const ONBELLEK = "tentiforapp-([^"]+)"/)?.[1], second.paket, 'Service Worker anahtarı paket hash’ine eşit olmalı');
+const ilkBlock = swText.match(/const ILK\s*=\s*\[([\s\S]*?)\];/)?.[1] || '';
+const ilkAssets = [...ilkBlock.matchAll(/["']([^"']+)["']/g)].map((match) => match[1]).filter((url) => /^(?:js|css)\//.test(url));
+const expectedWorkerAssets = [...new Set([...localStaticAssets(indexText), `css/terminal.css?v=${second.paket}`])].sort();
+assert.deepEqual([...new Set(ilkAssets)].sort(), expectedWorkerAssets, 'Service Worker JS/CSS precache URL’leri index asset’leriyle eşleşmeli');
+assert.ok(ilkAssets.includes(`css/style.css?v=${cssHashValue}`));
+for (const file of routeFiles) assert.ok(fs.existsSync(path.join(root, file)), `${file} build çıktısı eksik`);
+for (const file of htmlTargets) {
+  const html = fs.readFileSync(file, 'utf8');
+  const packageMeta = html.match(/<meta name="tentifor-paket" content="([^"]*)">/)?.[1];
+  if (packageMeta !== undefined) assert.equal(packageMeta, second.paket, `${path.relative(root, file)} meta hash’i güncel olmalı`);
+  assert.doesNotMatch(html, /4872cd40d63e|c2d1a5b3907a/, `${path.relative(root, file)} eski paket hash’i taşımamalı`);
+  for (const url of localStaticAssets(html)) {
+    const value = url.match(/[?&]v=([^&]+)/)?.[1];
+    assert.ok(value, `${path.relative(root, file)} içinde sürümsüz JS/CSS var: ${url}`);
+    assert.equal(value, url.startsWith('css/style.css?') ? cssHashValue : second.paket, `${path.relative(root, file)} asset hash’i yanlış: ${url}`);
+  }
+  const criticalCss = html.match(/<style id="kritikCss">([\s\S]*?)<\/style>/)?.[1] || '';
+  const fontFaces = criticalCss.match(/@font-face\s*\{[^{}]*\}/g) || [];
+  const fontSignatures = fontFaces.map((face) => face.replace(/\s+/g, ' ').trim());
+  assert.equal(new Set(fontSignatures).size, fontSignatures.length, `${path.relative(root, file)} kritik CSS’inde yinelenen font olmamalı`);
+  if (html.includes('js/paket-4.js')) {
+    assert.match(html, /js\/paket-5\.js\?v=/, `${path.relative(root, file)} paket-5’i yüklemeli`);
+    for (const source of package5Sources) {
+      const escaped = source.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      assert.doesNotMatch(html, new RegExp(`<script\\b[^>]*src=["']${escaped}(?:\\?[^"']*)?["']`), `${path.relative(root, file)} ${source} ayrı yüklenmemeli`);
+    }
+  }
+}
 const contestUpload = setupSqlForVersion.match(/create or replace function public\.yaris_icerik_yukle[\s\S]*?\$\$;/)?.[0] || '';
 assert.match(contestUpload, /public\.tam_yonetici_mi\(\)/, 'yarış içerik yükleme yalnızca tam yöneticiye açık olmalı');
 const canonPublish = setupSqlForVersion.match(/create or replace function public\.yayin_kanon[\s\S]*?\$\$;/)?.[0] || '';

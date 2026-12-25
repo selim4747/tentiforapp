@@ -388,7 +388,7 @@
   }
 
   function iceKilitHtml() {
-    var fiyat = typeof TF4_PRO_FIYAT !== 'undefined' ? TF4_PRO_FIYAT : '99 TL / ay';
+    var fiyat = typeof TF4_PRO_FIYAT !== 'undefined' ? TF4_PRO_FIYAT : '249 TL / ay';
     return (
       '<div class="ice-kutu ice-kilit">' +
         '<span class="ice-pro">EvrenYazar · v' + SURUM + '</span>' +

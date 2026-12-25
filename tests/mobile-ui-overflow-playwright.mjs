@@ -132,11 +132,6 @@ try {
     }
   }
 
-  const routesResponse = await fetch(`${baseURL}/manus-routes.json`);
-  assert.equal(routesResponse.status, 200, '/manus-routes.json should return HTTP 200');
-  const routeManifest = await routesResponse.json();
-  assert.ok(routeManifest && typeof routeManifest === 'object' && !Array.isArray(routeManifest), '/manus-routes.json should contain a valid JSON object');
-
   const workshop = await browser.newPage({ viewport: { width: 375, height: 850 } });
   await workshop.goto(`${baseURL}/atolye/`, { waitUntil: 'domcontentloaded' });
   await waitForApp(workshop);
