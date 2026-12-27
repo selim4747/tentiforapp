@@ -492,3 +492,15 @@ html[data-tf-okuma-mod="kontrast"] #romanAlan .satir-alt {
 
 /* #10: Harita önizlemesinde yan boşluk/şeritleri kırp */
 #haritaAlan .harita-onizleme svg { width: 100%; height: 100%; display: block; transform: scale(1.08); transform-origin: center; }
+
+
+/* TentiFor Sade Vitrin (v6.3.0) */
+#tfSadeHero .oyun-sira { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+header nav a[href="#/testler"],
+header nav a[href="#/belgeler"],
+header nav a[href="#/proje"],
+header nav button[data-mobil-eylem="kod"],
+header nav button[data-mobil-eylem="terminal"],
+.mm-eylemler [data-mobil-eylem="kod"],
+.mm-eylemler [data-mobil-eylem="dosya"],
+.mm-eylemler [data-mobil-eylem="moderasyon"] { display:none !important; }
