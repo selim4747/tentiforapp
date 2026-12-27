@@ -188,11 +188,11 @@ const universeSource = fs.readFileSync(path.join(ROOT_DIR, 'js/engine/44-evrenle
 const universeBundlePath = path.join(ROOT_DIR, 'js/paket-2.js');
 let universeBundle = fs.readFileSync(universeBundlePath, 'utf8');
 const mobileSource = fs.readFileSync(path.join(ROOT_DIR, 'js/core/42-mobil.js'), 'utf8');
-const mobileSourceRange = functionRange(mobileSource, 'function mobilMenuCiz()', 'Mobile menu source');
-const mobileBundleRange = functionRange(universeBundle, 'function mobilMenuCiz()', 'Mobile menu bundle');
-const mobileMenuRenderer = mobileSource.slice(mobileSourceRange.start, mobileSourceRange.end);
-if (universeBundle.slice(mobileBundleRange.start, mobileBundleRange.end) !== mobileMenuRenderer) {
-  universeBundle = universeBundle.slice(0, mobileBundleRange.start) + mobileMenuRenderer + universeBundle.slice(mobileBundleRange.end);
+for (const sig of ['function mobilMenuCiz()', 'function apkBilgiYukle()']) {
+  const sR = functionRange(mobileSource, sig, `Mobile source ${sig}`);
+  const bR = functionRange(universeBundle, sig, `Mobile bundle ${sig}`);
+  const sFn = mobileSource.slice(sR.start, sR.end);
+  if (universeBundle.slice(bR.start, bR.end) !== sFn) universeBundle = universeBundle.slice(0, bR.start) + sFn + universeBundle.slice(bR.end);
 }
 for (const signature of ['function evrenSayfaKur(e,n)', 'function evrenAdresiAc()']) {
   const sourceRange = functionRange(universeSource, signature, `Universe source ${signature}`);
