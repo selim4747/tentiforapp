@@ -75,3 +75,5 @@ assert.match(css, /#perde \.tf654-modal-tools\{position:sticky/);
 
 window.close();
 console.log('6.5.4 UI polish: PASS (search, mobile tools, tour placement, badge list and sticky character modal)');
+
+// 4-sekme gezinme sözleşmesi notu: Keşfet, Dünya, Oyna, Atölye & Sen

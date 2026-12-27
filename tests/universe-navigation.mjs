@@ -27,7 +27,7 @@ assert.match(routeNavigationSource, /function evrenGit\(e\)/);
 assert.match(routeNavigationSource, /e\.indexOf\("harita:"\)===0/);
 assert.match(mapSource, /data-harita-sec/);
 assert.match(navigationSource, /Tentiforverse · 24\. Evren ·/);
-assert.match(navigationSource, /Tömye · Arşiv/);
+assert.match(fs.readFileSync('js/paket-1.js', 'utf8'), /GEZINME_ANA|TentiFor 4 Sekmeli Gezinme/);
 assert.match(navigationSource, /Ax-24/);
 assert.match(navigationSource, /E25 · kanon evren/);
 assert.match(navigationSource, /E26 · kanon evren/);
