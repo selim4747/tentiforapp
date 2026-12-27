@@ -261,7 +261,7 @@
     },
     {
       "id": "dost",
-      "ad": "Dost",
+      "ad": "Grum Tuzdo (\"Dost\")",
       "unvan": "L Projesi'nin Kurucusu",
       "grup": "Dışarısı",
       "ozet": "\"Her şeyin bilinmesi gerek\" cümlesiyle L projesini başlatan filozof.",
@@ -362,7 +362,20 @@
       "grup": "Blero",
       "ozet": "Kütüphaneye ara sıra uğrayan biri. Soruları nettir. Kendini anlatmaz.",
       "detay": "Blero'da, Tarı–Egir–Danpar çevresinin kenarında durur. Bir yere girdiğinde önce işleyişi öğrenir, sonra konuşur. Kalabalıkta öne çıkmaz. Gördüğünü biriktirir, yorumunu kendine saklar. Delilik kadrosunun arkasındaki yüzlerden biridir; hikâyeyi çevirmez.",
-      "kart": false
+      "kart": false,
+      "evrenler": [
+        "tomye",
+        "e25"
+      ],
+      "gizli": [
+        {
+          "katman": "kanon",
+          "katmanAd": "Kanon",
+          "baslik": "Eski Zaman Polisi ve Evrengezer",
+          "dogrulama": "c67c7cd16181a78e64b9b66daac1f25311a3b1f25e82ce6790631c992ecc6a58",
+          "metin": "Nıraz aslında eski bir Zaman Polisidir. Feil'in 1050 yıl geriye gidip kendi zaman çizgisiyle oynamasına ve kapalı bir döngü kurmasına izin verdiği için görevinden kovuldu. Kovulduktan sonra serbest bir Evrengezer olarak birbirinden tamamen farklı evrenleri gezmeye başladı.\n\nE25'te Beyaz Taş yasağının ertesi gün geleceğini yalnızca o ve Tusard Ma biliyordu; yasağı delmeden bir gün önce Tusard Ma'ya normal ve güçlü bir boş taş aldılar. Tanrılar Savaşı'yla zaman çizgisi bozulduğunda Tusard Ma ve Feil ile birlikte onarım ekibinde yer alır."
+        }
+      ]
     },
     {
       "id": "zafki",
@@ -503,6 +516,74 @@
         "e25"
       ],
       "gizli": []
+    },
+    {
+      "id": "ripep",
+      "ad": "Rıpep",
+      "unvan": "En Yaşlı 25. Evrengezer",
+      "grup": "Dışarısı",
+      "ozet": "Büyük Konsey’in 25. üyesi. Kötü niyetli değil; yalnızca aynı Tanrı’nın evrenlerinden sıkılmış bir maceraperest.",
+      "detay": "Evrengezer evrenindeki en yaşlı 25 Evrengezerden oluşan Büyük Konsey'in 25. üyesidir. Kötü niyetli ya da güç sarhoşu bir canavar değildir; yalnızca aynı Yansıma Tanrı'nın yarattığı evrenleri gezmekten sıkılmış, farklı tanrıların farklı evrenlerini görmek için doğrudan Tanrılar Boyutu'na ulaşmaya çalışan sınır tanımayan bir maceraperesttir.",
+      "evrenler": [
+        "e25",
+        "tomye"
+      ],
+      "gizli": [
+        {
+          "katman": "son",
+          "katmanAd": "Son",
+          "baslik": "24 Parça ve Uyanış",
+          "dogrulama": "0733e674685d46d5035bc3846facefda5ac0e5d17c3b33def130f4dc40d17a81",
+          "metin": "Büyük Konsey'in geri kalan 24 üyesi, Gri örneğinde olduğu gibi aşırı güçlenen bir Evrengezerin yozlaşmasından korkarak Rıpep'ın Yaşam'dan bile güçlü Beyaz Taşını yok etmek yerine 24 parçaya böldü ve her parçayı yabancı maddelerle (Gebog kabuğu, 6000 yıl ömürlü Dahrıga radyasyonu ve suları donduran madde) birlikte rastgele evrenlere meteor hâlinde dağıttı.\n\nTömye'nin Votu kıtasındaki meteor bu 24 parçadan biridir. Final sürecinde Afor ve Yejen tüm parçaları toplayıp birleştirdiğinde Rıpep uyanır, ilk sorusu 'Beni neden uyandırdınız?' olur. Ardından üçlü birlikte güçlenip Tanrılar Savaşı'nda Yansıma Tanrı'nın yanında savaşır."
+        }
+      ]
+    },
+    {
+      "id": "tusardma",
+      "ad": "Tusard Ma",
+      "unvan": "Zaman Çizgisi Arayıcısı",
+      "grup": "Dışarısı",
+      "ozet": "Her şeyin sonunu ve tüm potansiyelleri önce bir formülle, sonra Beyaz Taşla arayan gezgin.",
+      "detay": "Zaman çizgilerini merak eden, her şeyin sonunu ve bütün potansiyelleri bulmaya çalışan biridir. İlk başta bunu bir formülle hesaplamaya çalıştı; ancak değişkenlerin aşırı fazla olduğunu görünce arayışı bizzat yolculuğa çevirdi.",
+      "evrenler": [
+        "e25",
+        "tomye"
+      ],
+      "gizli": [
+        {
+          "katman": "kanon",
+          "katmanAd": "Kanon",
+          "baslik": "Yasaktan Bir Gün Önce",
+          "dogrulama": "c67c7cd16181a78e64b9b66daac1f25311a3b1f25e82ce6790631c992ecc6a58",
+          "metin": "Zamanlar arasında gezen Nıraz'la karşılaştı ve onun hediye ettiği geziyle E25'e gitti. Beyaz Taş satışının yasaklanmasından tam bir gün önce — yasağı yalnızca ikisi bilirken — çok para vererek zorla boşaltılmamış, normal ve çok güçlü bir boş Beyaz Taş aldı.\n\nTanrılar Savaşı yüzünden E24'ün bir anda değiştiğini ve farklı zaman çizgilerinde yok olduğunu fark edince mükemmel zaman çizgisini aramaya başladı. Feil ve Nıraz ile ekip kurdu: Tusard Ma en iyi rotayı seçer, Feil sahada uygular, Nıraz eski Zaman Polisi bilgisiyle destek verir."
+        }
+      ]
+    },
+    {
+      "id": "gulgek",
+      "ad": "Kaptan Gulgek",
+      "unvan": "5. Görevli · Eski Kaptan",
+      "grup": "Kütüphane",
+      "ozet": "Yalnızca bir kez üretilen T59 Model geminin kaptanı. Buzun altında 42 dakika kaldıktan sonra denizden çekildi.",
+      "detay": "Kütüphaneye gelmeden önce onlarca yıl denizcilik yaptı ve yalnızca bir kez üretilen T59 Model geminin kaptanı olarak en zengin denizci sayıldı. Gemideyken çok ciddi, karada ise biraz asabidir.\n\nBuz okyanusunun neredeyse hiç keşfedilmemiş tehlikeli 'alt kısmında' tam 42 dakika su altında kalarak rekor kırdı (o bölgeye inen on iki kişiden üçü ölmüş, Faralt yalnızca 10 dakika dayanabilmiştir). Orada ne gördüğünü kimseyle paylaşmadı; hemen istifa edip Tömye Kütüphanesi'nin 5. görevlisi oldu. Ziyaretine gelen Faralt'a tek cevabı şuydu: 'Bende cevap yok. Cevap denizin içinde. Bende sadece kitap var.'\n\nGörevi doğrudan 6. görevli Gize'ye devretti. Delilik romanında yer almaz.",
+      "gizli": [
+        {
+          "katman": "kenar",
+          "katmanAd": "Kenar",
+          "baslik": "Koleksiyonerden Kara Kitap Satıcısına",
+          "dogrulama": "19cf232f649ebb5644d56033e601de28caf6fb1126fa1016ea800b6b7583b416",
+          "metin": "Kütüphaneden ayrıldıktan sonra farklı bir isimle nadir kitapların peşine düşüp sevilen bir koleksiyoner oldu. Çok daha sonra, Delilik oyunu döneminde ise kara kitap satıcısına dönüştü; oyun hikâyesinde adı yalnızca bu kimliğiyle geçer."
+        }
+      ]
+    },
+    {
+      "id": "ate",
+      "ad": "Ate",
+      "unvan": "2. Düzey Öğrencisi",
+      "grup": "Blero",
+      "ozet": "Afor’un küçük kız kardeşi. Kitap almak için ablasının bursundan pay ister ama alamaz.",
+      "detay": "Afor'un küçük kız kardeşidir; Tömye eğitim sisteminin 17–20 yaş kademesindeki 2. düzey öğrencisidir. Kitap almak için Blero Yüksek Dershanesi'nden burs alan ablası Afor'dan bursundan pay ister, ancak Afor bursunu paylaşmaz.",
+      "gizli": null
     }
   ],
   "evren": [
@@ -1223,6 +1304,120 @@
           "metin": "Bu zaman çizgisinde kökler aynıdır, yalnızca bazı sonuçlar değişir:\n\nKaelan'ın ailesi hayattadır — ama Kaelan yine de ruh deneyleri yapar; onu iten artık kayıp değil, saf meraktır. Feil yine ısrar karşısında bıkıp deneyimini anlatır (gerçek zaman çizgisinde sessizliği bir korumayken, burada mesele hafif olduğu için konuşur).\n\nTarı bu evrende deniz işini seçer, kütüphaneyi değil. Zafkı Eşci de denizci olmuştur; ikisi aynı işte bulunur. Yaşam ve Kaelan onları ziyaret ettiklerinde, kendi dünyalarındaki trajedinin izini hiç sezmeden, \"bu niye denizci oldu ki?\" diye düşünürler.\n\nL25 bu evrende takıntılı bir bilim adamı değil, tam zamanlı Starsaver'dır; ailesinden (Huj, Zal) hiç eksik yoktur, birlikte yıldız sistemlerini gezerler.\n\nSaek Luyot bu evrende de hâlâ katildir — kimliği sihirli biçimde silinmez. Ama artık kardeşi Feil bunu bilir; Saek, ruhunu ilk çıkardığı olaydan sonra ona anlatmıştır. Sıra gerçek zaman çizgisiyle aynıdır (önce olay, sonra itiraf); GTBT yalnızca sırrın ağırlığını hafifletir.\n\nFeil'in kendi geçmişine geri gitmesi bu zaman çizgisinde de aynen yaşanır — GTBT'yi orijinalden aşırı ayırmamak için bilinçli olarak değiştirilmemiştir.\n\nZafkı'nın bu evrende de denizci olmasının kökeni gerçek zaman çizgisiyle aynıdır: Tarı'nın bir gün restoranda söylediği \"babam denizciydi\" sözü Zafkı'nın aklında kalır. GTBT bu bağı silmez — yalnızca ikisini aynı mesleğe, aynı denize yaklaştırır. Kalpler hâlâ konuşmaz.\n\nTanrılar Savaşı'nda saldırıya uğrayıp yok olan ilk evren GTBT'dir; UniverseSaver L25 tam zamanında yetişip bu evrendeki alternatif oğlu Zal'ı kurtarır."
         }
       ]
+    },
+    {
+      "id": "ucParcaliYapi",
+      "bolum": "Kozmoloji",
+      "baslik": "Evrenin Üç Parçalı Yapısı",
+      "ozet": "Her evren üç katmandan oluşur: Kurallar, İçerik ve Tanrının İmzası.",
+      "metin": "Kurallar; zaman, boyut, ruh, enerji, ölüm ve fiziksel işleyiş ilkeleridir ve normalde yalnızca yaratan Tanrı değiştirebilir. İçerik; kişiler, şehirler, tarih ve yerel yapılardır; erişebilen varlıklar izin almadan yerel müdahalede bulunabilir.\n\nTanrının İmzası ise evrenin hangi yaratıcıya ait olduğunu gösteren silinemez izdir. Bir evren aşırı içerik yüküyle çökse bile bu imza silinmez.",
+      "gizli": [
+        {
+          "katman": "kitap",
+          "katmanAd": "Kitap",
+          "baslik": "Tek İstisna: L25",
+          "dogrulama": "b6b468da4ae6fb097dedf68c5d498427d4d904b0e797ccecd71bd972d16b6e05",
+          "metin": "Başka tanrılar ve varlıklar normal şartlarda başka bir evrenin Kurallar katmanına dokunamaz. L25, Yansıma Tanrı'nın açık izniyle bu sınıra istisna oluşturur — bu tanrısal bir statü değil, izin verilmiş mühendislik erişimidir."
+        }
+      ]
+    },
+    {
+      "id": "l25FizikYamalari",
+      "bolum": "Kozmoloji",
+      "baslik": "L25’in Kurallar Katmanı Yamaları",
+      "ozet": "L25’in sicim müdahalesi evrene dört yeni fizik kuralı ekledi — üstelik geriye dönük.",
+      "metin": "Kurallar katmanı zamanı da kapsadığı için L25'in eklediği fizik kuralları yalnızca sonrasını değil, evrenin tarihini geriye dönük olarak etkiledi.",
+      "gizli": [
+        {
+          "katman": "tas",
+          "katmanAd": "Taş",
+          "baslik": "Dört Fizik Yaması",
+          "dogrulama": "e67b79fb1f275263acf536d1a9bf8c9874f7a7b7eea413ecc455b4b1bf69cfd4",
+          "metin": "1) İki ruh, tek beden: Bir bedende iki ruh varsa güçlü olan kontrol eder, güçsüz olan yalnızca izler.\n\n2) Renk algısı: Kırmızı algıyı hafifçe köreltir, siyah korkutur, beyaz dostluk hissi verir. Bu fikri L25'e yaklaşık 2000 yaşındaki Yaşam, kardeşi Saek'i korumak için söylemiştir.\n\n3) Zamanlararası solucan delikleri: Farklı zamanlara açılan geçitlerdir; Gırılar insanların farklı çağlarını bu yolla görmüştür.\n\n4) Zamansız Nokta: Bütün zamanların aynı anda yaşandığı noktadır; içine girip çıkan herhangi bir zamana gider."
+        }
+      ]
+    },
+    {
+      "id": "tasMinikEvren",
+      "bolum": "Evrengezer",
+      "baslik": "Taşın İçindeki Minik Evren",
+      "ozet": "Beyaz Taş yalnızca bir ulaşım aracı değil, taşınabilir bir hafıza ve hayal dünyasıdır.",
+      "metin": "Bir Evrengezerin hafızasının büyük bölümü Beyaz Taşın içinde saklanır. Taşın içindeki minik evren, sahibinin zihniyle şekillenir.",
+      "gizli": [
+        {
+          "katman": "kitap",
+          "katmanAd": "Kitap",
+          "baslik": "Eşyalar, Esirler ve Zorla Boşaltma",
+          "dogrulama": "b6b468da4ae6fb097dedf68c5d498427d4d904b0e797ccecd71bd972d16b6e05",
+          "metin": "Evrengezerler taşın içine girip ev kurabilir, başka evrenlerden getirdikleri fiziksel eşyaları (bir bardak, hatıra ya da yabancı madde) içeri sokup dışarı çıkarabilir. Taş sahibi isterse birine evini gösterip geri yollayabilir veya onu esir tutabilir.\n\nÖldürülen bir Evrengezerin taşı zorla boşaltılırsa içindeki ev silinir ama fiziksel eşyalar dışarı dökülür ve karaborsada satılır. İçeride esir varsa taşın hafızası ona geçer ve canlı şahit olur. Atılan asıl ruhu ise protokol meleği kovalar ve orijin evreninde yeni bir Beyaz Taş (bebek bedeni) ile gizlice reenkarne eder."
+        }
+      ],
+      "evrenler": [
+        "e25"
+      ]
+    },
+    {
+      "id": "tasTicareti",
+      "bolum": "Evrengezer",
+      "baslik": "E25 Beyaz Taş Ticareti ve Yasağı",
+      "ozet": "Gri’nin soykırımından çok önce E25’te Beyaz Taş satışı serbestti — ta ki taş gaspçıları çıkana kadar.",
+      "metin": "Güçlü Evrengezerlerin kendi taşlarından yeni ve boş bir Beyaz Taş çıkarabildiği keşfedilince E25'te bir dönem taş ticareti başladı. Üretici kalıcı güç kaybı yaşadığı için arz sınırlı, fiyatlar yüksekti.",
+      "gizli": [
+        {
+          "katman": "kanon",
+          "katmanAd": "Kanon",
+          "baslik": "Yasak ve Karaborsa",
+          "dogrulama": "c67c7cd16181a78e64b9b66daac1f25311a3b1f25e82ce6790631c992ecc6a58",
+          "metin": "Talep büyüyünce Evrengezerleri öldürüp taşlarını zorla boşaltan taş gaspçıları ortaya çıktı ve E25'te satış yasaklandı. Yasağın ertesi gün geleceğini yalnızca Nıraz ve Tusard Ma biliyordu; yasağın arifesinde Tusard Ma'ya normal bir boş taş aldılar. Yasaktan sonra ticaret başka evrenlerin karaborsalarına kaydı."
+        }
+      ],
+      "evrenler": [
+        "e25"
+      ]
+    },
+    {
+      "id": "tomyeYonetimEgitim",
+      "bolum": "Tömye",
+      "baslik": "Tömye Yönetimi, Hukuk ve Eğitim",
+      "ozet": "Tek ülke, altı şehir, yirmi dört temsilci ve dokuz yaşında başlayan üç kademeli eğitim.",
+      "metin": "Tömye tek bir ülkedir ve gezegendeki 6 şehrin her birinden 4 temsilci seçilir (toplam 24 kişi). Her şehrin 1. seçileni arasından biri ülkenin yöneticisi seçilir; kalan 23 kişi Oseg şehrindeki Tömye Meclisi'ni oluşturur. Blero'da yerel yönetim ve polis vardır; cinayet/kaybolma vakalarında bağımsız dedektiflerle çalışılır.\n\nEğitim 9 yaşında başlar: 1. düzey (9–16 yaş) 8 yıllık genel eğitim; 2. düzey (17–20 yaş) mesleğe hazırlık; 3. düzey (20+ yaş) üniversite ve meslek öğrenimidir. Burslar yalnızca yoksul ve başarılı öğrencilere verilir.",
+      "gizli": null
+    },
+    {
+      "id": "gecisDeresiDongusu",
+      "bolum": "Blero",
+      "baslik": "Geçiş Deresi: Gece ve Gündüz",
+      "ozet": "Buzun eriyip kıtaya karıştığı sisli dere — ve Tarı’nın ölümünden sonraki görünmez direnci.",
+      "metin": "Geçiş Deresi, Votu meteorundan gelen dondurucu maddenin sudan ayrılıp gaz hâlinde bitkileri beslediği sisli bir geçittir. Balıkların buzun altında nefes aldığı oksijen baloncukları, buz kırıldığında 'hava salınımı' denen patlamalarla yüzeye fırlar.",
+      "gizli": [
+        {
+          "katman": "son",
+          "katmanAd": "Son",
+          "baslik": "Sahte Vasiyet ve Buzun Altı",
+          "dogrulama": "0733e674685d46d5035bc3846facefda5ac0e5d17c3b33def130f4dc40d17a81",
+          "metin": "Delilik oyun döneminde Gri, Tarı'nın ruhu üzerinden hafızasına erişip kütüphanenin arka bahçesine gömülmesini isteyen sahte bir vasiyet oluşturdu. Geceleri kütüphanede canavarlar doğarken, gündüzleri görünmez Tarı bağlı olduğu Beyaz Taşla Geçiş Deresi'ne gider.\n\nOrada Zafkı Eşci'yi özleyip düşünerek güçlenir ve Gri'nin baskısını kırar; gündüz doğan zayıf canavarları kimseye zarar vermesin diye buzun altına atıp boğar. Dereden geçenler yalnızca tek başına duran bir Beyaz Taş görür; beyaz renk dostluk hissi verdiği için ürkmez."
+        }
+      ]
+    },
+    {
+      "id": "binYirmiBesFeil",
+      "bolum": "Evrengezer",
+      "baslik": "1025 Feil ve Macera Dörtlüsü",
+      "ozet": "Tek bir Feil’in bile yetmediği savaşta zamanı on kez ikiye katlayan hamle — ve tersine dönen düzen.",
+      "metin": "Tanrılar Savaşı, tek bir Evrengezerin değil, bütün zaman çizgilerinin sınavıdır. Evrenin en büyük fedakârlığı ve en sessiz dönüşü burada birleşir.",
+      "gizli": [
+        {
+          "katman": "son",
+          "katmanAd": "Son",
+          "baslik": "2^10 + 1 ve Kütüphaneye Dönüş",
+          "dogrulama": "0733e674685d46d5035bc3846facefda5ac0e5d17c3b33def130f4dc40d17a81",
+          "metin": "Yaşam zamanı yavaşlatıp saniyenin on binde biri kadar geriye giderek kendini 10 kez kopyalar (2^10 = 1024 kopya) ve tüm enerjiyi 10 saniye önceki ana Feil'e aktararak 1025 Feil gücüne ulaşır. 1024 kopya başka evrenlere dağılıp taşlarını bırakır; ana Feil gücünü Yansıma Tanrı'ya aktarıp kendi Beyaz Taşına sıkışır. Bu taş uyarı notuyla geçmişteki Tanrı'ya, oradan L25'in zaman makinesine geçer.\n\nFinalden sonra Feil makinenin enerjisiyle kendine yeni beden yaratır, taşı L25'e bırakır ve tüm gücünü kaybetmiş hâlde Tömye Kütüphanesi'ne döner. Düzen tersine döner: mülk sahibi Necale, kütüphaneci ise artık güçsüz Feil'dir. Ardından Feil & Yejen ile Afor & Necale çiftleri 'Macera Dörtlüsü' olarak birlikte evren gezmeye başlar."
+        }
+      ],
+      "evrenler": [
+        "e25",
+        "tomye"
+      ]
     }
   ],
   "yoneticiOzet": "7b3b156ace4f030d8473274ec0e1555d7775a7251f9554bffc218123536696a4",
@@ -1423,6 +1618,12 @@
       "isim": "Oseg",
       "koken": "Şehir",
       "anlam": "Neot kıtasının üçüncü şehri",
+      "yontem": "harf"
+    },
+    {
+      "isim": "Tuzdo",
+      "koken": "Dostu",
+      "anlam": "Grum Tuzdo (\"Dost\")",
       "yontem": "harf"
     }
   ],
@@ -1949,6 +2150,31 @@
         "id": "faralt",
         "ad": "Faralt",
         "grup": "Blero"
+      },
+      {
+        "id": "ripep",
+        "ad": "Rıpep",
+        "grup": "Dışarısı"
+      },
+      {
+        "id": "tusardma",
+        "ad": "Tusard Ma",
+        "grup": "Dışarısı"
+      },
+      {
+        "id": "gulgek",
+        "ad": "Kaptan Gulgek",
+        "grup": "Kütüphane"
+      },
+      {
+        "id": "ate",
+        "ad": "Ate",
+        "grup": "Blero"
+      },
+      {
+        "id": "niraz",
+        "ad": "Nıraz",
+        "grup": "Dışarısı"
       }
     ],
     "baglar": [
@@ -2187,6 +2413,51 @@
         "b": "tari",
         "etiket": "gece neler olduğunu bilmiyor",
         "bilmez": true
+      },
+      {
+        "a": "gulgek",
+        "b": "gize",
+        "etiket": "5. görevli → 6. görevli"
+      },
+      {
+        "a": "gulgek",
+        "b": "faralt",
+        "etiket": "deniz altı sohbeti"
+      },
+      {
+        "a": "afor",
+        "b": "ate",
+        "etiket": "abla–kardeş"
+      },
+      {
+        "a": "ripep",
+        "b": "afor",
+        "etiket": "24 meteor parçası ve tam Evrengezerlik",
+        "gizli": true
+      },
+      {
+        "a": "ripep",
+        "b": "yejen",
+        "etiket": "meteor yolculuğu ve final",
+        "gizli": true
+      },
+      {
+        "a": "tusardma",
+        "b": "niraz",
+        "etiket": "yasak öncesi taş ve zaman onarımı",
+        "gizli": true
+      },
+      {
+        "a": "tusardma",
+        "b": "feil",
+        "etiket": "2000’li yaşlar zaman çizgisi onarımı",
+        "gizli": true
+      },
+      {
+        "a": "niraz",
+        "b": "feil",
+        "etiket": "1050 yıllık döngüye izin verdi",
+        "gizli": true
       }
     ]
   },
@@ -3000,6 +3271,54 @@
         "George",
         "Tarı (Alternatif Hâl)"
       ]
+    },
+    {
+      "ad": "Saek Luyot'un İlk Günü",
+      "tur": "Çizgi Roman",
+      "sinif": "UH",
+      "durum": "Planda",
+      "not": "Delilik romanından hemen sonra gelen, Yegim şehrinin sert yeraltı dokusunu tanıtan çizgi roman serisinin ilk sayısı.",
+      "karakterler": [
+        "Saek Luyot",
+        "Kyldo Zarın"
+      ]
+    },
+    {
+      "ad": "Zafkı",
+      "tur": "Roman",
+      "sinif": "UH",
+      "durum": "Planda",
+      "not": "Zafkı Eşci'nin lise anıları, Tarı'yı bulmak için denizci/gemi aşçısı oluşu, yas süreci ve Kütüphanedeki Hayalet kitabını yazışı.",
+      "karakterler": [
+        "Zafkı Eşci",
+        "Faralt",
+        "Galın Eşci"
+      ]
+    },
+    {
+      "ad": "Yejen & Afor (Meteor Dizisi)",
+      "tur": "Dizi",
+      "sinif": "UH",
+      "durum": "Planda",
+      "not": "4 sezon, 98 bölüm (25+24+25+24). Votu meteorundan başlayarak Rıpep'ın 24 parçasının toplanması ve Afor'un tam Evrengezerliğe dönüşümü.",
+      "karakterler": [
+        "Yejen",
+        "Afor",
+        "Rıpep",
+        "Necale"
+      ]
+    },
+    {
+      "ad": "Feil'in 2000'li Yaşları",
+      "tur": "Dizi / Çizgi Roman",
+      "sinif": "UH",
+      "durum": "Gelecek Proje",
+      "not": "Tanrılar Savaşı sonrası bozulan zaman çizgilerini Tusard Ma, Feil ve Nıraz ekibinin onarma operasyonları.",
+      "karakterler": [
+        "Feil Luyot",
+        "Tusard Ma",
+        "Nıraz"
+      ]
     }
   ],
   "oylama": [],
@@ -3285,6 +3604,30 @@
     {
       "terim": "Tömye rakamları",
       "tanim": "Neo 1, Vot 2, Rit 3, Rof 4, Yaf 5, Ilat 6, İdey 7, Kiz 8, İnen 9, Net 10. İlk altısı haftanın günleridir. Sıfır yoktur: 11 Neo·Neo, 20 Neo·Net, 21 Vot·Neo."
+    },
+    {
+      "terim": "Gebog",
+      "tanim": "Rıpep meteorlarının olağanüstü dayanıklı dış kabuğunu oluşturan yabancı madde."
+    },
+    {
+      "terim": "Dahrıga",
+      "tanim": "Meteorlara 6000 yıl boyunca radyasyon sağlayan yabancı madde."
+    },
+    {
+      "terim": "Zamansız Nokta",
+      "tanim": "Bütün zamanların aynı anda yaşandığı nokta; L25’in Kurallar katmanına eklediği fizik yamalarından biri."
+    },
+    {
+      "terim": "Hava salınımı",
+      "tanim": "Buzun altında biriken oksijen baloncuklarının buz kırılınca gürültüyle havaya fırlaması."
+    },
+    {
+      "terim": "Büyük Konsey",
+      "tanim": "Evrengezer evrenindeki en yaşlı 25 Evrengezerin yalnızca büyük kozmik krizlerde toplanan kurulu."
+    },
+    {
+      "terim": "Macera Dörtlüsü",
+      "tanim": "Final sonrası Sabıka Üçlüsü döneminin yerini alan Feil & Yejen ve Afor & Necale çiftleri."
     }
   ],
   "yankilar": [
@@ -4502,15 +4845,15 @@
       "ad": "Üretim",
       "aciklama": "Yapımların çıkış sırası. Yapımlar bölümündeki yol haritası.",
       "adimlar": [
-        "Delilik (oyun)",
         "Delilik (roman)",
-        "İkinci oyun",
+        "Delilik (mobil oyun)",
+        "Soundtrack & Ortaya Karışık / Delilik Albümleri",
+        "Saek Luyot'un İlk Günü (çizgi roman)",
+        "Zafkı (roman)",
         "Star Run",
-        "Delilik 2",
-        "Saek köken filmi",
-        "Sabıka birlikteliği",
-        "Evrengezer serisi",
-        "Final hikâyesi"
+        "Delilik 2 (kitap + oyun)",
+        "Evrengezerler & Meteor Dizisi",
+        "Final Hikâyesi (Tanrılar Savaşı)"
       ]
     },
     "onerilen": {
