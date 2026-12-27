@@ -1,0 +1,275 @@
+{
+  "delilik": {
+    "baslik": "Madness (Delilik)",
+    "altbaslik": "Novel & Game",
+    "metin": "By day, you sell books. By night, something moves between the shelves.\n\nMadness begins as a novel: the story of the seventh keeper of the Great Tömye Library. It is a psychological descent with no supernatural element. Across four chapters, the form itself mirrors the illness — opening with dialogue (the outside world exists) and ending in pure narration (the outside world is gone).\n\nThen it becomes a game: you play as the eighth keeper. The core loop remains — daytime book sales, nighttime wave defense. The mobile release is heading to Google Play Early Access."
+  },
+  "baslangic": [
+    { "baslik": "Meet the planet", "hedef": "#evren", "metin": "All of Tömye's oceans are frozen and its sky has no moon — yet its months still run 28 days. Find out why in the Universe section." },
+    { "baslik": "Read Tarı", "hedef": "#arsiv", "metin": "The protagonist of the Madness novel. His name means 'mad' — a fact never spoken aloud in the book." },
+    { "baslik": "Survive a night", "hedef": "#oyunlar", "metin": "Play as the eighth keeper in Night Shift: sell books by day, hold the library by night." },
+    { "baslik": "Forge your name", "hedef": "#isim", "metin": "The naming system runs on Turkish consonant-vowel pairs. Type your name to get its Tentiforverse counterpart." },
+    { "baslik": "Break the ice", "hedef": "#arsiv", "metin": "Records beneath the ice unlock with codes and game rewards." }
+  ],
+  "tur": [
+    { "baslik": "Easy to begin", "hedef": "#/", "metin": "The Tömye archive holds characters, maps, and the calendar. Start with the map or pick a section from the menu." },
+    { "baslik": "Spoilers under your control", "hedef": "#/tomye", "metin": "Some records contain spoilers; you can explore the archive without unlocking every layer." },
+    { "baslik": "Return to games anytime", "hedef": "#/oyunlar", "metin": "Games earn eçka (the archive's internal currency). Jump back in whenever you like." }
+  ],
+  "siniflar": {
+    "UH": { "ad": "Alien Stories (UH)", "aciklama": "Canon works set in real universes. Events here are part of Tentiforverse history and affect other works." },
+    "UD": { "ad": "Alien Experiments (UD)", "aciklama": "Works set in Life's bubble universes. Each has a random rule and a foreign object from another universe — its inhabitants have no souls or heaven." }
+  },
+  "okumaSirasi": {
+    "kronolojik": {
+      "ad": "Chronological",
+      "aciklama": "The order in which events unfold in-universe.",
+      "adimlar": ["Creation & Lebga", "History of Species", "Founding of the Library", "Tarı's Era", "The Experiments", "Publication & Colors", "Project L", "The Finale"]
+    },
+    "uretim": {
+      "ad": "Release Order",
+      "aciklama": "Planned publication and production roadmap.",
+      "adimlar": ["Madness (Novel)", "Madness (Mobile Game)", "Soundtrack & Concept Albums", "Saek Luyot's First Day (Comic)", "Zafkı (Novel)", "Star Run", "Madness 2 (Book + Game)", "Universe Wanderers & Meteor Series", "Finale (War of the Gods)"]
+    },
+    "onerilen": {
+      "ad": "Recommended",
+      "aciklama": "Best path for newcomers with minimal spoilers.",
+      "adimlar": ["Tömye & Calendar", "Tarı's Card", "Madness Novel", "Madness Game", "Library Lineage", "The Luyot Family", "White Stones", "Timeline", "Finale"]
+    }
+  },
+  "karakterler": {
+    "tari": {
+      "unvan": "7th Keeper",
+      "grup": "Library",
+      "ozet": "His name means 'mad'. You never hear it spoken in the novel.",
+      "detay": "Indecisive since childhood, Tarı cared less about what job he did than finding a place where he belonged. When he began working at the Great Tömye Library, he thought he had finally found it.\n\nHe lives alone yet observes every visitor, imagining their pasts and futures. He loves detective fiction and supported his friend Egir's dream of writing Gamebreaker fan stories. In his youth he fell in love with Zafkı Eşci but could never confess.\n\nHis defining trait is daydreaming — not to escape reality, but to hold control over a world he can shape. Over time that balance fractures: his imagined visitors begin acting on their own will. Despite his debts and long hours, he never hated the library; his most peaceful refuge remained Crossing Creek."
+    },
+    "necale": {
+      "unvan": "8th Keeper",
+      "grup": "Library",
+      "ozet": "His name means 'adventure'. The playable protagonist of Madness.",
+      "detay": "A 26-year-old Kyldo who left day-labor life in Oseg after hearing rumors of a 'haunted library' in Blero. Twenty-four days before Kaelan's experiments, Feil transferred the library deed to Necale.\n\nFor one year and seven months, Necale defended the library every night using firearms — starting with the pistol Tarı had hidden in the desk, then shotguns and rifles. Upon Afor's persistent insistence, he handed over the librarian duties while keeping ownership and returning every night to fight beside her."
+    },
+    "afor": {
+      "unvan": "9th Keeper",
+      "grup": "Library",
+      "ozet": "Her name means 'love'. Current operator of the library; Necale owns the building.",
+      "detay": "A 24-year-old third-level literature student and library regular who fell in love with Necale. She insisted on taking over the keeper's role — not ownership — and later uncovered Gri's White Stone at Tarı's grave behind the library.\n\nWhile learning to control the stone, she was hurled across five different libraries and universes. Unlike Tarı, she wielded imagination without losing herself — and in the finale, through the 24-meteor journey with Yejen, she transforms into a full, immortal Universe Wanderer."
+    },
+    "gize": {
+      "unvan": "6th Keeper",
+      "grup": "Library",
+      "ozet": "Name means 'short'. Worked 8 years, 3 months, and 9 days, then got bored.",
+      "detay": "Served as the 6th official keeper of the Great Tömye Library after Captain Gulgek. Before resigning out of sheer boredom, Gize trained Tarı for three days — leaving Tarı his last steady human anchor in the building. After leaving, Gize settled into life as a shopkeeper in Blero."
+    },
+    "gulgek": {
+      "unvan": "5th Keeper · Former Captain",
+      "grup": "Library",
+      "ozet": "Captain of the one-of-a-kind T59 ship. Stayed 42 minutes beneath the ice, then quit the sea.",
+      "detay": "Spent decades as Tömye's wealthiest sailor aboard the unique T59 vessel. After breaking the survival record in the perilous 'lower sea' beneath the frozen ocean — 42 minutes underwater — he never told anyone what he saw, resigned immediately, and became the library's 5th keeper. He later passed the role to Gize and does not appear in the Madness novel."
+    },
+    "feil": {
+      "ad": "Feil Luyot",
+      "unvan": "Founder · White",
+      "grup": "Luyot",
+      "ozet": "Founder of the library. Ruled it for 624 years through clone bodies, introducing each as his own son.",
+      "detay": "Designed the Great Tömye Library and its hidden room. As Founder he holds no keeper number; for 624 years he stayed at its helm using clones before passing the duties to Külaf. Twenty-four days before Kaelan's experiments, he transferred the deed to Necale and funded young Feil and Kaelan through a scholarship.\n\nOutwardly the most ordinary, witty Universe Wanderer — inwardly tangled in a 1,150-year closed time loop he never reveals to anyone except Yejen."
+    },
+    "saek": {
+      "ad": "Saek Luyot",
+      "unvan": "Red",
+      "grup": "Luyot",
+      "ozet": "Feil's brother. Runs a quiet neighborhood market in Yegim by day, plans hits by night.",
+      "detay": "A planner and infiltrator in Yegim's underworld who entered the trade after spending all his money to eliminate a relentless bully. His market serves both as his livelihood and his cover.\n\nHe is the only hybrid Universe Wanderer with complete self-control: he never enters another person's body, using only five clones hidden in his basement. His deepest fear is not death or capture, but people fearing him if his secret comes out."
+    },
+    "kaelan": {
+      "ad": "Kaelan Luyot",
+      "unvan": "Black",
+      "grup": "Luyot",
+      "ozet": "A broken cousin searching for his parents. His experiments were born of grief, not malice.",
+      "detay": "Feil and Saek's paternal cousin. After his parents died in an accident when he was 25, Kaelan revived a 280-year-old theory on separating the soul to reach heaven without suicide.\n\nThe experiments lasted only 3–4 days with Feil as his first subject. On the 25th attempt Feil's soul left for ten seconds — ten seconds that contained 1,150 years. Kaelan never knew."
+    },
+    "dorduncu": {
+      "ad": "Pileg",
+      "unvan": "Colorless",
+      "grup": "Luyot",
+      "ozet": "The fourth cousin. Colorless — and no longer a Universe Wanderer.",
+      "detay": "Cousin to Feil, Saek, and Kaelan, but outside the Sabıka Trio. She did not lose her power; she gave it up willingly to protect her mortal life with her husband Igme Eldig and their two children on Ax-24."
+    },
+    "gri": {
+      "ad": "Gri (Gray)",
+      "unvan": "Between Colors",
+      "grup": "Outside",
+      "ozet": "Carries a stone that binds dead souls. Never forces — only whispers.",
+      "detay": "Once an ordinary, colorless Universe Wanderer whose accidental kill triggered an addiction to absorbing power from other White Stones. He wiped out almost the entire ancient Universe Wanderer people, leaving Yejen as the lone survivor, and waited in E25 until his defeat."
+    },
+    "yejen": {
+      "ad": "Yejen",
+      "unvan": "The Escapee",
+      "grup": "Outside",
+      "ozet": "Her name translates to 'life'. The sole survivor of Gri's genocide.",
+      "detay": "A rootless adventurer from the ancient Universe Wanderer people who escaped Gri's slaughter. After nine years wandering alone, she found Life at age 550; together they grew strong, married, and defeated Gri. Later she joins Afor on the 24-meteor quest to restore Rıpep."
+    },
+    "l25": {
+      "ad": "L25",
+      "unvan": "Super-clone · StarSaver",
+      "grup": "Outside",
+      "ozet": "The twenty-fifth and final creation of Project L.",
+      "detay": "Raised by twenty-four masters across every discipline, combining their knowledge and DNA. Passionate about science and capable of calculating dozens of outcomes in seconds, yet unable to focus on a single point — which prevents him from operating a White Stone himself.\n\nNo equation could save him from loss: his son Zal died at 45 from a toxic forest thorn."
+    },
+    "dost": {
+      "ad": "Grum Tuzdo ('Friend')",
+      "unvan": "Founder of Project L",
+      "grup": "Outside",
+      "ozet": "The philosopher whose words 'everything must be known' sparked Project L.",
+      "detay": "Met Feil in the library, where a single conversation birthed Project L. Feil's remark — that any Kyldo trained young enough could become near-perfect — gave Grum the method. He distributed 24 clones to master scientists, never living to meet L25 or learn Feil's true identity."
+    },
+    "kyldozarin": {
+      "ad": "Kyldo Zarın",
+      "unvan": "Gamebreaker",
+      "grup": "Outside",
+      "ozet": "'Guaranteed death, high pay.' Short-tempered, fiercely disciplined, solitary.",
+      "detay": "A sharp-tongued professional assassin and prominent businessman in Yegim. His name pairs 'Kyldo' with 'Zarın' — the ciphered mirror of the author's own name. He began as the vigilante Gamebreaker leaving 'Catch Me' notes on corrupt targets, and shared a 24-year friendship with Saek Luyot."
+    },
+    "ripep": {
+      "ad": "Rıpep",
+      "unvan": "25th Eldest Universe Wanderer",
+      "grup": "Outside",
+      "ozet": "25th member of the Great Council — not a tyrant, just a boundless explorer bored of one god's universes.",
+      "detay": "The 25th eldest Universe Wanderer of E25's Great Council. Rather than seeking domination, Rıpep tried to reach the Dimension of Gods to explore creations beyond their own Reflection God. Fearing another Gri, the other 24 elders split his stone into 24 meteor fragments and scattered them across random universes."
+    },
+    "tusardma": {
+      "ad": "Tusard Ma",
+      "unvan": "Timeline Seeker",
+      "grup": "Outside",
+      "ozet": "First tried to calculate every possible ending with a formula — then bought a White Stone to see them.",
+      "detay": "Obsessed with finding the ultimate potential and end of all timelines. After realizing no equation could hold every variable, he met Nıraz and bought a legitimate, powerful empty White Stone in E25 the day before the ban — later teaming up with Feil and Nıraz to repair the fractured timeline."
+    },
+    "niraz": {
+      "ad": "Nıraz",
+      "unvan": "Regular",
+      "grup": "Blero",
+      "ozet": "Drops by the library now and then. Sharp questions; never talks about himself.",
+      "detay": "Stands at the quiet edge of Blero's Tarı–Egir–Danpar circle. Watches how a place works before speaking, collects what he sees, and keeps his conclusions to himself."
+    },
+    "ate": {
+      "ad": "Ate",
+      "unvan": "Level 2 Student",
+      "grup": "Blero",
+      "ozet": "Afor's younger sister. Asks for a share of Afor's scholarship to buy books — and gets refused.",
+      "detay": "Afor's younger sister in the 17–20 vocational prep tier of Tömye's education system."
+    },
+    "izdag": { "unvan": "Mother", "grup": "Blero", "ozet": "Tarı's mother." },
+    "tamis": { "unvan": "Father · Ice-Sea Worker", "grup": "Blero", "ozet": "Works beneath the frozen ocean." },
+    "faralt": { "unvan": "Senior Sailor", "grup": "Blero", "ozet": "Tamıs's senior sailor colleague — never call him a fisherman." },
+    "huj": { "unvan": "L25's Wife", "grup": "Outside", "ozet": "Her name translates to 'pleasant'. Left not science, but what obsession did to L25." },
+    "zal": { "unvan": "Son", "grup": "Outside", "ozet": "Son of L25 and Huj." },
+    "danpar": { "unvan": "VIP Regular", "grup": "Blero", "ozet": "A spoiled aristocrat genuinely trying to become a decent person." },
+    "egir": { "unvan": "Regular", "grup": "Blero", "ozet": "Analytical book-lover and Tarı's bridge to the outside world." },
+    "zafki": { "unvan": "Unspoken Love", "grup": "Blero", "ozet": "Studied culinary arts. Tarı's unconfessed love." },
+    "rolde": { "unvan": "Species · Oldest", "grup": "Species", "ozet": "Hide, wait, survive — and outlast the conquerors." },
+    "giri": { "unvan": "Species · First Thinkers", "grup": "Species", "ozet": "Name means 'first'. Roamed the galaxy, then fell back into the forest." },
+    "kyldo": { "unvan": "Species · Engineered", "grup": "Species", "ozet": "Not a natural species, but an engineered slave race that won its freedom." }
+  },
+  "evren": {
+    "tomye": {
+      "bolum": "Planet",
+      "baslik": "Tömye",
+      "ozet": "An Earth-like planet whose every ocean is permanently frozen.",
+      "metin": "While the continents are temperate and habitable, every ocean is locked under a massive sheet of ice that never melts with the seasons.\n\nInter-city travel runs across the ice by ice-ships. Its name is the ciphered mirror of 'Dünya' (Earth) — signaling from the start that Tömye is an anti-Earth."
+    },
+    "takvim": {
+      "bolum": "Planet",
+      "baslik": "Months of a Moonless World",
+      "ozet": "25-hour days, 6-day weeks, 11 months, and 310 days per year.",
+      "metin": "Nine months last 28 days and two (Gerdec and Giji) last 29. The six weekdays are Neo, Vot, Rit, Rof, Yaf, and Ilat. Because 310 is not divisible by 6, the rest day Ilat shifts each year — accepted as natural.\n\nThough Tömye has no moon, the Gırı copied Earth's lunar month so human-derived Kyldo clones would feel at home. Year zero marks the Kyldo liberation from Gırı rule."
+    },
+    "mevsim": {
+      "bolum": "Planet",
+      "baslik": "Three Seasons, Really Four",
+      "ozet": "Seasons touch only the land; the frozen ocean barely budges.",
+      "metin": "Summer and winter last 80 days each, separated by two 75-day shoulder seasons (310 days total). The ice ocean's edge melts only slightly at the start of summer before freezing back, while fertile inland regions sustain farming."
+    },
+    "tanri": {
+      "bolum": "Cosmology",
+      "baslik": "The Reflection God",
+      "ozet": "The creator at the top of Tentiforverse is a reflection of the true GOD.",
+      "metin": "The Reflection God's power is absolute inside its own universes and ordinary outside them. Before creation there was only timeless solitude and boredom — and out of boredom came imagination, the raw material of reality."
+    },
+    "ucParcaliYapi": {
+      "bolum": "Cosmology",
+      "baslik": "Three-Part Structure of a Universe",
+      "ozet": "Every universe consists of Rules, Content, and the Creator's Mark.",
+      "metin": "Rules govern time, dimension, soul, energy, and death — normally editable only by the creator (with L25 as a permitted engineering exception). Content covers people, cities, and history, locally expandable by capable beings. The Creator's Mark is the indelible signature of who made the universe; even if a universe collapses, the mark remains."
+    },
+    "l25FizikYamalari": {
+      "bolum": "Cosmology",
+      "baslik": "L25's Rule-Layer Physics Patches",
+      "ozet": "L25's string-structure intervention added four laws — retroactively.",
+      "metin": "Because the Rules layer governs time itself, L25's patches reshaped history backward as well as forward: two souls in one body, color perception (red dulls awareness, black intimidates, white feels friendly), cross-time wormholes, and the Timeless Point."
+    },
+    "lebga": {
+      "bolum": "Cosmology",
+      "baslik": "Lebga",
+      "ozet": "Not imagined, but crafted. Every universe has one Guardian Lebga.",
+      "metin": "The word carries three meanings: created, clone, and guardian. The First Lebga was a bodiless spirit crafted by the Reflection God to end loneliness. Guardian Lebgas are living embodiments of their universes: L25 is the Lebga of E24, and Feil is the Lebga of E25."
+    },
+    "beyaztas": {
+      "bolum": "Universe Wanderer",
+      "baslik": "White Stones",
+      "ozet": "Giving up a stone means giving up eternity.",
+      "metin": "Existing in the fourth dimension, White Stones enable travel across time, space, and universes, pass through walls, and house a pocket heaven for their soul. They cannot be destroyed; empty stones arise through voluntary surrender, forced emptying, or crafting a new stone."
+    },
+    "meteorTarihi": {
+      "bolum": "Tömye",
+      "baslik": "The Votu Meteor",
+      "ozet": "Everything began with a meteor roughly 7,000 years ago.",
+      "metin": "A foreign meteor struck the Votu continent, freezing Tömye's oceans and triggering radiation-driven evolution. Locals still fear its crater as deadly, though its 6,000-year radioactive lifespan has already ended."
+    },
+    "tomyeYonetimEgitim": {
+      "bolum": "Tömye",
+      "baslik": "Government, Law & Education",
+      "ozet": "One nation, six cities, 24 representatives, and three-tier schooling starting at age 9.",
+      "metin": "Each of Tömye's six cities elects 4 representatives (24 total). One of the six top-elected becomes executive leader; the remaining 23 form the Tömye Assembly in Oseg. Schooling begins at age 9 across Level 1 (9–16), Level 2 (17–20 vocational prep), and Level 3 (20+ university), with scholarships reserved for talented students in need."
+    },
+    "gtbt": {
+      "bolum": "Works",
+      "baslik": "GTBT — Second Possibility",
+      "ozet": "A third work category beyond UH and UD: one concrete alternate timeline.",
+      "metin": "Good Times Bad Times is not an endless 'What If' anthology, but a single solace timeline created by the Reflection God after pardoning Kaelan — where Kaelan's parents live, Tarı becomes a sailor alongside Zafkı, and L25 remains a full-time StarSaver with his family."
+    }
+  },
+  "sozluk": {
+    "Tentiforverse": "Name of the 24th universe (from 'twentyfour'), the first consistent sequential universe and main stage of the canon.",
+    "Yansıma Tanrı": "Reflection of the true GOD; omnipotent within its own universes, ordinary outside.",
+    "Evrengezer": "Universe Wanderer — a being able to separate soul from body and travel across universes via a White Stone.",
+    "Beyaz Taş": "Fourth-dimensional carrier of Universe Wanderer power, memory, and personal pocket heaven.",
+    "Baloncuk evren": "Bubble universe created inside Life's experimental realm with random rules and a foreign object.",
+    "Ruh virüsü": "Popular misconception for Universe Wanderer nature; not an actual disease or curse.",
+    "Ara evren": "Transition space where time flows differently: four months inside equals four years outside.",
+    "Lebga": "First crafted spirit, or the living guardian embodiment of a universe (L25 for E24, Feil for E25).",
+    "Sabıka": "Wordplay from Black, White, and Red initials (S+B+K) for Kaelan, Feil, and Saek breaking universal laws.",
+    "YHK": "Star Hydrogen Protectors — the organization stealing stellar hydrogen in Star Run.",
+    "Gebog": "Extraordinarily durable foreign shell encasing the Rıpep meteors.",
+    "Dahrıga": "Foreign radioactive substance with a 6,000-year lifespan found in the meteors.",
+    "Zamansız Nokta": "Timeless Point where all eras occur simultaneously; one of L25's physics patches.",
+    "Hava salınımı": "Air release — trapped underwater oxygen bubbles bursting upward when sea ice cracks.",
+    "Büyük Konsey": "The Great Council of the 25 eldest Universe Wanderers in E25, convened only in cosmic crises.",
+    "Macera Dörtlüsü": "The Adventure Quartet (Feil & Yejen, Afor & Necale) exploring universes together after the finale.",
+    "Egca": "Currency of Tömye.",
+    "Eçka": "Internal archive currency of TentiFor.com."
+  },
+  "haritalar": {
+    "tomye": {
+      "neot": "Tömye's main continent, home to Blero, Yegim, Oseg, and smaller settlements Etaku and Tesru.",
+      "votu": "Tömye's second continent. No cities — home to the Gırı Forests and the 7,000-year-old Meteor Crater.",
+      "blero": "Tömye's largest city and home to the Great Tömye Library.",
+      "yegim": "Grittier second city where Saek Luyot and Kyldo Zarın lived side by side for years.",
+      "oseg": "Third major city and seat of the 23-member Tömye Assembly.",
+      "dere": "Crossing Creek — misty point where the frozen sea meets the continent and Tarı's quietest refuge.",
+      "buz": "Permanently frozen ocean connecting the continents via ice-ships.",
+      "orman": "Gırı Forests — where the once-starfaring Gırı now live as feral beasts.",
+      "meteor": "7,000-year-old impact crater. Locals still fear its radiation, though its 6,000-year radioactive span has ended."
+    }
+  }
+}

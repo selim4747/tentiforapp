@@ -14,7 +14,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 console.log('🚀 TentiFor paketleme başlatılıyor...');
 
 // 1. Sürüm ve veri kontrolü. package.json tek canonical sürüm kaynağıdır.
-const veriPath = path.join(ROOT_DIR, 'veri.json');
+const veriPath = path.join(ROOT_DIR, 'veri.json', 'veri.en.json');
 const packagePath = path.join(ROOT_DIR, 'package.json');
 if (!fs.existsSync(veriPath)) {
   console.error('❌ veri.json bulunamadı!');

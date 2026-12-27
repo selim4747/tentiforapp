@@ -302,6 +302,49 @@
     });
   }
 
+  function veriOverlayUygula(hedef, en) {
+    if (!hedef || !en) return;
+    if (en.delilik && hedef.delilik) Object.assign(hedef.delilik, en.delilik);
+    if (Array.isArray(en.baslangic)) hedef.baslangic = en.baslangic;
+    if (Array.isArray(en.tur)) hedef.tur = en.tur;
+    if (en.siniflar && hedef.siniflar) {
+      Object.keys(en.siniflar).forEach(function (k) {
+        if (hedef.siniflar[k]) Object.assign(hedef.siniflar[k], en.siniflar[k]);
+      });
+    }
+    if (en.okumaSirasi && hedef.okumaSirasi) {
+      Object.keys(en.okumaSirasi).forEach(function (k) {
+        if (hedef.okumaSirasi[k]) Object.assign(hedef.okumaSirasi[k], en.okumaSirasi[k]);
+      });
+    }
+    if (en.karakterler && Array.isArray(hedef.karakterler)) {
+      hedef.karakterler.forEach(function (k) {
+        const ce = en.karakterler[k.id];
+        if (ce) Object.assign(k, ce);
+      });
+    }
+    if (en.evren && Array.isArray(hedef.evren)) {
+      hedef.evren.forEach(function (e) {
+        const ce = en.evren[e.id];
+        if (ce) Object.assign(e, ce);
+      });
+    }
+    if (en.sozluk && Array.isArray(hedef.sozluk)) {
+      hedef.sozluk.forEach(function (s) {
+        if (en.sozluk[s.terim]) s.tanim = en.sozluk[s.terim];
+      });
+    }
+    if (en.haritalar && Array.isArray(hedef.haritalar)) {
+      hedef.haritalar.forEach(function (h) {
+        const mh = en.haritalar[h.id];
+        if (!mh || !Array.isArray(h.yerler)) return;
+        h.yerler.forEach(function (y) {
+          if (mh[y.id]) y.not = mh[y.id];
+        });
+      });
+    }
+  }
+
   async function veriDilEsitle() {
     if (typeof veri === "undefined" || !veri) return;
     if (!veriTrYedek) {
@@ -320,8 +363,10 @@
       const r = await fetch("/veri.en.json", { cache: "no-cache" });
       if (r.ok) {
         const enVeri = await r.json();
-        if (enVeri && typeof enVeri === "object") {
-          Object.assign(veri, enVeri);
+        if (enVeri && typeof enVeri === "object" && veriTrYedek) {
+          const temiz = JSON.parse(JSON.stringify(veriTrYedek));
+          veriOverlayUygula(temiz, enVeri);
+          Object.assign(veri, temiz);
           veriEnYuklendi = true;
           typeof arsiviTazele === "function" && arsiviTazele();
         }
