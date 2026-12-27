@@ -1,0 +1,29 @@
+name: Drive Sync
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu çek
+        uses: actions/checkout@v4
+
+      - name: rclone kur
+        uses: AnimMouse/setup-rclone@v1
+
+      - name: Drive'a eşitle
+        env:
+          RCLONE_CONFIG_RAW: ${{ secrets.RCLONE_CONFIG }}
+        run: |
+          mkdir -p ~/.config/rclone
+          printf '%s\n' "$RCLONE_CONFIG_RAW" > ~/.config/rclone/rclone.conf
+          rclone sync . gdrive:Projects/TentiforApp \
+            --exclude ".git/**" \
+            --exclude "node_modules/**" \
+            --transfers 8 \
+            --checkers 16 \
+            --stats-one-line -v
