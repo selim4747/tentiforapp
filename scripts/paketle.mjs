@@ -10,6 +10,16 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
+// Bakım > Kurulum sekmesi için SQL ve Edge Function dosyalarını dist/ içine taşı
+for (const rel of ['supabase/kurulum.sql', 'supabase/functions/bildirim-gonder/index.ts']) {
+  const kaynak = path.join(ROOT_DIR, rel);
+  const hedef = path.join(ROOT_DIR, 'dist', rel);
+  if (fs.existsSync(kaynak)) {
+    fs.mkdirSync(path.dirname(hedef), { recursive: true });
+    fs.copyFileSync(kaynak, hedef);
+  }
+}
+
 console.log('🚀 TentiFor paketleme başlatılıyor...');
 
 // 1. Sürüm ve veri kontrolü. package.json tek canonical sürüm kaynağıdır.
