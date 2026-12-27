@@ -58,7 +58,7 @@
   }
   function applyReading() { document.documentElement.style.setProperty('--tf644-reading-scale', String(state.reading.scale)); document.documentElement.toggleAttribute('data-tf644-sepya', state.reading.sepya); var b = find('#tf644ReadingToolbar [data-tf644-reading="sepya"]'); if (b) b.setAttribute('aria-pressed', state.reading.sepya ? 'true' : 'false'); var progress = find('[data-tf644-reading-progress]'); var article = find('.okuma-metin, .uzun-metin, .evs-roman, .fan-metin'); if (progress && article) { var rect = article.getBoundingClientRect(), total = Math.max(1, article.scrollHeight - window.innerHeight); progress.textContent = 'İlerleme: ' + Math.min(100, Math.max(0, Math.round(Math.max(0, -rect.top) / total * 100))) + '%'; } }
   function breadcrumb() {
-    var main = find('main'); if (!main || !location.hash || location.hash === '#/' || location.hash === '#/arsiv') { var old = find('#tf644Breadcrumb'); if (old) old.remove(); return; }
+    var main = find('main'); if (!main || !location.hash || location.hash.indexOf('#/') !== 0 || location.hash === '#/' || location.hash === '#/arsiv') { var old = find('#tf644Breadcrumb'); if (old) old.remove(); return; }
     var parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean); if (!parts.length) return;
     var labels = { sen: 'Sen', defter: 'Defterin', fan: 'Keşif', atolye: 'Evren Atölyesi', okuma: 'Okuma', oyunlar: 'Oyunlar', arsiv: 'Arşiv', ev: 'Evren', proje: 'Proje', belgeler: 'Belgeler' };
     var old = find('#tf644Breadcrumb'); if (old && old.dataset.tf644Route === location.hash) return; if (old) old.remove();

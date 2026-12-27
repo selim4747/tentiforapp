@@ -1563,6 +1563,7 @@ textarea:focus,
   }
   .ust::-webkit-scrollbar { display: none; }
   .ust > * { flex-shrink: 0; }
+  .ust .cuzdan-tutar { white-space: nowrap; }
   .ust .evren-sec-btn {
     max-width: 142px;
     overflow: hidden;
