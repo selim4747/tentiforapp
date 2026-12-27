@@ -356,3 +356,60 @@ html.fan-odak-acik [data-fan-form="hikaye"] textarea[data-fan-alan="metin"] {
 .tf-en-kapat { min-width: 26px; min-height: 26px; border-radius: 6px; }
 html.tf-klavye-odak .tf-en-not,
 html.fan-odak-acik .tf-en-not { display: none !important; }
+
+/* Tur 1 Düzeltmeleri (Claude QA) */
+/* #1: Yüzen Aa düğmesini Hızlı Erişim'in üstüne al */
+.tf-okuma-dugme {
+  bottom: calc(136px + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 49 !important;
+}
+.tf-okuma-panel {
+  bottom: calc(188px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* #2: Yüksek Kontrast — üst/alt bar, tema değişkenleri ve okuma araçları dahil */
+html[data-tf-okuma-mod="kontrast"] {
+  --kar: #000000 !important;
+  --beyaz: #0a0a0a !important;
+  --buz: #161616 !important;
+  --buz2: #222222 !important;
+  --murekkep: #ffffff !important;
+  --murekkep2: #f0f0f0 !important;
+  --deniz: #ffe600 !important;
+  --yarik: #ffffff !important;
+}
+html[data-tf-okuma-mod="kontrast"] header,
+html[data-tf-okuma-mod="kontrast"] nav,
+html[data-tf-okuma-mod="kontrast"] footer,
+html[data-tf-okuma-mod="kontrast"] .ust-bar,
+html[data-tf-okuma-mod="kontrast"] .alt-menu,
+html[data-tf-okuma-mod="kontrast"] .okuma-arac,
+html[data-tf-okuma-mod="kontrast"] .gez-btn,
+html[data-tf-okuma-mod="kontrast"] .kart,
+html[data-tf-okuma-mod="kontrast"] .madde,
+html[data-tf-okuma-mod="kontrast"] .dugme,
+html[data-tf-okuma-mod="kontrast"] input,
+html[data-tf-okuma-mod="kontrast"] select,
+html[data-tf-okuma-mod="kontrast"] textarea {
+  background: #000 !important;
+  color: #fff !important;
+  border-color: #fff !important;
+}
+html[data-tf-okuma-mod="kontrast"] .oyun-not,
+html[data-tf-okuma-mod="kontrast"] small,
+html[data-tf-okuma-mod="kontrast"] progress {
+  color: #f5f5f5 !important;
+  opacity: 1 !important;
+}
+
+/* #7: Atölye ve Fan metin kutularında gizli kod stili (uppercase/center) iptali */
+.fan-form input.kod-giris,
+.fan-form textarea.kod-giris,
+.fan-form select.kod-giris,
+[data-fan-form] .kod-giris,
+input.arac-giris,
+textarea.arac-giris {
+  text-transform: none !important;
+  text-align: left !important;
+  letter-spacing: normal !important;
+}
