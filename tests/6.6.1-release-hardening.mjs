@@ -17,7 +17,7 @@ assert.match(read('supabase/migrations/20261020_evren_harita_gorsel_varlik.sql')
 
 const veriBranch = sw.indexOf('if (u.pathname === "/veri.json")');
 assert.ok(veriBranch >= 0, 'veri.json özel network-first dalı olmalı');
-assert.ok(sw.indexOf('guvenliFetch(istek, { cache: "no-store" })', veriBranch) > veriBranch);
+assert.ok(sw.indexOf('guvenliFetch(istek, { cache: "no-cache" })', veriBranch) > veriBranch);
 assert.ok(sw.indexOf('yedekKopya(istek, false)', veriBranch) > veriBranch);
 
 assert.match(admin, /yoneticiTaslakArsivle/);
