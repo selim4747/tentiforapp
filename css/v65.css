@@ -319,3 +319,40 @@ html.fan-odak-acik [data-fan-form="hikaye"] textarea[data-fan-alan="metin"] {
   font-size: 1.05rem;
   line-height: 1.75;
 }
+
+/* Dil seçici (TR/EN) ve EN bilgi şeridi */
+.tf-dil-btn {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  min-width: 36px;
+}
+.tf-dil-yuzer {
+  position: fixed;
+  top: 12px;
+  right: 14px;
+  z-index: 48;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+}
+.tf-en-not {
+  position: fixed;
+  left: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 44;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(360px, calc(100vw - 80px));
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(128, 128, 128, 0.28);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+}
+.tf-en-kapat { min-width: 26px; min-height: 26px; border-radius: 6px; }
+html.tf-klavye-odak .tf-en-not,
+html.fan-odak-acik .tf-en-not { display: none !important; }
