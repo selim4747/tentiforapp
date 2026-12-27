@@ -1,6 +1,6 @@
 /* TentiforApp servis çalışanı — sayfa ve veri önce ağdan (yavaşsa son kopya), sürümlü dosyalar önbellekten.
    Yeni bir sürüm yayınlanınca sayfalar kendiliğinden yenilenir; eski kopya yalnızca çevrimdışı ya da yavaş ağda kullanılır. */
-const ONBELLEK = "tentiforapp-1c9dcda5fa4c";
+const ONBELLEK = "tentiforapp-5b71cd82976b";
 /* Hesap kütüphanesi burada yok: yalnızca hesabı kullanan indirir (ilk kullanımda önbelleğe girer). */
 const ILK = [
   "./",
@@ -10,15 +10,15 @@ const ILK = [
   "manifest.webmanifest",
   "ikon/ikon-192.png",
   "yazitipi/karla-normal-400-latin.woff2",
-  "css/v65.css?v=1c9dcda5fa4c",
-  "js/core/125-live-site-bootstrap.js?v=1c9dcda5fa4c",
+  "css/v65.css?v=5b71cd82976b",
+  "js/core/125-live-site-bootstrap.js?v=5b71cd82976b",
   "css/style.css?v=7351dc6fda1a",
-  "css/terminal.css?v=1c9dcda5fa4c",
-  "js/paket-1.js?v=1c9dcda5fa4c",
-  "js/paket-2.js?v=1c9dcda5fa4c",
-  "js/paket-3.js?v=1c9dcda5fa4c",
-  "js/paket-4.js?v=1c9dcda5fa4c",
-  "js/paket-5.js?v=1c9dcda5fa4c",
+  "css/terminal.css?v=5b71cd82976b",
+  "js/paket-1.js?v=5b71cd82976b",
+  "js/paket-2.js?v=5b71cd82976b",
+  "js/paket-3.js?v=5b71cd82976b",
+  "js/paket-4.js?v=5b71cd82976b",
+  "js/paket-5.js?v=5b71cd82976b",
 ];
 
 self.addEventListener("message", function (e) {
@@ -193,7 +193,7 @@ self.addEventListener("fetch", function (e) {
   /* veri.json always prefers the network so an online admin never sees an old
      service-worker snapshot. The last successful response remains the offline fallback. */
   if (u.pathname === "/veri.json") {
-    const guncel = guvenliFetch(istek, { cache: "no-store" }).then(function (y) {
+    const guncel = guvenliFetch(istek, { cache: "no-cache" }).then(function (y) {
       onbellegeKoy(istek, y, false);
       return y;
     });

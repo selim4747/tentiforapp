@@ -9,7 +9,23 @@
   function load() { try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) { state = {}; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {} }
   function route() { return location.hash || '#/arsiv'; }
-  function isReading() { return !!document.querySelector('.okuma-metin, .uzun-metin, .evs-roman, .fan-metin, #evrenSayfa'); }
+  function isReading() {
+    var r = '';
+    try { r = typeof window.rota === 'function' ? String(window.rota() || '') : String(location.hash || ''); } catch (_) { r = String(location.hash || ''); }
+    if (/^#\/(okuma|roman|hikaye|kisaHikayeler|olaylar|mektuplar|ev|fan|evren)(?:\/|$)/.test(r)) return true;
+    return Array.prototype.slice.call(document.querySelectorAll('.okuma-metin, .uzun-metin, .evs-roman, .fan-metin, #evrenSayfa')).some(function (el) {
+      if (!el || (el.closest && el.closest('[hidden]'))) return false;
+      try {
+        var cur = el;
+        while (cur && cur.nodeType === 1) {
+          var cs = window.getComputedStyle && window.getComputedStyle(cur);
+          if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return false;
+          cur = cur.parentElement;
+        }
+      } catch (_) {}
+      return true;
+    });
+  }
   function announce(text, type) { if (typeof window.tfUxBildirim === 'function') window.tfUxBildirim(text, type || 'bilgi'); else if (typeof window.eckaBildir === 'function') window.eckaBildir(text); }
   function readingPosition() {
     if (!isReading()) return;

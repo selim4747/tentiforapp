@@ -27,9 +27,29 @@
     checks.forEach(function (input) { input.addEventListener('change', update); });
     update();
   }
+  function tf644GorunurMu(el) {
+    if (!el || (el.closest && el.closest('[hidden]'))) return false;
+    try {
+      var cur = el;
+      while (cur && cur.nodeType === 1) {
+        var cs = window.getComputedStyle && window.getComputedStyle(cur);
+        if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return false;
+        cur = cur.parentElement;
+      }
+    } catch (_) {}
+    return true;
+  }
+  function tf644AktifRota() {
+    try { if (typeof window.rota === 'function') return String(window.rota() || ''); } catch (_) {}
+    return String(location.hash || '');
+  }
   function readingToolbar() {
-    if (!/^#\/(okuma|ev|fan|evren)/.test(location.hash || '') && !find('.okuma-metin, .uzun-metin, .evs-roman, .fan-metin')) return;
-    if (find('#tf644ReadingToolbar')) return;
+    var r = tf644AktifRota();
+    var okumaRotasi = /^#\/(okuma|roman|hikaye|kisaHikayeler|olaylar|mektuplar|ev|fan|evren)(?:\/|$)/.test(r);
+    var gorunurMetin = Array.prototype.slice.call(document.querySelectorAll('.okuma-metin, .uzun-metin, .evs-roman, .fan-metin')).some(tf644GorunurMu);
+    var mevcut = find('#tf644ReadingToolbar');
+    if (!okumaRotasi && !gorunurMetin) { if (mevcut) mevcut.remove(); return; }
+    if (mevcut) return;
     var host = find('#okuma') || find('#evrenSayfa') || find('main'); if (!host) return;
     var bar = document.createElement('div'); bar.id = 'tf644ReadingToolbar'; bar.className = 'tf644-reading-toolbar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Okuma araçları');
     bar.innerHTML = '<span class="tf644-reading-label">Okuma araçları</span><button type="button" data-tf644-reading="minus" aria-label="Yazıyı küçült">A−</button><button type="button" data-tf644-reading="plus" aria-label="Yazıyı büyüt">A+</button><button type="button" data-tf644-reading="sepya" aria-pressed="' + (state.reading.sepya ? 'true' : 'false') + '">Sepya</button><button type="button" data-tf644-reading="save">Kaldığım yeri kaydet</button><span class="tf644-reading-progress" data-tf644-reading-progress role="status">İlerleme: 0%</span><span class="tf644-reading-status" data-tf644-reading-status></span>';
