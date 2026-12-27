@@ -280,14 +280,17 @@ fs.writeFileSync(homepageBundlePath, homepageBundle, 'utf8');
 const updateSource = fs.readFileSync(path.join(ROOT_DIR, 'js/core/46-guncelleme.js'), 'utf8');
 const updateBundlePath = path.join(ROOT_DIR, 'js/paket-3.js');
 let updateBundle = fs.readFileSync(updateBundlePath, 'utf8');
-for (const signature of ['function guncellemeBekletir()', 'async function guncellemeUygula()']) {
-  const sourceRange = functionRange(updateSource, signature, `Update source ${signature}`);
-  const bundleRange = functionRange(updateBundle, signature, `Update bundle ${signature}`);
-  const sourceFunction = updateSource.slice(sourceRange.start, sourceRange.end);
-  if (updateBundle.slice(bundleRange.start, bundleRange.end) !== sourceFunction) {
-    updateBundle = updateBundle.slice(0, bundleRange.start) + sourceFunction + updateBundle.slice(bundleRange.end);
-  }
+// Güncelleme modülü bütün olarak taşınır. Yalnızca fonksiyon kopyalamak, üst düzey
+// tanımları (guncellemeUygulaniyor) ve yeni yardımcıları pakette eksik bırakıyordu.
+const updateStartMarker = 'const GUNCELLEME_ARALIK';
+const updateEndMarker = 'const YARATICI_ANAHTAR=';
+const updateStart = updateBundle.indexOf(updateStartMarker);
+const updateEnd = updateBundle.indexOf(updateEndMarker, updateStart);
+if (!updateSource.startsWith(updateStartMarker) || updateStart < 0 || updateEnd <= updateStart
+  || updateBundle.indexOf(updateStartMarker, updateStart + 1) >= 0) {
+  throw new Error('paket-3.js güncelleme modülü sınırları bulunamadı; paket üretimi durduruldu.');
 }
+updateBundle = updateBundle.slice(0, updateStart) + updateSource.trimEnd() + '\n' + updateBundle.slice(updateEnd);
 fs.writeFileSync(updateBundlePath, updateBundle, 'utf8');
 
 // Custom-world visual metadata is normalized in the serving bundle as well as

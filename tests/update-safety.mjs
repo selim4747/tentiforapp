@@ -4,6 +4,11 @@ import vm from 'node:vm';
 
 const source = fs.readFileSync(new URL('../js/core/46-guncelleme.js', import.meta.url), 'utf8');
 
+// Tarayıcıya giden paket-3.js içindeki blok da aynı senaryolardan geçer.
+const bundle = fs.readFileSync(new URL('../js/paket-3.js', import.meta.url), 'utf8');
+const bundled = bundle.slice(bundle.indexOf('const GUNCELLEME_ARALIK'), bundle.indexOf('const YARATICI_ANAHTAR='));
+assert.equal(bundled.trim(), source.trim(), 'paket-3.js update block matches its source');
+
 async function run({ online = true, updateFails = false, activate = true, editing = false } = {}) {
   let reloads = 0;
   let updates = 0;
@@ -54,7 +59,7 @@ async function run({ online = true, updateFails = false, activate = true, editin
     Date,
     Promise
   });
-  vm.runInContext(source, context, { filename: '46-guncelleme.js' });
+  vm.runInContext(bundled, context, { filename: 'paket-3.js' });
   vm.runInContext('guncellemeYeni = { paket: "paket-test", surum: "6.6.2" }', context);
   await vm.runInContext('guncellemeUygula()', context);
   return { reloads, updates, stored, statusMessage: currentStatus?.textContent || '', button };

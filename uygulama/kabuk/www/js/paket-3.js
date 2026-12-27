@@ -157,6 +157,21 @@ function guncellemeGorulduIsaretle(paket) {
   } catch {}
 }
 
+let guncellemeUygulaniyor = false;
+
+function guncellemeDurumGoster(metin) {
+  const cubuk = document.querySelector("#guncellemeCubugu");
+  if (!cubuk) return;
+  let durum = cubuk.querySelector("[data-guncelle-durum]");
+  if (!durum) {
+    durum = document.createElement("span");
+    durum.setAttribute("data-guncelle-durum", "");
+    durum.setAttribute("role", "status");
+    cubuk.appendChild(durum);
+  }
+  durum.textContent = metin;
+}
+
 async function guncellemeUygula() {
   if (guncellemeUygulaniyor) return;
   if (guncellemeBekletir()) {
@@ -256,7 +271,8 @@ function guncellemeCubugu() {
                 '<button class="pencere-kapat" data-guncelle-kapat aria-label="Sonra">✕</button>';
   document.body.appendChild(e);
   guncellemeBildirimiGonder(mesaj, aciklama);
-  if (navigator.onLine && !guncellemeDokunuldu && !guncellemeBekletir()) setTimeout(function () { guncellemeYeni && guncellemeUygula(); }, 1800);
+  /* Yeni worker yalnızca kullanıcı Yenile düğmesine bastığında aktive edilir.
+     Böylece açık sekmeler eski HTML ile yeni cache arasında kalmaz. */
 }
 
 async function guncellemeBak(e) {
