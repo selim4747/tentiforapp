@@ -12042,7 +12042,7 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
     const katmanliYerler = (tomye && tomye.yerler || []).filter(function (y) { return y && y.gizliNot; });
     if (!katmanliYerler.length) return;
 
-    const kutular = document.querySelectorAll("#haritaDetay, .harita-detay, .harita-bilgi, [data-harita-detay]");
+    const kutular = document.querySelectorAll("#htBilgi, .ht-bilgi, #haritaDetay, .harita-detay");
     kutular.forEach(function (kutu) {
       const metin = kutu.textContent || "";
       const eslesen = katmanliYerler.find(function (y) { return metin.indexOf(y.ad) !== -1; });

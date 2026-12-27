@@ -6777,8 +6777,8 @@
           "tur": "Kıta",
           "x": 34,
           "y": 32,
-          "etiketX": 38,
-          "etiketY": 46,
+          "etiketX": 35,
+          "etiketY": 22,
           "not": "Tömye'nin büyük kıtası. Blero, Yegim ve Oseg — üç ana şehrin hepsi buradadır; Etaku ve Tesru da bu kıtanın küçük yerleşimleridir.",
           "sekil": [
             [
@@ -6845,8 +6845,8 @@
           "tur": "Kıta",
           "x": 75,
           "y": 73,
-          "etiketX": 74,
-          "etiketY": 76,
+          "etiketX": 73,
+          "etiketY": 73,
           "not": "Tömye'nin ikinci kıtası. Şehir yoktur; Gırı Ormanları buradadır. Bir de sırrı vardır: yedi bin yıl önce düşen meteorun kraterini barındırır.",
           "sekil": [
             [
@@ -6896,22 +6896,22 @@
           "ad": "Blero",
           "tur": "Şehir",
           "x": 40,
-          "y": 27,
+          "y": 31,
           "not": "Tömye Kütüphanesi burada. Deniz aşırı bir şehir — ama arada duran deniz katı."
         },
         {
           "id": "oseg",
           "ad": "Oseg",
           "tur": "Şehir",
-          "x": 22,
-          "y": 48,
+          "x": 19,
+          "y": 47,
           "not": "Neot kıtasının üçüncü şehri. Yalnızca coğrafi doldurma değil — bazı hikâyeler ileride burada geçecek."
         },
         {
           "id": "buz",
           "ad": "Buz Okyanusu",
           "tur": "Su",
-          "x": 32,
+          "x": 33,
           "y": 78,
           "not": "Mevsimlerden etkilenmez, hep donuktur. Neot ile Votu arasındaki her şey onun parçasıdır; şehirler arası ulaşım üstünden yapılır."
         },
@@ -6920,7 +6920,7 @@
           "ad": "Volkanik Adalar",
           "tur": "Ada",
           "x": 14,
-          "y": 68,
+          "y": 69,
           "not": "Buz okyanusunun ortasına serpilmiş küçük kara parçaları."
         },
         {
@@ -6928,38 +6928,38 @@
           "ad": "Kayalık Adalar",
           "tur": "Ada",
           "x": 84,
-          "y": 36,
+          "y": 34,
           "not": "Düz kayalık. Buza delik açıp dalanların uğrak yeri."
         },
         {
           "id": "yegim",
           "ad": "Yegim",
           "tur": "Şehir",
-          "x": 55,
-          "y": 38,
+          "x": 57,
+          "y": 39,
           "not": "Saek'in ve Kyldo Zarın'ın şehri. Bir market, bir laboratuvar ve yıllarca kimsenin bağlantı kuramadığı iki adam. Aynı şehirde yaşadıkları için karşılaşmaları kaçınılmazdı."
         },
         {
           "id": "dere",
           "ad": "Geçiş Deresi",
           "tur": "Bölge",
-          "x": 28,
-          "y": 38,
+          "x": 32,
+          "y": 40,
           "not": "Blero yakınında bir dere. İki ayrı karakter, birbirinden habersiz, burada huzur arar."
         },
         {
           "id": "orman",
           "ad": "Gırı Ormanları",
           "tur": "Bölge",
-          "x": 67,
-          "y": 65,
+          "x": 64,
+          "y": 64,
           "not": "Bir zamanlar galaksiyi gezen türün bugün hayvan olarak yaşadığı yer."
         },
         {
           "id": "etaku",
           "ad": "Etaku",
           "tur": "Küçük Yerleşim",
-          "x": 52,
+          "x": 54,
           "y": 17,
           "not": "Neot kıtasının küçük yerleşimlerinden biri. Üç büyük şehrin gölgesinde kalır."
         },
@@ -6967,16 +6967,16 @@
           "id": "tesru",
           "ad": "Tesru",
           "tur": "Küçük Yerleşim",
-          "x": 14,
-          "y": 33,
+          "x": 13,
+          "y": 31,
           "not": "Neot kıtasının küçük yerleşimlerinden biri. Üç büyük şehrin gölgesinde kalır."
         },
         {
           "id": "meteor",
           "ad": "Meteor Krateri",
           "tur": "Bölge",
-          "x": 85,
-          "y": 79,
+          "x": 86,
+          "y": 81,
           "not": "Yedi bin yıl önce düşen meteorun krateri. Halk arasında radyasyonu yüzünden yaklaşılamaz sanılır; oysa 6000 yıllık radyoaktif ömrü artık tükenmiştir.",
           "baslangic": -7000,
           "gizliKatman": "son",
