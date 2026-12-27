@@ -11,6 +11,14 @@
   let veriEnYuklendi = false;
 
   const SOZLUK = {
+    "Tentiforverse Arşivi": "Tentiforverse Archive",
+    "Zaman çizelgesi": "Timeline",
+    "Kartpostal": "Postcard",
+    "Kilitli kartpostal": "Locked postcard",
+    "İsim sistemi": "Naming system",
+    "Kyldo yazısı": "Kyldo script",
+    "Sözlük": "Glossary",
+    "Arşiv": "Archive",
     // Üst menü & İçindekiler
     "☰ Tüm sayfalar": "☰ All pages",
     "Ana sayfa": "Home",
