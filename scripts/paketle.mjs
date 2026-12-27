@@ -394,7 +394,8 @@ const POST_PAKET_SCRIPTS = [
   "js/engine/v65-universe-publication-check.js",
   "js/engine/103-evren-ozel-varliklar.js",
   "js/engine/104-evren-ansiklopedi.js",
-  "js/core/126-kaldgin-yer-akisi.js"
+  "js/core/126-kaldgin-yer-akisi.js",
+  "js/core/127-mobil-akilli-arama.js"
 ];
 const bundleScriptsPath = path.join(ROOT_DIR, 'js/paket-5.js');
 const indexPathForScripts = path.join(ROOT_DIR, 'index.html');
