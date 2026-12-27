@@ -191,9 +191,12 @@ let universeBundle = fs.readFileSync(universeBundlePath, 'utf8');
 const mobileSource = fs.readFileSync(path.join(ROOT_DIR, 'js/core/42-mobil.js'), 'utf8');
 for (const sig of ['function mobilMenuCiz()', 'function apkBilgiYukle()']) {
   const sR = functionRange(mobileSource, sig, `Mobile source ${sig}`);
-  const bR = functionRange(universeBundle, sig, `Mobile bundle ${sig}`);
-  const sFn = mobileSource.slice(sR.start, sR.end);
-  if (universeBundle.slice(bR.start, bR.end) !== sFn) universeBundle = universeBundle.slice(0, bR.start) + sFn + universeBundle.slice(bR.end);
+  const start = universeBundle.indexOf(sig);
+  if (start >= 0 && universeBundle.indexOf(sig, start + sig.length) < 0) {
+    const bR = functionRange(universeBundle, sig, `Mobile bundle ${sig}`);
+    const sFn = mobileSource.slice(sR.start, sR.end);
+    if (universeBundle.slice(bR.start, bR.end) !== sFn) universeBundle = universeBundle.slice(0, bR.start) + sFn + universeBundle.slice(bR.end);
+  }
 }
 for (const signature of ['function evrenSayfaKur(e,n)', 'function evrenAdresiAc()']) {
   const sourceRange = functionRange(universeSource, signature, `Universe source ${signature}`);
