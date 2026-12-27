@@ -1,5 +1,5 @@
-import { createClient } from 'npm:@supabase/supabase-js@2';
-import { SignJWT, importPKCS8, importJWK } from 'npm:jose@5';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { SignJWT, importPKCS8, importJWK } from 'https://esm.sh/jose@5';
 
 const cors = {
   'Access-Control-Allow-Origin': 'https://tentifor.com',
@@ -75,7 +75,6 @@ async function webPushGonder(
     .setExpirationTime('12h')
     .sign(vapidKey);
 
-  // RFC 8291 aes128gcm payload şifrelemesi
   const uaPublic = b64urlDecode(sub.p256dh);
   const authSecret = b64urlDecode(sub.auth);
   const userKey = await crypto.subtle.importKey('raw', uaPublic, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
