@@ -504,3 +504,25 @@ header nav button[data-mobil-eylem="terminal"],
 .mm-eylemler [data-mobil-eylem="kod"],
 .mm-eylemler [data-mobil-eylem="dosya"],
 .mm-eylemler [data-mobil-eylem="moderasyon"] { display:none !important; }
+
+
+/* TentiFor Sade #/fan: ilk girişte 10 sekmeyi ve araç kutularını gizle */
+html.tf-fan-sade #fanAlan .fan-sekmeler,
+html.tf-fan-sade #fanAlan .fan-eserlerim,
+html.tf-fan-sade #fanAlan .fan-form,
+html.tf-fan-sade #fanAlan .fan-tam-sayfa,
+html.tf-fan-sade #fanAlan .fan-eylem-ana,
+html.tf-fan-sade #fanAlan .fan-liste,
+html.tf-fan-sade #fanAlan .fan-rozet,
+html.tf-fan-sade #fanAlan [role="tablist"],
+html.tf-fan-sade #fanEvrenAlan .evk-kart,
+html.tf-fan-sade #fanEvrenAlan .evt-turler,
+html.tf-fan-sade #fanEvrenAlan .evr-rehber,
+html.tf-fan-sade #fanEvrenAlan .evr-denetim,
+html.tf-fan-sade #fanEvrenAlan .ey-duzen,
+html.tf-fan-sade #fanEvrenAlan .tf638-panel {
+  display: none !important;
+}
+html.tf-fan-sade #fanAlan [data-tf-fan-kapi] {
+  display: block !important;
+}

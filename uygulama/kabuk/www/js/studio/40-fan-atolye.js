@@ -60,3 +60,67 @@ document.addEventListener("keydown",function(a){
   }
 });
 window.addEventListener("hashchange",function(){fanOdakAyarla(!1)});
+
+
+/* TentiFor Sade #/fan Kapısı (v6.3.0) */
+(function(){
+  const KEY = "tf_fan_tam_panel_acik";
+  function rotaFanMi(){
+    const h = String(location.hash || "");
+    return h === "#/fan" || h.indexOf("#/fan?") === 0 || h.indexOf("#/fan/") === 0;
+  }
+  function taslakVarMi(){
+    try {
+      const k = typeof FAN_ESERLER_ANAHTAR !== "undefined" ? FAN_ESERLER_ANAHTAR : "tentiforapp_fan_eserler";
+      const raw = JSON.parse(localStorage.getItem(k) || "[]");
+      return Array.isArray(raw) && raw.some(x => x && !x.e99);
+    } catch { return false; }
+  }
+  function tamPanelAcikMi(){
+    try { return sessionStorage.getItem(KEY) === "1" || taslakVarMi(); } catch { return taslakVarMi(); }
+  }
+  function kartHtml(){
+    return '<section class="kutu-y tf-fan-sade-kapi" data-tf-fan-kapi>'
+      + '<span class="oyun-etiket">Evren atölyesi</span>'
+      + '<h2 style="margin:6px 0 8px">Yeni Evren Kur</h2>'
+      + '<p class="oyun-giris" style="margin:0 0 14px">Tek kartla başla; harita, karakter, takvim, alfabe ve oyun sekmelerini ihtiyacın oldukça aç.</p>'
+      + '<div class="oyun-sira">'
+      + '<button type="button" class="dugme" data-tf-fan-baslat="evren">+ Yeni Evren Kur</button>'
+      + '<button type="button" class="dugme dugme-sade" data-tf-fan-baslat="hikaye">Hikâye taslağı yaz</button>'
+      + '</div></section>';
+  }
+  function uygula(){
+    const alan = document.querySelector("#fanEvrenAlan") || document.querySelector("#fanHikayeAlan");
+    const kok = alan && alan.parentElement ? alan.parentElement : document.querySelector("#fanAlan");
+    if (!rotaFanMi() || !kok) return;
+    const acik = tamPanelAcikMi();
+    document.documentElement.classList.toggle("tf-fan-sade", !acik);
+    let kapi = kok.querySelector("[data-tf-fan-kapi]");
+    if (acik) {
+      kapi && kapi.remove();
+      return;
+    }
+    if (!kapi) {
+      kok.insertAdjacentHTML("afterbegin", kartHtml());
+    }
+  }
+  document.addEventListener("click", function(e){
+    const btn = e.target && e.target.closest && e.target.closest("[data-tf-fan-baslat]");
+    if (!btn) return;
+    try { sessionStorage.setItem(KEY, "1"); } catch {}
+    document.documentElement.classList.remove("tf-fan-sade");
+    const tur = btn.getAttribute("data-tf-fan-baslat") || "evren";
+    if (typeof fanYeni === "function") {
+      fanYeni(tur);
+      if (typeof fanSekme === "object" && fanSekme) fanSekme[tur] = "yaz";
+      if (typeof fanCiz === "function") fanCiz(tur);
+    }
+    const yBtn = document.querySelector('[data-fan-yeni="' + tur + '"]');
+    yBtn && yBtn.click();
+    uygula();
+  });
+  for (const ev of ["DOMContentLoaded", "hashchange", "tf-veri-hazir"]) {
+    window.addEventListener(ev, () => setTimeout(uygula, 40));
+  }
+  setTimeout(uygula, 120);
+})();
