@@ -209,3 +209,65 @@ html[data-tf-okuma-mod="kontrast"] .tf-davet-kutu {
 .tf-satir-sec { display: flex; align-items: center; gap: 8px; margin: 6px 0; min-height: 32px; }
 .tf-saat-sira { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
 .tf-kat-liste { margin-top: 6px; }
+
+/* Paket A: Atölye akordeon, 2 sütunlu kısa grid, sıralama ve klavye nezaketi */
+.fan-grup-katla {
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 12px;
+  padding: 0;
+  margin: 12px 0;
+  overflow: hidden;
+}
+.fan-grup-ozet {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+.fan-grup-ozet::-webkit-details-marker { display: none; }
+.fan-grup-ozet::after { content: "▾"; opacity: 0.7; transition: transform 0.18s ease; }
+.fan-grup-katla[open] > .fan-grup-ozet::after { transform: rotate(180deg); }
+.fan-grup-sayi { margin-left: auto; font-weight: 400; font-size: 0.8rem; opacity: 0.72; }
+.fan-grup-ic { padding: 4px 14px 14px; border-top: 1px solid rgba(128, 128, 128, 0.16); }
+
+.fan-kisa-izgara {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 6px 0;
+}
+@media (max-width: 480px) {
+  .fan-kisa-izgara { grid-template-columns: 1fr; gap: 6px; }
+}
+.fan-kisa-alan { display: flex; flex-direction: column; }
+
+.fan-oge-eylem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 8px;
+}
+.fan-oge-eylem .y-sil { margin-left: auto; }
+
+.tf-up-ozet {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  cursor: pointer;
+  list-style: none;
+}
+.tf-up-ozet::-webkit-details-marker { display: none; }
+.tf-up-ozet small { opacity: 0.78; font-size: 0.8rem; }
+
+html.tf-klavye-odak #tfBasparmakBar,
+html.tf-klavye-odak #tfOkumaDugme,
+html.tf-klavye-odak #tfOkumaPanel {
+  display: none !important;
+}

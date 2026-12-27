@@ -63,11 +63,11 @@
 
     const kok = document.querySelector("#fanAtolye, #evrenSayfa, main");
     if (kok && !kok.querySelector("[data-tf-uc-parca-rehber]") && kok.querySelector("[data-fan-ekle], .evk-kart, .evt-turler")) {
-      const rehber = document.createElement("section");
+      const rehber = document.createElement("details");
       rehber.className = "kutu-y tf-uc-parca";
       rehber.setAttribute("data-tf-uc-parca-rehber", "1");
       rehber.innerHTML =
-        '<span class="oyun-etiket">Tentiforverse Şablonu · Evrenin Üç Parçalı Yapısı</span>' +
+        '<summary class="tf-up-ozet"><span class="oyun-etiket">Tentiforverse Şablonu · Üç Parçalı Yapı</span><small>Kurallar · İçerik · Tanrının İmzası ▾</small></summary>' +
         '<div class="tf-up-izgara">' +
           '<div class="tf-up-kutu"><b>1. Kurallar</b><small>Zaman, fizik, ruh ve ölüm yasaları — yalnızca yaratıcı (veya özel izinli istisnalar) değiştirir.</small></div>' +
           '<div class="tf-up-kutu"><b>2. İçerik</b><small>Kişiler, şehirler, tarih, sözlük ve harita — yerel olarak genişletilebilir ama aşırı yük evreni çökertebilir.</small></div>' +
@@ -76,7 +76,7 @@
       kok.prepend(rehber);
     }
 
-    document.querySelectorAll("summary, h3, h4, .fan-grup-baslik, label").forEach(function (el) {
+    document.querySelectorAll("summary.fan-grup-ozet > span, summary, h3, h4, .fan-grup-baslik, label").forEach(function (el) {
       if (el.querySelector("[data-tf-up-rozet]")) return;
       const txt = (el.textContent || "").trim();
       if (!txt || txt.length > 60) return;
@@ -113,4 +113,12 @@
       new MutationObserver(zamanlaTara).observe(document.body, { childList: true, subtree: true });
     }
   }, { once: true });
+  // 3) Mobil klavye açılınca (input/textarea odaktayken) sabit araçları gizle
+  function klavyeOdakKontrol() {
+    const a = document.activeElement;
+    const odakli = !!(a && a.matches && a.matches("input, textarea, select, [contenteditable]"));
+    document.documentElement.classList.toggle("tf-klavye-odak", odakli);
+  }
+  document.addEventListener("focusin", klavyeOdakKontrol);
+  document.addEventListener("focusout", function () { setTimeout(klavyeOdakKontrol, 120); });
 })();
