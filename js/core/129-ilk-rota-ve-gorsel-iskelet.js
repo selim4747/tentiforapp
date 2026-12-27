@@ -27,7 +27,7 @@
 
   function ilkRotaCiz() {
     document.querySelectorAll("[data-tf-ilk-rota]").forEach(function (el) { el.remove(); });
-    const turVar = !!document.querySelector("#turAlan:not(:empty), .tur-kutu, .tur-kart, [data-tur-sonraki]") || /Kısa tur\s*\d+\/\d+/i.test(document.body ? document.body.textContent : "");
+    const turVar = !!document.querySelector("#turAlan:not(:empty), .tur-kutu, .tur-kart, .tur-ipucu-ust, [data-tur-sonraki]") || /Kısa tur\s*\d+\/\d+/i.test(document.body ? document.body.textContent : "");
     if (yoneticiSayfasiMi() || !ilkZiyaretciMi() || turVar) return;
 
     const r = (typeof rota === "function" ? rota() : location.hash) || "";

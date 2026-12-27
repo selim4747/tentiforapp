@@ -5400,7 +5400,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
   function spoiler(item, text) { return hidden(item) && !state.spoiler ? '<span class="tf61-spoiler" title="Spoilerli içerik">Spoilerli kayıt · görmek için üstteki seçeneği aç</span>' : esc(text); }
   function count(e) { return { people: arr(e && e.kisiler).filter(function (x) { return x && !x.kutu; }).length, places: arr(e && e.yerler).length + arr(e && e.harita && e.harita.yerler).length, timeline: arr(e && e.tarih).length, terms: arr(e && e.sozluk).length, rules: arr(e && e.kurallar).length, links: arr(e && e.baglar).length }; }
   function cards(e) { var c = count(e); return '<div class="tf61-stat-grid"><div><b>' + c.people + '</b><span>karakter</span></div><div><b>' + c.places + '</b><span>yer</span></div><div><b>' + c.timeline + '</b><span>tarih kaydı</span></div><div><b>' + c.terms + '</b><span>sözlük maddesi</span></div><div><b>' + c.rules + '</b><span>kural</span></div><div><b>' + c.links + '</b><span>bağ</span></div></div>'; }
-  function summary(e) { return '<div class="tf61-intro"><span class="etiket">6.1 · Yaşayan evren</span><h3>' + esc(e.ad || 'Adsız evren') + '</h3><p>' + esc(e.ozet || 'Bu evren için henüz bir özet yazılmamış.') + '</p></div>' + cards(e) + '<div class="tf61-quick"><button class="dugme dugme-sade" data-tf61-surprise>◌ Beni şaşırt</button><label><input type="checkbox" data-tf61-spoiler ' + (state.spoiler ? 'checked' : '') + '> Spoilerli kayıtları göster</label></div>' + '<div class="tf61-daily"><span class="oyun-etiket">Bugünün evren notu</span><p>' + esc(daily(e)) + '</p></div>'; }
+  function summary(e) { return '<div class="tf61-intro"><span class="etiket">Yaşayan evren</span><h3>' + esc(e.ad || 'Adsız evren') + '</h3><p>' + esc(e.ozet || 'Bu evren için henüz bir özet yazılmamış.') + '</p></div>' + cards(e) + '<div class="tf61-quick"><button class="dugme dugme-sade" data-tf61-surprise>◌ Beni şaşırt</button><label><input type="checkbox" data-tf61-spoiler ' + (state.spoiler ? 'checked' : '') + '> Spoilerli kayıtları göster</label></div>' + '<div class="tf61-daily"><span class="oyun-etiket">Bugünün evren notu</span><p>' + esc(daily(e)) + '</p></div>'; }
   function daily(e) { var all = list(e, 'tarih').concat(list(e, 'sozluk')).concat(list(e, 'kisiler')); if (!all.length) return 'Bu evren henüz ilk notunu bekliyor.'; var i = Math.abs(new Date().getDate() + new Date().getMonth() + String(e.ad || '').length) % all.length, x = all[i]; return x.olay || x.tanim || x.detay || x.aciklama || x.ad || 'Bugün bu evreni keşfet.'; }
   function map(e) { var p = list(e, 'yerler').concat(arr(e && e.harita && e.harita.yerler)); return '<div class="tf61-section-head"><span class="oyun-etiket">Harita envanteri</span><p>' + (p.length ? p.length + ' keşif noktası kayıtlı.' : 'Bu evrenin henüz harita noktası yok.') + '</p></div>' + (p.length ? '<div class="tf61-list">' + p.map(function (x) { return '<article><b>' + esc(x.ad || 'Adsız yer') + '</b><span>' + esc(x.tur || 'yer') + '</span><p>' + esc(x.not || x.aciklama || 'Açıklama eklenmemiş.') + '</p></article>'; }).join('') + '</div>' : '<p class="oyun-not">Atölye → Harita sekmesinden ilk yerini ekleyebilirsin.</p>'); }
   function timeline(e) { var p = list(e, 'tarih').concat(Array.isArray(window.veri && window.veri.zamanCizelgesi) && e.id === 'e25' ? window.veri.zamanCizelgesi : []); return p.length ? '<div class="tf61-timeline">' + p.map(function (x) { return '<article><span>' + esc(x.zaman || x.cag || x.no || '—') + '</span><div><b>' + esc(x.baslik || x.olay || 'Olay') + '</b><p>' + spoiler(x, x.metin || x.olay || x.aciklama || '') + '</p></div></article>'; }).join('') + '</div>' : '<p class="oyun-not">Bu evrenin zaman çizelgesi henüz boş.</p>'; }
@@ -5417,7 +5417,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
     if (!profiles.length) return '';
     return '<div class="tf61-profile-picker"><label for="tf61-profil"><span>Hazır başlangıç profili</span><select class="kod-giris" id="tf61-profil" aria-describedby="tf61-profile-note"><option value="" data-ozet="">Boş başla</option>' + profiles.map(function (x) { return '<option value="' + esc(x.id) + '" data-ozet="' + esc(x.ozet || '') + '">' + esc(x.ad) + '</option>'; }).join('') + '</select></label><p id="tf61-profile-note" class="oyun-not" aria-live="polite">Boş başla ya da hazır bir profil seç. Profil yalnızca boş bölümlere eklenir; yazdıkların korunur.</p></div>';
   }
-  function workshopHtml() { return '<div class="pencere tf61-wizard" role="dialog" aria-modal="true" aria-label="Evren Atölyesi 2.0"><button class="pencere-kapat" data-kapat="1" aria-label="Kapat">✕</button><div class="tf61-wizard-head"><span class="etiket">6.1 · Atölye 2.0</span><h3>Evrenini kur</h3><p>Bir ad ve fikir yeter. İlk içerikleri şimdi ekleyebilir ya da sonra kurabilirsin.</p></div><form id="tf61-wizard-form"><div class="tf61-form-grid"><label><span>Evren adı *</span><input required class="kod-giris" id="tf61-ad" maxlength="80" placeholder="Örn. Kayıp Yörünge"></label><label><span>Tür / atmosfer</span><input class="kod-giris" id="tf61-tur" maxlength="80" placeholder="Fantastik, bilimkurgu…"></label></div><label><span>Temel fikir</span><textarea class="kod-giris" id="tf61-ozet" rows="3" maxlength="800" placeholder="Bu evreni özel yapan şey…"></textarea><details class="tf61-extra"><summary><b>Başlangıç seçenekleri</b><span>İsteğe bağlı · profil ya da içerik seç</span></summary><div class="tf61-extra-fields">'+profilePickerHtml()+'<div class="tf61-form-grid"><label><span>İlk karakterler <small>(virgülle ayır)</small></span><input class="kod-giris" id="tf61-kisiler" placeholder="Ada, Rüzgâr Bekçisi"></label><label><span>İlk yerler <small>(virgülle ayır)</small></span><input class="kod-giris" id="tf61-yerler" placeholder="Kuzey İstasyonu, Eski Ay"></label></div><div class="tf61-form-grid"><label><span>İlk kurallar <small>(virgülle ayır)</small></span><input class="kod-giris" id="tf61-kurallar" placeholder="Gece konuşulmaz"></label><label><span>Sözlük kelimeleri <small>(virgülle ayır)</small></span><input class="kod-giris" id="tf61-sozluk" placeholder="Eter, Tömye"></label></div></div></details><div class="tf61-wizard-footer"><span class="oyun-sira"><button class="dugme" type="submit">Evreni oluştur</button><button class="dugme dugme-sade" type="button" data-kapat="1">Vazgeç</button></span></div><p id="tf61-status" class="pencere-durum" role="status"></p></form></div>'; }
+  function workshopHtml() { return '<div class="pencere tf61-wizard" role="dialog" aria-modal="true" aria-label="Evren Atölyesi 2.0"><button class="pencere-kapat" data-kapat="1" aria-label="Kapat">✕</button><div class="tf61-wizard-head"><span class="etiket">Evren Atölyesi</span><h3>Evrenini kur</h3><p>Bir ad ve fikir yeter. İlk içerikleri şimdi ekleyebilir ya da sonra kurabilirsin.</p></div><form id="tf61-wizard-form"><div class="tf61-form-grid"><label><span>Evren adı *</span><input required class="kod-giris" id="tf61-ad" maxlength="80" placeholder="Örn. Kayıp Yörünge"></label><label><span>Tür / atmosfer</span><input class="kod-giris" id="tf61-tur" maxlength="80" placeholder="Fantastik, bilimkurgu…"></label></div><label><span>Temel fikir</span><textarea class="kod-giris" id="tf61-ozet" rows="3" maxlength="800" placeholder="Bu evreni özel yapan şey…"></textarea><details class="tf61-extra"><summary><b>Başlangıç seçenekleri</b><span>İsteğe bağlı · profil ya da içerik seç</span></summary><div class="tf61-extra-fields">'+profilePickerHtml()+'<div class="tf61-form-grid"><label><span>İlk karakterler <small>(virgülle ayır)</small></span><input class="kod-giris" id="tf61-kisiler" placeholder="Ada, Rüzgâr Bekçisi"></label><label><span>İlk yerler <small>(virgülle ayır)</small></span><input class="kod-giris" id="tf61-yerler" placeholder="Kuzey İstasyonu, Eski Ay"></label></div><div class="tf61-form-grid"><label><span>İlk kurallar <small>(virgülle ayır)</small></span><input class="kod-giris" id="tf61-kurallar" placeholder="Gece konuşulmaz"></label><label><span>Sözlük kelimeleri <small>(virgülle ayır)</small></span><input class="kod-giris" id="tf61-sozluk" placeholder="Eter, Tömye"></label></div></div></details><div class="tf61-wizard-footer"><span class="oyun-sira"><button class="dugme" type="submit">Evreni oluştur</button><button class="dugme dugme-sade" type="button" data-kapat="1">Vazgeç</button></span></div><p id="tf61-status" class="pencere-durum" role="status"></p></form></div>'; }
   function split(id) { return String((document.querySelector(id) || {}).value || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 20); }
   function workshopEntityId() { return typeof window.evrenVarlikIdYeni === "function" ? window.evrenVarlikIdYeni() : (window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : "00000000-0000-4000-8000-" + Math.random().toString(16).slice(2, 14).padEnd(12, "0")); }
   function createWorkshop(e) { e.preventDefault(); var name = String((document.querySelector('#tf61-ad') || {}).value || '').trim(), nameField = document.querySelector('#tf61-ad'), status = document.querySelector('#tf61-status'); if (!name) { if (nameField) nameField.setCustomValidity('Evren adı gerekli.'); if (status) status.textContent = 'Evren adı gerekli.'; return; } if (nameField) nameField.setCustomValidity(''); if (typeof window.fanYeni !== 'function') { if (status) status.textContent = 'Atölye modülü hazır değil.'; return; } var created = window.fanYeni('evren'); if (!created) { if (status) status.textContent = 'Bu planın evren sınırına ulaştın veya cihaz depolaması kapalı.'; return; } var id = typeof created === 'string' ? created : created.id, items = window.fanEserlerim(), item = items.find(function (x) { return x.id === id; }) || (typeof created === 'object' ? created : null); if (!item) { if (status) status.textContent = 'Evren taslağı oluşturulamadı.'; return; } var genre = String((document.querySelector('#tf61-tur') || {}).value || '').trim(), summaryText = String((document.querySelector('#tf61-ozet') || {}).value || '').trim(), profileId = String((document.querySelector('#tf61-profil') || {}).value || '').trim(); item.ad = name; item.yazar = window.hesapProfil && window.hesapProfil.kullanici_adi || ''; item.ozet = (genre ? genre + ' · ' : '') + summaryText; item.kisiler = split('#tf61-kisiler').map(function (x) { return { varlikId: workshopEntityId(), ad: x, rol: '', aciklama: '' }; }); item.yerler = split('#tf61-yerler').map(function (x, i) { return { id: 'y' + i, varlikId: workshopEntityId(), ad: x, tur: 'Yer', aciklama: '' }; }); item.kurallar = split('#tf61-kurallar').map(function (x) { return { ad: x, tur: 'kural', aciklama: '' }; }); item.sozluk = split('#tf61-sozluk').map(function (x) { return { terim: x, tanim: '' }; }); item.harita = { yerler: item.yerler.map(function (x, i) { return { id: x.id, varlikId: x.varlikId, ad: x.ad, tur: x.tur, x: 18 + (i * 23) % 70, y: 20 + (i * 31) % 60, not: '' }; }) }; item.guncelleme = new Date().toISOString(); window.fanEserlerimYaz(items); if (profileId && typeof window.evtUygula === 'function') window.evtUygula(id, profileId); if (typeof window.hesapEsitle === 'function') setTimeout(window.hesapEsitle, 300); if (typeof window.perdeKapat === 'function') window.perdeKapat(); window.location.hash = '#/ev/benim/' + encodeURIComponent(id); }
@@ -8808,7 +8808,7 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
     var filters = document.createElement('div'); filters.className = 'tf645-search-filters'; filters.setAttribute('role', 'group'); filters.setAttribute('aria-label', 'Arama türü');
     filters.innerHTML = '<button type="button" class="ic-bag secili" data-tf645-filter="hepsi">Tümü</button><button type="button" class="ic-bag" data-tf645-filter="Evren">Evrenler</button><button type="button" class="ic-bag" data-tf645-filter="Karakter">Karakterler</button><button type="button" class="ic-bag" data-tf645-filter="İçerik">İçerikler</button>';
     input.after(filters);
-    input.addEventListener('input', function () { var q = input.value.trim(); if (q) { state.searches = [q].concat((state.searches || []).filter(function (x) { return x.toLocaleLowerCase('tr') !== q.toLocaleLowerCase('tr'); })).slice(0, 8); save(); } });
+    input.addEventListener('input', function () { var q = input.value.trim(); if (q) { state.searches = [q].concat((state.searches || []).filter(function (x) { return x.replace(/İ/g,"i").replace(/I/g,"i").toLocaleLowerCase("tr").replace(/ı/g,"i").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c") !== q.replace(/İ/g,"i").replace(/I/g,"i").toLocaleLowerCase("tr").replace(/ı/g,"i").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c"); })).slice(0, 8); save(); } });
     filters.addEventListener('click', function (e) { var b = e.target.closest('[data-tf645-filter]'); if (!b) return; filters.querySelectorAll('button').forEach(function (x) { x.classList.toggle('secili', x === b); }); var kind = b.dataset.tf645Filter; document.querySelectorAll('[data-tf642-results] .tf642-result').forEach(function (x) { x.hidden = kind !== 'hepsi' && (x.textContent || '').indexOf(kind) < 0; }); });
   }
   function keyboardSearch(e) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { var input = document.querySelector('[data-tf642-search], #tf642-search'); if (input) { e.preventDefault(); input.focus(); } } }
@@ -10971,5 +10971,1671 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
   });
   window.addEventListener('hashchange', function () { setTimeout(activateEntityRoute, 0); });
   setTimeout(activateEntityRoute, 0);
-}());
+}());;
+/* === js/core/126-kaldgin-yer-akisi.js === */
+(function () {
+  "use strict";
+
+  const ANAHTAR = "tf_kaldigin_yer_v1";
+  let kayitZaman = null;
+
+  function guvenliRota() {
+    const h = (typeof rota === "function" ? rota() : location.hash) || "#/arsiv";
+    if (!h.startsWith("#/")) return "#/arsiv";
+    if (/^#\/(yonetici|yönetici|moderasyon)(?:\/|$)/i.test(h)) return "";
+    return h.slice(0, 200);
+  }
+
+  function sayfaBasligi() {
+    const h1 = document.querySelector("h1, .sayfa-baslik, .evren-baslik");
+    const txt = (h1 && h1.textContent || document.title || "TentiFor").replace(/\s*[—–-]\s*TentiFor.*$/, "").trim();
+    return txt.slice(0, 80) || "Arşiv";
+  }
+
+  function yuzdeHesapla() {
+    const doc = document.documentElement;
+    const max = Math.max(0, (doc.scrollHeight || 0) - window.innerHeight);
+    if (max < 80) return 0;
+    return Math.max(0, Math.min(100, Math.round((window.scrollY / max) * 100)));
+  }
+
+  function kaldiginYerOku() {
+    try {
+      const d = JSON.parse(localStorage.getItem(ANAHTAR) || "null");
+      return d && d.rota ? d : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function kaldiginYerYaz() {
+    const r = guvenliRota();
+    if (!r) return;
+    const onceki = kaldiginYerOku();
+    const yuzde = yuzdeHesapla();
+    const payload = {
+      rota: r,
+      baslik: sayfaBasligi(),
+      yuzde: onceki && onceki.rota === r ? Math.max(onceki.yuzde || 0, yuzde) : yuzde,
+      scrollY: Math.round(window.scrollY || 0),
+      zaman: new Date().toISOString()
+    };
+    try {
+      localStorage.setItem(ANAHTAR, JSON.stringify(payload));
+    } catch {}
+  }
+
+  function zamanlaKaydet() {
+    clearTimeout(kayitZaman);
+    kayitZaman = setTimeout(kaldiginYerYaz, 350);
+  }
+
+  function kac(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c];
+    });
+  }
+
+  function kartCiz() {
+    const kayit = kaldiginYerOku();
+    const aktifRota = guvenliRota();
+    document.querySelectorAll("[data-tf-devam-karti]").forEach(function (el) { el.remove(); });
+    if (!kayit || kayit.rota === aktifRota) return;
+
+    const hedef = document.querySelector("#anaSayfa, #okumaAlan, main");
+    if (!hedef) return;
+
+    const yolAktifVar = typeof yolAktif === "function" && !!yolAktif();
+    const yolNot = yolAktifVar ? " · Aktif okuma yolu sürüyor" : "";
+    const kart = document.createElement("section");
+    kart.className = "kutu-y tf-devam-karti";
+    kart.setAttribute("data-tf-devam-karti", "1");
+    kart.innerHTML =
+      '<span class="oyun-etiket">Kaldığın yer' + kac(yolNot) + "</span>" +
+      '<div class="oyun-sira">' +
+        '<div><b>' + kac(kayit.baslik) + '</b><div class="oyun-not">%' + Number(kayit.yuzde || 0) + " ilerleme</div></div>" +
+        '<a class="dugme" href="' + kac(kayit.rota) + '" data-tf-devam-git>Devam et →</a>' +
+        '<button type="button" class="dugme dugme-sade y-kucuk" data-tf-devam-kapat>Kapat</button>' +
+      "</div>";
+    hedef.prepend(kart);
+  }
+
+  document.addEventListener("click", function (e) {
+    const kapat = e.target && e.target.closest && e.target.closest("[data-tf-devam-kapat]");
+    if (kapat) {
+      try { localStorage.removeItem(ANAHTAR); } catch {}
+      kartCiz();
+      return;
+    }
+    const git = e.target && e.target.closest && e.target.closest("[data-tf-devam-git]");
+    if (git) {
+      const kayit = kaldiginYerOku();
+      if (kayit && kayit.scrollY > 120) {
+        setTimeout(function () { window.scrollTo({ top: kayit.scrollY, behavior: "smooth" }); }, 350);
+      }
+    }
+  });
+
+  window.addEventListener("scroll", zamanlaKaydet, { passive: true });
+  window.addEventListener("hashchange", function () {
+    setTimeout(function () { kaldiginYerYaz(); kartCiz(); }, 200);
+  });
+  document.addEventListener("tf-veri-hazir", function () {
+    setTimeout(kartCiz, 120);
+  });
+  document.addEventListener("DOMContentLoaded", function () {
+    setTimeout(function () { kaldiginYerYaz(); kartCiz(); }, 250);
+  }, { once: true });
+})();;
+/* === js/core/127-mobil-akilli-arama.js === */
+(function () {
+  "use strict";
+
+  const GECMIS_ANAHTAR = "tf_son_aramalar_v1";
+  const GECMIS_LIMIT = 6;
+
+  function tfTurkceNormalize(metin) {
+    return String(metin || "")
+      .replace(/İ/g, "i")
+      .replace(/I/g, "ı")
+      .toLocaleLowerCase("tr-TR")
+      .replace(/ğ/g, "g")
+      .replace(/ü/g, "u")
+      .replace(/ş/g, "s")
+      .replace(/ö/g, "o")
+      .replace(/ç/g, "c")
+      .replace(/ı/g, "i")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function tfAkilliEslesir(kaynak, sorgu) {
+    const q = tfTurkceNormalize(sorgu);
+    if (!q) return true;
+    const h = tfTurkceNormalize(kaynak);
+    const parcalar = q.split(" ").filter(Boolean);
+    return parcalar.every(function (p) { return h.indexOf(p) !== -1; });
+  }
+
+  window.tfTurkceNormalize = tfTurkceNormalize;
+  window.tfAkilliEslesir = tfAkilliEslesir;
+
+  function gecmisOku() {
+    try {
+      const d = JSON.parse(localStorage.getItem(GECMIS_ANAHTAR) || "[]");
+      return Array.isArray(d) ? d : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function gecmisEkle(terim) {
+    const t = String(terim || "").trim().slice(0, 60);
+    if (t.length < 2) return;
+    const liste = gecmisOku().filter(function (x) {
+      return tfTurkceNormalize(x) !== tfTurkceNormalize(t);
+    });
+    liste.unshift(t);
+    try {
+      localStorage.setItem(GECMIS_ANAHTAR, JSON.stringify(liste.slice(0, GECMIS_LIMIT)));
+    } catch {}
+  }
+
+  function kac(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c];
+    });
+  }
+
+  function aramaChipCiz(input) {
+    if (!input || !input.parentNode) return;
+    const eski = input.parentNode.querySelector("[data-tf-arama-gecmis]");
+    const liste = gecmisOku();
+    if (!liste.length) {
+      if (eski) eski.remove();
+      return;
+    }
+    const kutu = eski || document.createElement("div");
+    kutu.className = "tf-arama-gecmis";
+    kutu.setAttribute("data-tf-arama-gecmis", "1");
+    kutu.innerHTML = liste.map(function (t) {
+      return '<button type="button" class="tf-arama-chip" data-tf-arama-sec="' + kac(t) + '">' + kac(t) + "</button>";
+    }).join("");
+    if (!eski) input.insertAdjacentElement("afterend", kutu);
+  }
+
+  function basparmakBariCiz() {
+    if (window.innerWidth > 820) {
+      const varolan = document.querySelector("#tfBasparmakBar");
+      if (varolan) varolan.remove();
+      return;
+    }
+    const uzunSayfa = (document.documentElement.scrollHeight || 0) > window.innerHeight * 1.45;
+    let bar = document.querySelector("#tfBasparmakBar");
+    if (!uzunSayfa) {
+      if (bar) bar.remove();
+      return;
+    }
+    if (!bar) {
+      bar = document.createElement("nav");
+      bar.id = "tfBasparmakBar";
+      bar.className = "tf-basparmak-bar";
+      bar.setAttribute("aria-label", "Hızlı erişim");
+      document.body.appendChild(bar);
+    }
+    const devam = (function () {
+      try {
+        return JSON.parse(localStorage.getItem("tf_kaldigin_yer_v1") || "null");
+      } catch {
+        return null;
+      }
+    })();
+    const devamHtml = devam && devam.rota
+      ? '<a class="tf-bp-btn" href="' + kac(devam.rota) + '">Kaldığın yer</a>'
+      : "";
+    bar.innerHTML =
+      '<button type="button" class="tf-bp-btn" data-tf-bp-ust>↑ Başa</button>' +
+      '<button type="button" class="tf-bp-btn" data-tf-bp-ara>Ara</button>' +
+      devamHtml;
+  }
+
+  let kayitZaman = null;
+  document.addEventListener("input", function (e) {
+    const el = e.target;
+    if (!el || !el.matches || !el.matches('input[type="search"], #tevAra, [data-arama-giris]')) return;
+    clearTimeout(kayitZaman);
+    kayitZaman = setTimeout(function () {
+      gecmisEkle(el.value);
+      aramaChipCiz(el);
+    }, 650);
+  });
+
+  document.addEventListener("focusin", function (e) {
+    const el = e.target;
+    if (el && el.matches && el.matches('input[type="search"], #tevAra, [data-arama-giris]')) {
+      aramaChipCiz(el);
+    }
+  });
+
+  document.addEventListener("click", function (e) {
+    const chip = e.target && e.target.closest && e.target.closest("[data-tf-arama-sec]");
+    if (chip) {
+      const val = chip.getAttribute("data-tf-arama-sec") || "";
+      const kutu = chip.closest("[data-tf-arama-gecmis]");
+      const input = kutu && kutu.previousElementSibling;
+      if (input && "value" in input) {
+        input.value = val;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.focus();
+      }
+      return;
+    }
+    if (e.target && e.target.closest && e.target.closest("[data-tf-bp-ust]")) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (e.target && e.target.closest && e.target.closest("[data-tf-bp-ara]")) {
+      const hedef = document.querySelector('#tevAra, input[type="search"], [data-komut-ac], [data-arama-ac]');
+      if (hedef) {
+        if (hedef.click && hedef.tagName !== "INPUT") hedef.click();
+        else { hedef.scrollIntoView({ behavior: "smooth", block: "center" }); hedef.focus(); }
+      }
+    }
+  });
+
+  window.addEventListener("scroll", function () { basparmakBariCiz(); }, { passive: true });
+  window.addEventListener("resize", function () { basparmakBariCiz(); }, { passive: true });
+  window.addEventListener("hashchange", function () { setTimeout(basparmakBariCiz, 250); });
+  document.addEventListener("DOMContentLoaded", function () { setTimeout(basparmakBariCiz, 300); }, { once: true });
+})();;
+/* === js/core/128-cevrimdisi-ve-kart-onizleme.js === */
+(function () {
+  "use strict";
+
+  const SON_AG_ANAHTAR = "tf_son_cevrimici_v1";
+  let agKapatildi = false;
+  let onceCevrimdisiydi = false;
+  let onizlemeKapatZaman = null;
+  let sonDokunulanBag = null;
+
+  function kac(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c];
+    });
+  }
+
+  function norm(s) {
+    if (typeof window.tfTurkceNormalize === "function") return window.tfTurkceNormalize(s);
+    return String(s || "").toLocaleLowerCase("tr-TR").trim();
+  }
+
+  function saatMetni(iso) {
+    if (!iso) return "bilinmiyor";
+    try {
+      const d = new Date(iso);
+      return d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    } catch {
+      return "";
+    }
+  }
+
+  function cevrimiciKaydet() {
+    if (!navigator.onLine) return;
+    try { localStorage.setItem(SON_AG_ANAHTAR, new Date().toISOString()); } catch {}
+  }
+
+  function yavasAgMi() {
+    const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (!c) return false;
+    return !!(c.saveData || c.effectiveType === "slow-2g" || c.effectiveType === "2g");
+  }
+
+  function agSeridiCiz(geciciMesaj) {
+    let serit = document.querySelector("#tfAgSeridi");
+    const cevrimdisi = navigator.onLine === false;
+    const yavas = !cevrimdisi && yavasAgMi();
+
+    if (!geciciMesaj && (agKapatildi || (!cevrimdisi && !yavas))) {
+      if (serit) serit.remove();
+      return;
+    }
+
+    if (!serit) {
+      serit = document.createElement("div");
+      serit.id = "tfAgSeridi";
+      serit.className = "tf-ag-seridi";
+      serit.setAttribute("role", "status");
+      document.body.appendChild(serit);
+    }
+
+    if (geciciMesaj) {
+      serit.className = "tf-ag-seridi iyi";
+      serit.innerHTML = "<span>" + kac(geciciMesaj) + "</span>";
+      setTimeout(function () {
+        const s = document.querySelector("#tfAgSeridi");
+        if (s && s.classList.contains("iyi")) s.remove();
+      }, 2800);
+      return;
+    }
+
+    let son = "";
+    try { son = localStorage.getItem(SON_AG_ANAHTAR) || ""; } catch {}
+    const metin = cevrimdisi
+      ? "Çevrimdışı kopya · Son eşitleme: " + saatMetni(son)
+      : "Yavaş ağ algılandı · Önbellek destekli mod";
+
+    serit.className = "tf-ag-seridi " + (cevrimdisi ? "kopuk" : "yavas");
+    serit.innerHTML =
+      "<span>" + kac(metin) + "</span>" +
+      '<div class="tf-ag-aksiyon">' +
+        '<button type="button" class="tf-ag-btn" data-tf-ag-yenile>Yenile</button>' +
+        '<button type="button" class="tf-ag-btn" data-tf-ag-kapat aria-label="Kapat">✕</button>' +
+      "</div>";
+  }
+
+  function varlikBul(el) {
+    if (typeof veri === "undefined" || !veri) return null;
+    const anahtar = norm(
+      el.getAttribute("data-onizle") ||
+      el.getAttribute("data-karakter") ||
+      el.getAttribute("data-terim") ||
+      el.textContent || ""
+    );
+    if (!anahtar || anahtar.length < 2) return null;
+
+    const href = el.getAttribute("href") || "";
+
+    const kar = (veri.karakterler || []).find(function (k) {
+      return norm(k.id) === anahtar || norm(k.ad) === anahtar || (href && href.indexOf(k.id) !== -1);
+    });
+    if (kar) {
+      return {
+        tur: kar.grup || "Karakter",
+        ad: kar.ad,
+        ozet: kar.ozet || kar.unvan || "Karakter kaydı.",
+        href: href || "#/arsiv"
+      };
+    }
+
+    const soz = (veri.sozluk || []).find(function (s) {
+      return norm(s.terim) === anahtar;
+    });
+    if (soz) {
+      return {
+        tur: "Sözlük",
+        ad: soz.terim,
+        ozet: soz.tanim || soz.anlam || soz.aciklama || "Terim açıklaması.",
+        href: href || "#/araclar"
+      };
+    }
+
+    const yerler = typeof tumHaritaYerleri === "function" ? tumHaritaYerleri() : [];
+    const yer = (yerler || []).find(function (y) {
+      return norm(y.ad) === anahtar;
+    });
+    if (yer) {
+      return {
+        tur: yer.tur || "Harita yeri",
+        ad: yer.ad,
+        ozet: yer.not || yer.ozet || yer.aciklama || "Haritada işaretli konum.",
+        href: href || "#/harita"
+      };
+    }
+
+    const ev = (veri.evren || []).find(function (e) {
+      return norm(e.baslik) === anahtar;
+    });
+    if (ev) {
+      return {
+        tur: ev.bolum || "Arşiv",
+        ad: ev.baslik,
+        ozet: ev.ozet || "Arşiv kaydı.",
+        href: href || "#/arsiv"
+      };
+    }
+
+    return null;
+  }
+
+  function onizlemeKapat() {
+    const k = document.querySelector("#tfKartOnizleme");
+    if (k) k.remove();
+    sonDokunulanBag = null;
+  }
+
+  function onizlemeAc(hedefEl, bilgi) {
+    if (!hedefEl || !bilgi) return;
+    clearTimeout(onizlemeKapatZaman);
+    let kutu = document.querySelector("#tfKartOnizleme");
+    if (!kutu) {
+      kutu = document.createElement("aside");
+      kutu.id = "tfKartOnizleme";
+      kutu.className = "tf-kart-onizleme";
+      kutu.setAttribute("role", "dialog");
+      kutu.setAttribute("aria-label", "Kart önizlemesi");
+      document.body.appendChild(kutu);
+    }
+
+    kutu.innerHTML =
+      '<div class="tf-ko-ust">' +
+        '<span class="oyun-etiket">' + kac(bilgi.tur) + "</span>" +
+        '<button type="button" class="tf-ko-kapat" data-tf-ko-kapat aria-label="Önizlemeyi kapat">✕</button>' +
+      "</div>" +
+      '<b class="tf-ko-ad">' + kac(bilgi.ad) + "</b>" +
+      '<p class="tf-ko-ozet">' + kac(String(bilgi.ozet || "").slice(0, 180)) + "</p>" +
+      '<a class="dugme dugme-sade y-kucuk" href="' + kac(bilgi.href) + '" data-tf-ko-ac>Kartı aç →</a>';
+
+    const rect = hedefEl.getBoundingClientRect();
+    const genislik = Math.min(300, window.innerWidth - 24);
+    const sol = Math.max(12, Math.min(rect.left, window.innerWidth - genislik - 12));
+    const altaSigar = rect.bottom + 170 < window.innerHeight;
+    const ust = altaSigar ? rect.bottom + 8 : Math.max(12, rect.top - 160);
+
+    kutu.style.width = genislik + "px";
+    kutu.style.left = sol + "px";
+    kutu.style.top = ust + "px";
+  }
+
+  function onizlenebilirBag(target) {
+    if (!target || !target.closest) return null;
+    return target.closest("[data-onizle], [data-karakter], [data-terim], p a[href^='#/'], .lore-bag");
+  }
+
+  document.addEventListener("pointerover", function (e) {
+    if (e.pointerType === "touch") return;
+    const bag = onizlenebilirBag(e.target);
+    if (!bag) return;
+    const bilgi = varlikBul(bag);
+    if (bilgi) onizlemeAc(bag, bilgi);
+  });
+
+  document.addEventListener("pointerout", function (e) {
+    if (e.pointerType === "touch") return;
+    if (!onizlenebilirBag(e.target)) return;
+    clearTimeout(onizlemeKapatZaman);
+    onizlemeKapatZaman = setTimeout(function () {
+      const kutu = document.querySelector("#tfKartOnizleme");
+      if (kutu && !kutu.matches(":hover")) onizlemeKapat();
+    }, 220);
+  });
+
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && e.target.closest("[data-tf-ag-yenile]")) {
+      location.reload();
+      return;
+    }
+    if (e.target && e.target.closest && e.target.closest("[data-tf-ag-kapat]")) {
+      agKapatildi = true;
+      agSeridiCiz();
+      return;
+    }
+    if (e.target && e.target.closest && e.target.closest("[data-tf-ko-kapat]")) {
+      onizlemeKapat();
+      return;
+    }
+    if (e.target && e.target.closest && e.target.closest("[data-tf-ko-ac]")) {
+      onizlemeKapat();
+      return;
+    }
+
+    const bag = onizlenebilirBag(e.target);
+    if (bag && window.matchMedia && window.matchMedia("(hover: none)").matches) {
+      const bilgi = varlikBul(bag);
+      if (bilgi && sonDokunulanBag !== bag) {
+        e.preventDefault();
+        sonDokunulanBag = bag;
+        onizlemeAc(bag, bilgi);
+        return;
+      }
+    }
+
+    if (e.target && !e.target.closest("#tfKartOnizleme") && !bag) {
+      onizlemeKapat();
+    }
+  });
+
+  window.addEventListener("offline", function () {
+    onceCevrimdisiydi = true;
+    agKapatildi = false;
+    agSeridiCiz();
+  });
+
+  window.addEventListener("online", function () {
+    cevrimiciKaydet();
+    if (onceCevrimdisiydi) {
+      onceCevrimdisiydi = false;
+      agSeridiCiz("Bağlantı geri geldi ✓");
+    } else {
+      agSeridiCiz();
+    }
+  });
+
+  window.addEventListener("hashchange", onizlemeKapat);
+  window.addEventListener("scroll", onizlemeKapat, { passive: true });
+  document.addEventListener("DOMContentLoaded", function () {
+    cevrimiciKaydet();
+    agSeridiCiz();
+  }, { once: true });
+})();;
+/* === js/core/129-ilk-rota-ve-gorsel-iskelet.js === */
+(function () {
+  "use strict";
+
+  const ROTA_KAPALI = "tf_ilk_rota_kapali_v1";
+  let taramaZaman = null;
+
+  function yoneticiSayfasiMi() {
+    if (document.documentElement.hasAttribute("data-standalone-admin")) return true;
+    const r = (typeof rota === "function" ? rota() : location.hash) || "";
+    return /^#\/(yonetici|yönetici|moderasyon)(?:\/|$)/i.test(r) || location.pathname.indexOf("/yonetici") === 0;
+  }
+
+  function ilkZiyaretciMi() {
+    try {
+      if (localStorage.getItem(ROTA_KAPALI) === "1") return false;
+      if (localStorage.getItem("tf_kaldigin_yer_v1")) return false;
+    } catch {
+      return false;
+    }
+    return true;
+  }
+
+  function rotaKapat() {
+    try { localStorage.setItem(ROTA_KAPALI, "1"); } catch {}
+    document.querySelectorAll("[data-tf-ilk-rota]").forEach(function (el) { el.remove(); });
+  }
+
+  function ilkRotaCiz() {
+    document.querySelectorAll("[data-tf-ilk-rota]").forEach(function (el) { el.remove(); });
+    const turVar = !!document.querySelector("#turAlan:not(:empty), .tur-kutu, .tur-kart, .tur-ipucu-ust, [data-tur-sonraki]") || /Kısa tur\s*\d+\/\d+/i.test(document.body ? document.body.textContent : "");
+    if (yoneticiSayfasiMi() || !ilkZiyaretciMi() || turVar) return;
+
+    const r = (typeof rota === "function" ? rota() : location.hash) || "";
+    const uygunRota = !r || r === "#/" || r === "#/arsiv" || r === "#/tomye";
+    if (!uygunRota) return;
+
+    const hedef = document.querySelector("#anaSayfa, main");
+    if (!hedef) return;
+
+    const kutu = document.createElement("section");
+    kutu.className = "kutu-y tf-ilk-rota";
+    kutu.setAttribute("data-tf-ilk-rota", "1");
+    kutu.setAttribute("aria-label", "Hızlı başlangıç rotası");
+    kutu.innerHTML =
+      '<div class="tf-ir-ust">' +
+        '<span class="oyun-etiket">30 saniyelik başlangıç</span>' +
+        '<button type="button" class="tf-ir-kapat" data-tf-ir-kapat aria-label="Başlangıç kartını kapat">✕</button>' +
+      "</div>" +
+      '<p class="oyun-not">Tentiforverse büyük; kaybolmadan nereden başlamak istersin?</p>' +
+      '<div class="tf-ir-izgara">' +
+        '<a class="tf-ir-kart" href="#/okuma" data-tf-ir-sec>' +
+          '<b>Kanon hikâyeden başla</b>' +
+          '<small>Sıralı okuma rotaları ve bölümler</small>' +
+        "</a>" +
+        '<a class="tf-ir-kart" href="#/arsiv" data-tf-ir-sec>' +
+          '<b>Evrenleri gez</b>' +
+          '<small>Tömye, karakterler ve haritalar</small>' +
+        "</a>" +
+        '<a class="tf-ir-kart" href="#/oyunlar" data-tf-ir-sec>' +
+          '<b>Oyun &amp; bulmaca dene</b>' +
+          '<small>Günün kelimesi ve arşiv oyunları</small>' +
+        "</a>" +
+      "</div>";
+
+    hedef.prepend(kutu);
+  }
+
+  function gorselHazirla(img) {
+    if (!img || img.tagName !== "IMG" || img.dataset.tfIskelet === "1") return;
+    img.dataset.tfIskelet = "1";
+
+    if (!img.getAttribute("loading") && img.getAttribute("fetchpriority") !== "high") {
+      img.setAttribute("loading", "lazy");
+    }
+    if (!img.getAttribute("decoding")) {
+      img.setAttribute("decoding", "async");
+    }
+
+    if (img.complete && img.naturalWidth > 0) {
+      img.classList.add("tf-img-hazir");
+      return;
+    }
+
+    img.classList.add("tf-img-yukleniyor");
+    const bitir = function () {
+      img.classList.remove("tf-img-yukleniyor");
+      img.classList.add("tf-img-hazir");
+    };
+    img.addEventListener("load", bitir, { once: true });
+    img.addEventListener("error", function () {
+      img.classList.remove("tf-img-yukleniyor");
+      img.classList.add("tf-img-hata");
+    }, { once: true });
+  }
+
+  function tumGorselleriTara(kok) {
+    (kok || document).querySelectorAll("img:not([data-tf-iskelet])").forEach(gorselHazirla);
+  }
+
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && e.target.closest("[data-tf-ir-kapat], [data-tf-ir-sec]")) {
+      rotaKapat();
+    }
+  });
+
+  window.addEventListener("hashchange", function () {
+    setTimeout(function () { ilkRotaCiz(); tumGorselleriTara(); }, 180);
+  });
+  document.addEventListener("tf-veri-hazir", function () {
+    setTimeout(function () { ilkRotaCiz(); tumGorselleriTara(); }, 120);
+  });
+  document.addEventListener("DOMContentLoaded", function () {
+    setTimeout(function () { ilkRotaCiz(); tumGorselleriTara(); }, 200);
+    if (document.body) {
+      new MutationObserver(function () {
+        if (taramaZaman) return;
+        taramaZaman = setTimeout(function () {
+          taramaZaman = null;
+          tumGorselleriTara();
+        }, 180);
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+  }, { once: true });
+})();;
+/* === js/core/130-bildirim-tercih-ve-okunabilirlik.js === */
+(function () {
+  "use strict";
+
+  const DAVET_ANAHTAR = "tf_bildirim_davet_v1";
+  const TERCIH_ANAHTAR = "tf_bildirim_tercih_v1";
+  const OKUMA_ANAHTAR = "tf_okunabilirlik_v1";
+  const SW_AYAR_ADRES = "/__tf-ayar";
+  const DAVET_BEKLEME_GUN = 14;
+
+  const VARSAYILAN_TERCIH = {
+    sessizAcik: true,
+    bas: 22,
+    bit: 8,
+    kategoriler: { bolum: true, kelime: true, duyuru: true }
+  };
+
+  const VARSAYILAN_OKUMA = {
+    boyut: 100,
+    aralik: 1.7,
+    mod: "normal" // normal | sepya | kontrast
+  };
+
+  let davetGosterildi = false;
+  let kontrolZaman = null;
+
+  function yoneticiMi() {
+    if (document.documentElement.hasAttribute("data-standalone-admin")) return true;
+    const r = (typeof rota === "function" ? rota() : location.hash) || "";
+    return /^#\/(yonetici|yönetici|moderasyon)(?:\/|$)/i.test(r) || location.pathname.indexOf("/yonetici") === 0;
+  }
+
+  function kac(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c];
+    });
+  }
+
+  function tercihOku() {
+    try {
+      const ham = JSON.parse(localStorage.getItem(TERCIH_ANAHTAR) || "null") || {};
+      return {
+        sessizAcik: ham.sessizAcik !== false,
+        bas: Math.max(0, Math.min(23, Number(ham.bas ?? VARSAYILAN_TERCIH.bas) || 0)),
+        bit: Math.max(0, Math.min(23, Number(ham.bit ?? VARSAYILAN_TERCIH.bit) || 0)),
+        kategoriler: Object.assign({}, VARSAYILAN_TERCIH.kategoriler, ham.kategoriler || {})
+      };
+    } catch {
+      return Object.assign({}, VARSAYILAN_TERCIH, { kategoriler: Object.assign({}, VARSAYILAN_TERCIH.kategoriler) });
+    }
+  }
+
+  async function swAyarEsitle(t) {
+    if (typeof caches === "undefined") return;
+    try {
+      const c = await caches.open("tf-ayar");
+      const eskiYanit = await c.match(SW_AYAR_ADRES);
+      const mevcut = eskiYanit ? await eskiYanit.json() : {};
+      const guncel = Object.assign({}, mevcut, {
+        kelime: !!t.kategoriler.kelime,
+        kategoriler: t.kategoriler,
+        sessiz: t.sessizAcik ? { bas: t.bas, bit: t.bit } : { bas: 0, bit: 0 }
+      });
+      await c.put(
+        SW_AYAR_ADRES,
+        new Response(JSON.stringify(guncel), { headers: { "Content-Type": "application/json" } })
+      );
+    } catch {}
+  }
+
+  function tercihYaz(t) {
+    try { localStorage.setItem(TERCIH_ANAHTAR, JSON.stringify(t)); } catch {}
+    swAyarEsitle(t);
+  }
+
+  function okumaOku() {
+    try {
+      const ham = JSON.parse(localStorage.getItem(OKUMA_ANAHTAR) || "null") || {};
+      return {
+        boyut: Math.max(90, Math.min(135, Number(ham.boyut) || VARSAYILAN_OKUMA.boyut)),
+        aralik: [1.5, 1.7, 1.95].includes(Number(ham.aralik)) ? Number(ham.aralik) : VARSAYILAN_OKUMA.aralik,
+        mod: ["normal", "sepya", "kontrast"].includes(ham.mod) ? ham.mod : "normal"
+      };
+    } catch {
+      return Object.assign({}, VARSAYILAN_OKUMA);
+    }
+  }
+
+  function okumaUygula(ayar) {
+    const a = ayar || okumaOku();
+    const kok = document.documentElement;
+    kok.style.setProperty("--tf-okuma-boyut", a.boyut + "%");
+    kok.style.setProperty("--tf-okuma-aralik", String(a.aralik));
+    if (a.mod === "normal") kok.removeAttribute("data-tf-okuma-mod");
+    else kok.setAttribute("data-tf-okuma-mod", a.mod);
+    if (a.boyut !== 100 || a.aralik !== 1.7) kok.setAttribute("data-tf-okuma-ozel", "1");
+    else kok.removeAttribute("data-tf-okuma-ozel");
+  }
+
+  function okumaYaz(ayar) {
+    try { localStorage.setItem(OKUMA_ANAHTAR, JSON.stringify(ayar)); } catch {}
+    okumaUygula(ayar);
+  }
+
+  // --- 1) Bağlamsal Bildirim Daveti ---
+  function davetUygunMu() {
+    if (davetGosterildi || yoneticiMi()) return false;
+    if (typeof Notification === "undefined" || Notification.permission !== "default") return false;
+    if (typeof bildirimAboneMi === "function" && bildirimAboneMi()) return false;
+    if (typeof bildirimDestek === "function" && !bildirimDestek()) return false;
+    try {
+      const son = Number(localStorage.getItem(DAVET_ANAHTAR) || 0);
+      if (son && Date.now() - son < DAVET_BEKLEME_GUN * 864e5) return false;
+    } catch {}
+    return true;
+  }
+
+  function davetGoster(neden) {
+    if (!davetUygunMu() || document.querySelector("#tfBildirimDavet")) return;
+    davetGosterildi = true;
+    const kutu = document.createElement("aside");
+    kutu.id = "tfBildirimDavet";
+    kutu.className = "tf-davet-kutu";
+    kutu.setAttribute("role", "dialog");
+    kutu.setAttribute("aria-label", "Bildirim daveti");
+    kutu.innerHTML =
+      '<div class="tf-dv-ust">' +
+        '<span class="oyun-etiket">Yeni bölüm haberi</span>' +
+        '<button type="button" class="tf-dv-kapat" data-tf-dv-kapat aria-label="Kapat">✕</button>' +
+      "</div>" +
+      '<p class="oyun-not">' + kac(neden || "Yeni bölüm veya evren güncellemesi çıktığında sessiz saatlere uyarak haber verelim mi?") + "</p>" +
+      '<div class="oyun-sira">' +
+        '<button type="button" class="dugme y-kucuk" data-tf-dv-ac>Haber ver</button>' +
+        '<button type="button" class="dugme dugme-sade y-kucuk" data-tf-dv-sonra>Şimdi değil</button>' +
+      "</div>";
+    document.body.appendChild(kutu);
+  }
+
+  function derinOkumaKontrol() {
+    if (!davetUygunMu()) return;
+    const doc = document.documentElement;
+    const max = Math.max(0, (doc.scrollHeight || 0) - window.innerHeight);
+    if (max < 420) return;
+    if (window.scrollY / max >= 0.72) {
+      davetGoster("Bu bölümü beğendiysen yeni bölümler çıktığında haber verelim mi? İstediğin zaman kapatırsın.");
+    }
+  }
+
+  // --- 2) Sessiz Saat & Kategori Tercih Kartı ---
+  function saatSecenekleri(secili) {
+    let html = "";
+    for (let s = 0; s < 24; s++) {
+      const etik = (s < 10 ? "0" : "") + s + ":00";
+      html += '<option value="' + s + '"' + (s === secili ? " selected" : "") + ">" + etik + "</option>";
+    }
+    return html;
+  }
+
+  function tercihKartiHtml() {
+    const t = tercihOku();
+    return (
+      '<div class="tf-tercih-kutu" data-tf-tercih-panel>' +
+        '<span class="oyun-etiket">Sessiz saatler ve kategoriler</span>' +
+        '<label class="tf-satir-sec"><input type="checkbox" data-tf-tercih="sessizAcik"' + (t.sessizAcik ? " checked" : "") + '> Sessiz saatleri etkinleştir</label>' +
+        '<div class="tf-saat-sira">' +
+          '<label>Başlangıç <select class="kod-giris" data-tf-tercih="bas">' + saatSecenekleri(t.bas) + "</select></label>" +
+          '<label>Bitiş <select class="kod-giris" data-tf-tercih="bit">' + saatSecenekleri(t.bit) + "</select></label>" +
+        "</div>" +
+        '<div class="tf-kat-liste">' +
+          '<label class="tf-satir-sec"><input type="checkbox" data-tf-kat="bolum"' + (t.kategoriler.bolum ? " checked" : "") + '> Yeni bölüm ve evren güncellemeleri</label>' +
+          '<label class="tf-satir-sec"><input type="checkbox" data-tf-kat="kelime"' + (t.kategoriler.kelime ? " checked" : "") + '> Günün kelimesi hatırlatması</label>' +
+          '<label class="tf-satir-sec"><input type="checkbox" data-tf-kat="duyuru"' + (t.kategoriler.duyuru ? " checked" : "") + '> Genel duyurular</label>' +
+        "</div>" +
+        '<p class="oyun-not" data-tf-tercih-durum>Ayarlar bu cihaza ve servis çalışanına otomatik işlenir.</p>' +
+      "</div>"
+    );
+  }
+
+  function bildirimAlaninaTercihEkle() {
+    const alan = document.querySelector("#bildirimAlan");
+    if (!alan || alan.querySelector("[data-tf-tercih-panel]")) return;
+    alan.insertAdjacentHTML("beforeend", tercihKartiHtml());
+  }
+
+  // --- 3) Okunabilirlik & Kontrast Aracı (Aa) ---
+  function okumaDugmesiKur() {
+    if (yoneticiMi()) {
+      const eski = document.querySelector("#tfOkumaDugme");
+      const panel = document.querySelector("#tfOkumaPanel");
+      if (eski) eski.remove();
+      if (panel) panel.remove();
+      return;
+    }
+    if (document.querySelector("#tfOkumaDugme")) return;
+    const btn = document.createElement("button");
+    btn.id = "tfOkumaDugme";
+    btn.type = "button";
+    btn.className = "tf-okuma-dugme";
+    btn.setAttribute("aria-label", "Okunabilirlik ve kontrast ayarları");
+    btn.setAttribute("aria-expanded", "false");
+    btn.textContent = "Aa";
+    document.body.appendChild(btn);
+  }
+
+  function okumaPanelCiz(ac) {
+    let panel = document.querySelector("#tfOkumaPanel");
+    const btn = document.querySelector("#tfOkumaDugme");
+    if (!ac) {
+      if (panel) panel.remove();
+      if (btn) btn.setAttribute("aria-expanded", "false");
+      return;
+    }
+    const a = okumaOku();
+    if (!panel) {
+      panel = document.createElement("aside");
+      panel.id = "tfOkumaPanel";
+      panel.className = "tf-okuma-panel";
+      panel.setAttribute("role", "dialog");
+      panel.setAttribute("aria-label", "Okunabilirlik ayarları");
+      document.body.appendChild(panel);
+    }
+    if (btn) btn.setAttribute("aria-expanded", "true");
+    panel.innerHTML =
+      '<div class="tf-ok-ust">' +
+        '<span class="oyun-etiket">Okunabilirlik &amp; kontrast</span>' +
+        '<button type="button" class="tf-dv-kapat" data-tf-ok-kapat aria-label="Kapat">✕</button>' +
+      "</div>" +
+      '<div class="tf-ok-grup">' +
+        '<small>Yazı boyutu (' + a.boyut + '%)</small>' +
+        '<div class="tf-ok-sira">' +
+          '<button type="button" class="dugme dugme-sade y-kucuk" data-tf-ok-boyut="-5">A-</button>' +
+          '<button type="button" class="dugme dugme-sade y-kucuk" data-tf-ok-boyut="0">100%</button>' +
+          '<button type="button" class="dugme dugme-sade y-kucuk" data-tf-ok-boyut="5">A+</button>' +
+        "</div>" +
+      "</div>" +
+      '<div class="tf-ok-grup">' +
+        '<small>Satır aralığı</small>' +
+        '<div class="tf-ok-sira">' +
+          '<button type="button" class="dugme dugme-sade y-kucuk' + (a.aralik === 1.5 ? " secili" : "") + '" data-tf-ok-aralik="1.5">Sıkı</button>' +
+          '<button type="button" class="dugme dugme-sade y-kucuk' + (a.aralik === 1.7 ? " secili" : "") + '" data-tf-ok-aralik="1.7">Rahat</button>' +
+          '<button type="button" class="dugme dugme-sade y-kucuk' + (a.aralik === 1.95 ? " secili" : "") + '" data-tf-ok-aralik="1.95">Geniş</button>' +
+        "</div>" +
+      "</div>" +
+      '<div class="tf-ok-grup">' +
+        '<small>Görünüm ve kontrast</small>' +
+        '<div class="tf-ok-sira">' +
+          '<button type="button" class="dugme dugme-sade y-kucuk' + (a.mod === "normal" ? " secili" : "") + '" data-tf-ok-mod="normal">Normal</button>' +
+          '<button type="button" class="dugme dugme-sade y-kucuk' + (a.mod === "sepya" ? " secili" : "") + '" data-tf-ok-mod="sepya">Sepya</button>' +
+          '<button type="button" class="dugme dugme-sade y-kucuk' + (a.mod === "kontrast" ? " secili" : "") + '" data-tf-ok-mod="kontrast">Yüksek kontrast</button>' +
+        "</div>" +
+      "</div>" +
+      '<button type="button" class="dugme dugme-sade y-kucuk" data-tf-ok-sifirla>Varsayılana dön</button>';
+  }
+
+  document.addEventListener("change", function (e) {
+    const el = e.target;
+    if (!el || !el.getAttribute) return;
+    const alan = el.getAttribute("data-tf-tercih");
+    const kat = el.getAttribute("data-tf-kat");
+    if (!alan && !kat) return;
+
+    const t = tercihOku();
+    if (alan === "sessizAcik") t.sessizAcik = !!el.checked;
+    else if (alan === "bas") t.bas = Number(el.value) || 0;
+    else if (alan === "bit") t.bit = Number(el.value) || 0;
+    if (kat) t.kategoriler[kat] = !!el.checked;
+
+    tercihYaz(t);
+    const panel = el.closest("[data-tf-tercih-panel]");
+    const durum = panel && panel.querySelector("[data-tf-tercih-durum]");
+    if (durum) durum.textContent = "Kaydedildi ✓ (" + (t.sessizAcik ? t.bas + ":00–" + t.bit + ":00 sessiz" : "sessiz saat kapalı") + ")";
+  });
+
+  document.addEventListener("click", function (e) {
+    const t = e.target;
+    if (!t || !t.closest) return;
+
+    if (t.closest("[data-yildiz], [data-takip]")) {
+      setTimeout(function () {
+        davetGoster("Yıldızladığın evrene yeni içerik geldiğinde haber verelim mi?");
+      }, 600);
+    }
+
+    if (t.closest("[data-tf-dv-kapat], [data-tf-dv-sonra]")) {
+      try { localStorage.setItem(DAVET_ANAHTAR, String(Date.now())); } catch {}
+      const k = document.querySelector("#tfBildirimDavet");
+      if (k) k.remove();
+      return;
+    }
+
+    if (t.closest("[data-tf-dv-ac]")) {
+      const k = document.querySelector("#tfBildirimDavet");
+      if (k) k.remove();
+      try { localStorage.setItem(DAVET_ANAHTAR, String(Date.now())); } catch {}
+      if (typeof bildirimAboneOl === "function") bildirimAboneOl();
+      else if (typeof Notification !== "undefined") Notification.requestPermission();
+      return;
+    }
+
+    if (t.closest("#tfOkumaDugme")) {
+      const acik = !!document.querySelector("#tfOkumaPanel");
+      okumaPanelCiz(!acik);
+      return;
+    }
+
+    if (t.closest("[data-tf-ok-kapat]")) {
+      okumaPanelCiz(false);
+      return;
+    }
+
+    const bBtn = t.closest("[data-tf-ok-boyut]");
+    if (bBtn) {
+      const d = Number(bBtn.getAttribute("data-tf-ok-boyut"));
+      const a = okumaOku();
+      a.boyut = d === 0 ? 100 : Math.max(90, Math.min(135, a.boyut + d));
+      okumaYaz(a);
+      okumaPanelCiz(true);
+      return;
+    }
+
+    const aBtn = t.closest("[data-tf-ok-aralik]");
+    if (aBtn) {
+      const a = okumaOku();
+      a.aralik = Number(aBtn.getAttribute("data-tf-ok-aralik")) || 1.7;
+      okumaYaz(a);
+      okumaPanelCiz(true);
+      return;
+    }
+
+    const mBtn = t.closest("[data-tf-ok-mod]");
+    if (mBtn) {
+      const a = okumaOku();
+      a.mod = mBtn.getAttribute("data-tf-ok-mod") || "normal";
+      okumaYaz(a);
+      okumaPanelCiz(true);
+      return;
+    }
+
+    if (t.closest("[data-tf-ok-sifirla]")) {
+      okumaYaz(Object.assign({}, VARSAYILAN_OKUMA));
+      okumaPanelCiz(true);
+      return;
+    }
+
+    if (document.querySelector("#tfOkumaPanel") && !t.closest("#tfOkumaPanel") && !t.closest("#tfOkumaDugme")) {
+      okumaPanelCiz(false);
+    }
+  });
+
+  window.addEventListener("scroll", function () {
+    clearTimeout(kontrolZaman);
+    kontrolZaman = setTimeout(derinOkumaKontrol, 400);
+  }, { passive: true });
+
+  window.addEventListener("hashchange", function () {
+    setTimeout(function () {
+      okumaDugmesiKur();
+      bildirimAlaninaTercihEkle();
+    }, 220);
+  });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    okumaUygula();
+    swAyarEsitle(tercihOku());
+    okumaDugmesiKur();
+    bildirimAlaninaTercihEkle();
+    if (document.body) {
+      new MutationObserver(function () {
+        bildirimAlaninaTercihEkle();
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+  }, { once: true });
+})();;
+/* === js/core/131-kanon-harita-ve-atolye.js === */
+(function () {
+  "use strict";
+
+  let gozlemZaman = null;
+
+  function kac(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c];
+    });
+  }
+
+  function katmanGorunurMu(katmanId) {
+    if (!katmanId) return true;
+    if (typeof yoneticiAcik === "function" && yoneticiAcik()) return true;
+    if (typeof katmanAcik === "function") return !!katmanAcik(katmanId);
+    return false;
+  }
+
+  // 1) Harita: katmanlı gizli not (ör. Votu Meteor Krateri)
+  function haritaGizliKatmanIsle() {
+    if (typeof veri === "undefined" || !veri) return;
+    const tomye = (veri.haritalar || []).find(function (h) { return h && h.id === "tomye"; });
+    const katmanliYerler = (tomye && tomye.yerler || []).filter(function (y) { return y && y.gizliNot; });
+    if (!katmanliYerler.length) return;
+
+    const kutular = document.querySelectorAll("#htBilgi, .ht-bilgi, #haritaDetay, .harita-detay");
+    kutular.forEach(function (kutu) {
+      const metin = kutu.textContent || "";
+      const eslesen = katmanliYerler.find(function (y) { return metin.indexOf(y.ad) !== -1; });
+      const eski = kutu.querySelector("[data-tf-harita-gizli]");
+      if (!eslesen) {
+        if (eski) eski.remove();
+        return;
+      }
+      const acik = katmanGorunurMu(eslesen.gizliKatman);
+      const imza = eslesen.id + ":" + (acik ? "1" : "0");
+      if (eski && eski.getAttribute("data-tf-harita-gizli") === imza) return;
+      if (eski) eski.remove();
+
+      const blok = document.createElement("div");
+      blok.className = "tf-harita-gizli" + (acik ? " acik" : " kapali");
+      blok.setAttribute("data-tf-harita-gizli", imza);
+      blok.innerHTML = acik
+        ? '<span class="oyun-etiket">' + kac(eslesen.gizliBaslik || "Gizli Kanon") + "</span>" +
+          '<p class="oyun-not">' + kac(eslesen.gizliNot) + "</p>"
+        : '<span class="oyun-etiket">Buz altı kayıt</span>' +
+          '<p class="oyun-not">Bu konumun altında başka bir gerçek var. İlgili katman (' + kac(eslesen.gizliKatman) + ") açıldığında görünür.</p>";
+      kutu.appendChild(blok);
+    });
+  }
+
+  // 2) Evren Kurucu / E99: Üç Parçalı Yapı (Kurallar · İçerik · Tanrının İmzası)
+  const KATMAN_HARITASI = [
+    { esles: /Evren kuralları/i, etiket: "Kurallar", ipucu: "Zaman, boyut, ruh ve fizik yasaları" },
+    { esles: /Kişiler|Yerler|Tarih|Sözlük|Belgeler|Takvimin ayları|Özel günler/i, etiket: "İçerik", ipucu: "Evren içi yapılar" },
+    { esles: /Özel alanlar/i, etiket: "Tanrının İmzası", ipucu: "Yaratıcıya özgü silinemez dokunuşlar" }
+  ];
+
+  function atolyeUcParcaliIsle() {
+    const r = (typeof rota === "function" ? rota() : location.hash) || "";
+    const atolyeMi = /#\/(atolye|ev\/e99|ev\/benim|fan)/.test(r) || !!document.querySelector("#fanAtolye, [data-fan-ekle], .evk-kart");
+    if (!atolyeMi) return;
+
+    const kok = document.querySelector("#fanAtolye, #evrenSayfa, main");
+    if (kok && !kok.querySelector("[data-tf-uc-parca-rehber]") && kok.querySelector("[data-fan-ekle], .evk-kart, .evt-turler")) {
+      const rehber = document.createElement("details");
+      rehber.className = "kutu-y tf-uc-parca";
+      rehber.setAttribute("data-tf-uc-parca-rehber", "1");
+      rehber.innerHTML =
+        '<summary class="tf-up-ozet"><span class="oyun-etiket">Tentiforverse Şablonu · Üç Parçalı Yapı</span><small>Kurallar · İçerik · Tanrının İmzası ▾</small></summary>' +
+        '<div class="tf-up-izgara">' +
+          '<div class="tf-up-kutu"><b>1. Kurallar</b><small>Zaman, fizik, ruh ve ölüm yasaları — yalnızca yaratıcı (veya özel izinli istisnalar) değiştirir.</small></div>' +
+          '<div class="tf-up-kutu"><b>2. İçerik</b><small>Kişiler, şehirler, tarih, sözlük ve harita — yerel olarak genişletilebilir ama aşırı yük evreni çökertebilir.</small></div>' +
+          '<div class="tf-up-kutu"><b>3. Tanrının İmzası</b><small>Evrenin kime ait olduğunu gösteren, evren çökse bile silinmeyen yaratıcı izi.</small></div>' +
+        "</div>";
+      kok.prepend(rehber);
+    }
+
+    document.querySelectorAll("summary.fan-grup-ozet > span, summary, h3, h4, .fan-grup-baslik, label").forEach(function (el) {
+      if (el.querySelector("[data-tf-up-rozet]")) return;
+      const txt = (el.textContent || "").trim();
+      if (!txt || txt.length > 60) return;
+      const bul = KATMAN_HARITASI.find(function (m) { return m.esles.test(txt); });
+      if (!bul) return;
+      const rozet = document.createElement("span");
+      rozet.className = "tf-up-rozet";
+      rozet.setAttribute("data-tf-up-rozet", "1");
+      rozet.title = bul.ipucu;
+      rozet.textContent = bul.etiket;
+      el.appendChild(rozet);
+    });
+  }
+
+  function tur2Cilalar() {
+    // #5: Okuma sayfasında #bildirimAlan'ı #romanAlan sonrasına taşı
+    const roman = document.querySelector("#romanAlan");
+    const bildirim = document.querySelector("#bildirimAlan");
+    if (roman && bildirim && roman.parentNode === bildirim.parentNode) {
+      if (bildirim.compareDocumentPosition(roman) & Node.DOCUMENT_POSITION_FOLLOWING) {
+        roman.parentNode.appendChild(bildirim);
+      }
+    }
+
+    // #8: Yazma / form sayfalarında (fan, atölye) okuma araç çubuğu sınıfını işaretle
+    const r = (typeof rota === "function" ? rota() : location.hash) || "";
+    const formSayfasi = /^#\/(fan|atolye)(?:\/|$)/.test(r) || !!document.querySelector("[data-fan-form]");
+    document.documentElement.classList.toggle("tf-form-sayfasi", formSayfasi);
+
+    // #13: Üst menüdeki çift Terminal düğmesini tekilleştir
+    const ust = document.querySelector("header, .ust, .ust-bar");
+    if (ust) {
+      const termBtnler = Array.from(ust.querySelectorAll("button, a")).filter(function (el) {
+        const t = (el.textContent || "").trim();
+        const a = (el.getAttribute("aria-label") || el.getAttribute("title") || "");
+        return t === ">_" || t === ">_ Terminal" || /terminal/i.test(t) || /terminal/i.test(a);
+      });
+      if (termBtnler.length > 1) {
+        termBtnler.slice(1).forEach(function (el) { el.style.display = "none"; });
+      }
+    }
+  }
+
+  function tara() {
+    haritaGizliKatmanIsle();
+    atolyeUcParcaliIsle();
+    tur2Cilalar();
+  }
+
+  function zamanlaTara() {
+    if (gozlemZaman) return;
+    gozlemZaman = setTimeout(function () {
+      gozlemZaman = null;
+      tara();
+    }, 180);
+  }
+
+  window.addEventListener("hashchange", function () { setTimeout(tara, 220); });
+  document.addEventListener("tf-veri-hazir", function () { setTimeout(tara, 150); });
+  document.addEventListener("click", function () { setTimeout(tara, 120); });
+  document.addEventListener("DOMContentLoaded", function () {
+    setTimeout(tara, 220);
+    if (document.body) {
+      new MutationObserver(zamanlaTara).observe(document.body, { childList: true, subtree: true });
+    }
+  }, { once: true });
+  // 3) Mobil klavye açılınca (input/textarea odaktayken) sabit araçları gizle
+  function klavyeOdakKontrol() {
+    const a = document.activeElement;
+    const odakli = !!(a && a.matches && a.matches("input, textarea, select, [contenteditable]"));
+    document.documentElement.classList.toggle("tf-klavye-odak", odakli);
+  }
+  document.addEventListener("focusin", klavyeOdakKontrol);
+  document.addEventListener("focusout", function () { setTimeout(klavyeOdakKontrol, 120); });
+})();;
+/* === js/core/132-dil-destegi.js === */
+(function () {
+  "use strict";
+
+  const DIL_ANAHTAR = "tf_dil_v1";
+  const UYARI_KAPALI = "tf_en_not_kapali_v1";
+  const ORIJINAL_METIN = new WeakMap();
+  const ORIJINAL_ATTR = new WeakMap();
+  let cevirZaman = null;
+  let aktifDil = dilOku();
+  let veriTrYedek = null;
+  let veriEnYuklendi = false;
+
+  const SOZLUK = {
+    // Üst menü & İçindekiler
+    "☰ Tüm sayfalar": "☰ All pages",
+    "Ana sayfa": "Home",
+    "Tömye": "Tömye",
+    "Bağlar": "Connections",
+    "Tömye dünyası": "World of Tömye",
+    "Okuma": "Reading",
+    "Evren Atölyesi": "Universe Studio",
+    "Fan": "Fan",
+    "Belgeler": "Documents",
+    "Oyunlar": "Games",
+    "Testler": "Quizzes",
+    "Araçlar": "Tools",
+    "Proje": "Project",
+    "Sen": "You",
+    "Yönetici": "Admin",
+    "Keşif": "Explore",
+    "Oku": "Read",
+    "Oyna": "Play",
+    "Üret ve paylaş": "Create & Share",
+    "Sen ve araçlar": "You & Tools",
+    "Keşif ve arama": "Explore & Search",
+    "Karakterler": "Characters",
+    "Evren": "Universe",
+    "Kayıp": "Loss",
+    "Bilinmeyenler": "Unknowns",
+    "Aile ağacı": "Family Tree",
+    "İlişki ağı": "Relationship Web",
+    "Karşılaştır": "Compare",
+    "Yankılar": "Echoes",
+    "Harita": "Map",
+    "Zaman çizelgesi": "Timeline",
+    "Tömye takvimi": "Tömye Calendar",
+    "Nereden başlamalı": "Where to Start",
+    "Roman": "Novel",
+    "Olaylar": "Events",
+    "Gece Vardiyası": "Night Shift",
+    "Kısa Hikâyeler": "Short Stories",
+    "Kütüphane Defteri": "Library Ledger",
+    "Evrenini kur": "Build Your Universe",
+    "Fan hikâyeleri": "Fan Stories",
+    "Fan evrenleri": "Fan Universes",
+    "Dosya aç": "Open File",
+    "Mektuplar": "Letters",
+    "Alıntılar": "Quotes",
+    "Yazar notları": "Author Notes",
+    "Karakter sohbeti": "Character Chat",
+    "Yedi oyun": "Seven Games",
+    "Yarışlar": "Contests",
+    "Arşiv avı": "Archive Hunt",
+    "Kulübün": "Your Club",
+    "Okur bulmacaları": "Reader Puzzles",
+    "Liderlik": "Leaderboard",
+    "Galeri": "Gallery",
+    "Oyuna taşı": "Transfer to Game",
+    "Hangi karaktersin?": "Which Character Are You?",
+    "Kimlik Sınavı": "Identity Test",
+    "İsim sistemi": "Naming System",
+    "Kyldo yazısı": "Kyldo Script",
+    "Kartpostal": "Postcard",
+    "Sözlük": "Glossary",
+    "Dosyalar": "Files",
+    "Yapımlar": "Works",
+    "Basın kiti": "Press Kit",
+    "Yazara sor": "Ask the Author",
+    "Hesabın": "Your Account",
+    "Arşivci kartın": "Archivist Card",
+    "Tömye Yılım": "My Tömye Year",
+    "Kart koleksiyonu": "Card Collection",
+    "Defterin": "Notebook",
+    "Başarımlar": "Achievements",
+    "Gizlilik": "Privacy",
+    "Yönetici paneli": "Admin Panel",
+
+    // Okur UX modülleri (126-131)
+    "Kaldığın yer": "Continue reading",
+    "Devam et →": "Resume →",
+    "Kapat": "Close",
+    "↑ Başa": "↑ Top",
+    "Ara": "Search",
+    "30 saniyelik başlangıç": "30-second start",
+    "Tentiforverse büyük; kaybolmadan nereden başlamak istersin?": "Tentiforverse is vast — where would you like to begin?",
+    "Kanon hikâyeden başla": "Start with Canon Story",
+    "Sıralı okuma rotaları ve bölümler": "Guided reading paths & chapters",
+    "Evrenleri gez": "Explore Universes",
+    "Tömye, karakterler ve haritalar": "Tömye, characters & maps",
+    "Oyun & bulmaca dene": "Try Games & Puzzles",
+    "Günün kelimesi ve arşiv oyunları": "Word of the day & archive games",
+    "Okunabilirlik & kontrast": "Readability & Contrast",
+    "Satır aralığı": "Line height",
+    "Sıkı": "Tight",
+    "Rahat": "Comfort",
+    "Geniş": "Wide",
+    "Görünüm ve kontrast": "Theme & Contrast",
+    "Normal": "Default",
+    "Sepya": "Sepia",
+    "Yüksek kontrast": "High contrast",
+    "Varsayılana dön": "Reset to defaults",
+    "Yeni bölüm haberi": "New chapter alerts",
+    "Haber ver": "Notify me",
+    "Şimdi değil": "Not now",
+    "Sessiz saatler ve kategoriler": "Quiet hours & categories",
+    "Sessiz saatleri etkinleştir": "Enable quiet hours",
+    "Yeni bölüm ve evren güncellemeleri": "New chapters & universe updates",
+    "Günün kelimesi hatırlatması": "Daily word reminder",
+    "Genel duyurular": "General announcements",
+    "Kartı aç →": "Open card →",
+    "Yenile": "Refresh",
+    "Bağlantı geri geldi ✓": "Back online ✓",
+    "Tentiforverse Şablonu · Üç Parçalı Yapı": "Tentiforverse Template · Three-Part Structure",
+    "Kurallar · İçerik · Tanrının İmzası ▾": "Rules · Content · Creator's Mark ▾",
+    "1. Kurallar": "1. Rules",
+    "2. İçerik": "2. Content",
+    "3. Tanrının İmzası": "3. Creator's Mark",
+    "Kurallar": "Rules",
+    "İçerik": "Content",
+    "Tanrının İmzası": "Creator's Mark",
+    "Buz altı kayıt": "Beneath the Ice",
+
+    // Atölye & Fan
+    "Fanmade hikâyeler": "Fan Stories",
+    "Hikâye yaz": "Write Story",
+    "Fanmade evrenler": "Fan Universes",
+    "Taslakların": "Your Drafts",
+    "+ Yeni hikâye": "+ New story",
+    "+ Yeni evren": "+ New universe",
+    "Evren sayfasında aç": "Open in Universe Page",
+    "Harita ve gezegenler, oyunlar, roman, çizimler, stil ve para": "Map & planets, games, novel, art, style & currency",
+    "Evrenin adı": "Universe name",
+    "Kuran (takma ad olabilir)": "Creator (nickname allowed)",
+    "Evreni anlat": "Describe your universe",
+    "Evren kuralları": "Universe Rules",
+    "Kişiler": "Characters",
+    "Yerler": "Places",
+    "Tarih": "History",
+    "Özel alanlar · kendi alanların": "Custom Fields",
+    "Takvimin ayları": "Calendar Months",
+    "Özel günler": "Special Days",
+    "Önizle & Onaya gönder": "Preview & Submit",
+    "Yedekle / Dışa aktar ▾": "Backup / Export ▾",
+    "Dosya indir": "Download file",
+    "Dosya olarak indir": "Download file",
+    "Paylaş": "Share",
+    "E-posta ile gönder": "Send via email",
+    "Taslağı sil": "Delete draft",
+    "Emin misin? Sil": "Are you sure? Delete",
+    "Emin misin? Kaldır": "Are you sure? Remove",
+    "Odak modu": "Focus mode",
+    "Odak modundan çık (Esc)": "Exit focus mode (Esc)",
+    "Sadece başlık ve metne odaklan (Esc ile çık)": "Focus on title & story only (Esc to exit)",
+    "Kaydediliyor…": "Saving…",
+    "Taslak bu cihaza kaydediliyor": "Draft is saved to this device",
+    "Onaya gönder": "Submit for review",
+    "İndir": "Download",
+    "Kapak kartı": "Cover card",
+    "Bağlantıyı kopyala": "Copy link",
+    "Taslaklarıma ekle": "Add to my drafts",
+    "Bildir": "Report",
+    "Dosya seç": "Choose file",
+    "Son açtıkların": "Recently opened",
+    "Başlık": "Title",
+    "Yazan (takma ad olabilir)": "Author (nickname allowed)",
+    "Hangi evrende geçiyor?": "Which universe is it set in?",
+    "Etiketler": "Tags",
+    "Okura uyarı (isteğe bağlı)": "Content warning (optional)",
+    "Kısa özet": "Short summary",
+    "Hikâye": "Story",
+    "boş": "empty",
+    "+ kural ekle": "+ add rule",
+    "+ kişi ekle": "+ add character",
+    "+ yer ekle": "+ add place",
+    "+ olay ekle": "+ add event",
+    "+ terim ekle": "+ add term",
+    "+ alan ekle": "+ add field",
+    "+ belge ekle": "+ add document",
+    "+ ay ekle": "+ add month",
+    "+ gün ekle": "+ add day",
+
+    // Harita & Genel
+    "Tam ekran": "Fullscreen",
+    "Katmanlar": "Layers",
+    "Gündüz–gece gölgesi": "Day–night shadow",
+    "Zaman kaydırıcısı": "Time slider",
+    "Karakter yolu": "Character path",
+    "Evrenler": "Universes",
+    "Yere git…": "Go to place…",
+    "Şimdi": "Now",
+    "Canlı": "Live",
+    "El ile": "Manual",
+    "▶ Günü oynat": "▶ Play day",
+    "❚❚ Durdur": "❚❚ Pause",
+    "Giriş yap": "Sign in",
+    "Çıkış": "Sign out",
+    "Kaydet": "Save",
+    "İptal": "Cancel",
+    "Hepsi": "All",
+    "Kanon": "Canon",
+    "Senin": "Yours",
+    "★ Yıldızlı": "★ Starred",
+    "Evren ara…": "Search universes…",
+    "En çok gezdiğin": "Most visited",
+    "— buz altında —": "— beneath the ice —"
+  };
+
+  const REGEX_CEVIRI = [
+    [/^(\d+) kayıt$/, "$1 items"],
+    [/^(\d+) kelime$/, "$1 words"],
+    [/^%(\d+) ilerleme$/, "$1% progress"],
+    [/^Yazı boyutu \((\d+)%\)$/, "Font size ($1%)"],
+    [/^Kaydedildi ✓ \(([^)]+)\)$/, "Saved ✓ ($1)"],
+    [/^Bu (.+)i kaldır$/, "Remove this item"]
+  ];
+
+  function dilOku() {
+    try {
+      const p = new URLSearchParams(location.search).get("lang");
+      if (p === "en" || p === "tr") {
+        localStorage.setItem(DIL_ANAHTAR, p);
+        return p;
+      }
+      const k = localStorage.getItem(DIL_ANAHTAR);
+      if (k === "en" || k === "tr") return k;
+    } catch {}
+    return "tr";
+  }
+
+  function metinCevir(trMetin) {
+    const temiz = trMetin.trim();
+    if (!temiz) return null;
+    if (SOZLUK[temiz]) {
+      return trMetin.replace(temiz, SOZLUK[temiz]);
+    }
+    for (let i = 0; i < REGEX_CEVIRI.length; i++) {
+      if (REGEX_CEVIRI[i][0].test(temiz)) {
+        return trMetin.replace(temiz, temiz.replace(REGEX_CEVIRI[i][0], REGEX_CEVIRI[i][1]));
+      }
+    }
+    return null;
+  }
+
+  function atlanacakDugumMu(el) {
+    if (!el || !el.tagName) return true;
+    return /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|CODE|PRE|SVG)$/.test(el.tagName) || el.closest("[data-tf-ceviri-yok]");
+  }
+
+  function domCevir(kok) {
+    const hedef = kok || document.body;
+    if (!hedef) return;
+
+    const walker = document.createTreeWalker(hedef, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      const p = node.parentElement;
+      if (!p || atlanacakDugumMu(p)) continue;
+
+      if (aktifDil === "en") {
+        const ham = ORIJINAL_METIN.has(node) ? ORIJINAL_METIN.get(node) : node.nodeValue;
+        const cev = metinCevir(ham);
+        if (cev && node.nodeValue !== cev) {
+          if (!ORIJINAL_METIN.has(node)) ORIJINAL_METIN.set(node, ham);
+          node.nodeValue = cev;
+        }
+      } else if (ORIJINAL_METIN.has(node)) {
+        const eski = ORIJINAL_METIN.get(node);
+        if (node.nodeValue !== eski) node.nodeValue = eski;
+      }
+    }
+
+    const attrListe = ["placeholder", "aria-label", "title"];
+    hedef.querySelectorAll("input, textarea, button, a, select").forEach(function (el) {
+      if (el.closest("[data-tf-ceviri-yok]")) return;
+      let kayit = ORIJINAL_ATTR.get(el);
+      attrListe.forEach(function (attr) {
+        const val = el.getAttribute(attr);
+        if (!val) return;
+        if (aktifDil === "en") {
+          const ham = kayit && kayit[attr] !== undefined ? kayit[attr] : val;
+          const cev = metinCevir(ham);
+          if (cev && val !== cev) {
+            kayit = kayit || {};
+            if (kayit[attr] === undefined) kayit[attr] = ham;
+            ORIJINAL_ATTR.set(el, kayit);
+            el.setAttribute(attr, cev);
+          }
+        } else if (kayit && kayit[attr] !== undefined && val !== kayit[attr]) {
+          el.setAttribute(attr, kayit[attr]);
+        }
+      });
+    });
+  }
+
+  function veriOverlayUygula(hedef, en) {
+    if (!hedef || !en) return;
+    if (en.delilik && hedef.delilik) Object.assign(hedef.delilik, en.delilik);
+    if (Array.isArray(en.baslangic)) hedef.baslangic = en.baslangic;
+    if (Array.isArray(en.tur)) hedef.tur = en.tur;
+    if (en.siniflar && hedef.siniflar) {
+      Object.keys(en.siniflar).forEach(function (k) {
+        if (hedef.siniflar[k]) Object.assign(hedef.siniflar[k], en.siniflar[k]);
+      });
+    }
+    if (en.okumaSirasi && hedef.okumaSirasi) {
+      Object.keys(en.okumaSirasi).forEach(function (k) {
+        if (hedef.okumaSirasi[k]) Object.assign(hedef.okumaSirasi[k], en.okumaSirasi[k]);
+      });
+    }
+    if (en.karakterler && Array.isArray(hedef.karakterler)) {
+      hedef.karakterler.forEach(function (k) {
+        const ce = en.karakterler[k.id];
+        if (ce) Object.assign(k, ce);
+      });
+    }
+    if (en.evren && Array.isArray(hedef.evren)) {
+      hedef.evren.forEach(function (e) {
+        const ce = en.evren[e.id];
+        if (ce) Object.assign(e, ce);
+      });
+    }
+    if (en.sozluk && Array.isArray(hedef.sozluk)) {
+      hedef.sozluk.forEach(function (s) {
+        if (en.sozluk[s.terim]) s.tanim = en.sozluk[s.terim];
+      });
+    }
+    if (en.haritalar && Array.isArray(hedef.haritalar)) {
+      hedef.haritalar.forEach(function (h) {
+        const mh = en.haritalar[h.id];
+        if (!mh || !Array.isArray(h.yerler)) return;
+        h.yerler.forEach(function (y) {
+          if (mh[y.id]) y.not = mh[y.id];
+        });
+      });
+    }
+  }
+
+  async function veriDilEsitle() {
+    if (typeof veri === "undefined" || !veri) return;
+    if (!veriTrYedek) {
+      try { veriTrYedek = JSON.parse(JSON.stringify(veri)); } catch {}
+    }
+    if (aktifDil === "tr") {
+      if (veriEnYuklendi && veriTrYedek) {
+        Object.assign(veri, JSON.parse(JSON.stringify(veriTrYedek)));
+        veriEnYuklendi = false;
+        typeof arsiviTazele === "function" && arsiviTazele();
+      }
+      enNotuCiz();
+      return;
+    }
+    try {
+      const r = await fetch("/veri.en.json", { cache: "no-cache" });
+      if (r.ok) {
+        const enVeri = await r.json();
+        if (enVeri && typeof enVeri === "object" && veriTrYedek) {
+          const temiz = JSON.parse(JSON.stringify(veriTrYedek));
+          veriOverlayUygula(temiz, enVeri);
+          Object.assign(veri, temiz);
+          veriEnYuklendi = true;
+          typeof arsiviTazele === "function" && arsiviTazele();
+        }
+      }
+    } catch {}
+    enNotuCiz();
+  }
+
+  function enNotuCiz() {
+    const eski = document.querySelector("#tfEnNot");
+    let kapali = false;
+    try { kapali = sessionStorage.getItem(UYARI_KAPALI) === "1"; } catch {}
+    if (aktifDil !== "en" || veriEnYuklendi || kapali) {
+      if (eski) eski.remove();
+      return;
+    }
+    if (eski) return;
+    const bar = document.createElement("div");
+    bar.id = "tfEnNot";
+    bar.className = "tf-en-not";
+    bar.setAttribute("data-tf-ceviri-yok", "1");
+    bar.innerHTML =
+      '<span>Interface is in English · Full lore archive translation is in progress.</span>' +
+      '<button type="button" class="tf-en-kapat" data-tf-en-not-kapat aria-label="Dismiss">✕</button>';
+    document.body.appendChild(bar);
+  }
+
+  function dilDugmesiKur() {
+    let btn = document.querySelector("#tfDilBtn");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.id = "tfDilBtn";
+      btn.type = "button";
+      btn.setAttribute("data-tf-ceviri-yok", "1");
+      const tema = document.querySelector("#temaAnahtar");
+      if (tema && tema.parentNode) {
+        btn.className = "ust-ikon tf-dil-btn";
+        tema.parentNode.insertBefore(btn, tema);
+      } else {
+        btn.className = "tf-dil-btn tf-dil-yuzer";
+        document.body.appendChild(btn);
+      }
+    }
+    btn.textContent = aktifDil === "en" ? "TR" : "EN";
+    btn.title = aktifDil === "en" ? "Türkçeye geç" : "Switch to English";
+    btn.setAttribute("aria-label", btn.title);
+  }
+
+  function dilUygula(yeniDil) {
+    aktifDil = yeniDil === "en" ? "en" : "tr";
+    try { localStorage.setItem(DIL_ANAHTAR, aktifDil); } catch {}
+    document.documentElement.lang = aktifDil;
+    document.documentElement.setAttribute("data-tf-dil", aktifDil);
+    dilDugmesiKur();
+    domCevir();
+    veriDilEsitle();
+    document.dispatchEvent(new CustomEvent("tf-dil-degisti", { detail: { dil: aktifDil } }));
+  }
+
+  window.tfDil = function () { return aktifDil; };
+  window.tfDilAyarla = dilUygula;
+
+  function zamanlaCevir() {
+    if (aktifDil !== "en" || cevirZaman) return;
+    cevirZaman = setTimeout(function () {
+      cevirZaman = null;
+      domCevir();
+    }, 120);
+  }
+
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && e.target.closest("#tfDilBtn")) {
+      dilUygula(aktifDil === "en" ? "tr" : "en");
+      return;
+    }
+    if (e.target && e.target.closest && e.target.closest("[data-tf-en-not-kapat]")) {
+      try { sessionStorage.setItem(UYARI_KAPALI, "1"); } catch {}
+      enNotuCiz();
+    }
+  });
+
+  window.addEventListener("hashchange", function () { setTimeout(function () { dilDugmesiKur(); domCevir(); }, 180); });
+  document.addEventListener("tf-veri-hazir", function () { veriDilEsitle(); setTimeout(function () { dilDugmesiKur(); domCevir(); }, 120); });
+  document.addEventListener("DOMContentLoaded", function () {
+    document.documentElement.lang = aktifDil;
+    document.documentElement.setAttribute("data-tf-dil", aktifDil);
+    dilDugmesiKur();
+    if (aktifDil === "en") {
+      domCevir();
+      enNotuCiz();
+    }
+    if (document.body) {
+      new MutationObserver(zamanlaCevir).observe(document.body, { childList: true, subtree: true });
+    }
+  }, { once: true });
+})();
 ;

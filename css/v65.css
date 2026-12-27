@@ -432,3 +432,27 @@ html.harita-tam-acik #tfOkumaDugme {
   bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
   z-index: 30;
 }
+
+/* İkinci tur QA düzeltmeleri (#4c, #6) */
+/* #4c: sira-6316 ve tüm fan/atölye metin girişlerinde büyük harf/ortalama iptali */
+main input.kod-giris:not(#kodGiris):not([data-kod-giris]),
+main textarea.kod-giris,
+.sira-kutu .kod-giris {
+  text-transform: none !important;
+  text-align: left !important;
+  letter-spacing: normal !important;
+}
+
+/* #6: Dar mobil ekranda EN düğmesini üst menüden çıkarıp sol alta taşı (Giriş kesilmesin) */
+@media (max-width: 480px) {
+  #tfDilBtn {
+    position: fixed !important;
+    left: 12px !important;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 48 !important;
+    min-height: 36px !important;
+    padding: 0 10px !important;
+    border-radius: 999px !important;
+    backdrop-filter: blur(10px);
+  }
+}
