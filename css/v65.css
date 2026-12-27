@@ -139,3 +139,73 @@ img.tf-img-hazir {
   img.tf-img-yukleniyor { animation: none; }
   img.tf-img-hazir { transition: none; }
 }
+
+html[data-tf-okuma-ozel="1"] main p,
+html[data-tf-okuma-ozel="1"] main li,
+html[data-tf-okuma-ozel="1"] .roman-metin,
+html[data-tf-okuma-ozel="1"] .okuma-metin {
+  font-size: var(--tf-okuma-boyut, 100%) !important;
+  line-height: var(--tf-okuma-aralik, 1.7) !important;
+}
+
+html[data-tf-okuma-mod="sepya"] body {
+  background: #f4ecd8 !important;
+  color: #2c2217 !important;
+}
+html[data-tf-okuma-mod="sepya"] .kutu-y,
+html[data-tf-okuma-mod="sepya"] .tf-okuma-panel,
+html[data-tf-okuma-mod="sepya"] .tf-davet-kutu {
+  background: #efe4c8 !important;
+  color: #2c2217 !important;
+  border-color: rgba(88, 66, 38, 0.28) !important;
+}
+
+html[data-tf-okuma-mod="kontrast"] body {
+  background: #000 !important;
+  color: #fff !important;
+}
+html[data-tf-okuma-mod="kontrast"] a { color: #ffe600 !important; text-decoration: underline; }
+html[data-tf-okuma-mod="kontrast"] .kutu-y,
+html[data-tf-okuma-mod="kontrast"] .tf-okuma-panel,
+html[data-tf-okuma-mod="kontrast"] .tf-davet-kutu {
+  background: #0a0a0a !important;
+  color: #fff !important;
+  border: 2px solid #fff !important;
+}
+
+.tf-okuma-dugme {
+  position: fixed;
+  right: 14px;
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  z-index: 46;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  font-weight: 700;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+}
+.tf-okuma-panel,
+.tf-davet-kutu {
+  position: fixed;
+  right: 14px;
+  bottom: calc(120px + env(safe-area-inset-bottom, 0px));
+  z-index: 62;
+  width: min(310px, calc(100vw - 28px));
+  padding: 12px 14px;
+  border-radius: 14px;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+}
+.tf-ok-ust, .tf-dv-ust { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.tf-dv-kapat { min-width: 30px; min-height: 30px; border-radius: 8px; }
+.tf-ok-grup { margin-bottom: 10px; }
+.tf-ok-grup small { display: block; opacity: 0.8; margin-bottom: 4px; }
+.tf-ok-sira { display: flex; gap: 6px; flex-wrap: wrap; }
+.tf-ok-sira .secili { outline: 2px solid currentColor; }
+
+.tf-tercih-kutu { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(128, 128, 128, 0.22); }
+.tf-satir-sec { display: flex; align-items: center; gap: 8px; margin: 6px 0; min-height: 32px; }
+.tf-saat-sira { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+.tf-kat-liste { margin-top: 6px; }
