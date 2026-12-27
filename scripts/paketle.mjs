@@ -889,6 +889,10 @@ for (const [kaynakRel, hedefRel] of [
   }
 }
 console.log('✓ Bakım > Kurulum dosyaları dist içine kopyalandı');
+if (fs.existsSync(path.join(ROOT_DIR, 'veri.en.json'))) {
+  fs.mkdirSync(path.join(ROOT_DIR, 'dist'), { recursive: true });
+  fs.copyFileSync(path.join(ROOT_DIR, 'veri.en.json'), path.join(ROOT_DIR, 'dist', 'veri.en.json'));
+}
 process.exit(0);
 
 // Bakım > Kurulum: build bittikten sonra dist/ içine kopyala (silinmesin)
@@ -906,7 +910,3 @@ for (const [kaynakRel, hedefRel] of [
   }
 }
 
-// İngilizce çeviri katmanını (varsa) dist içine kopyala
-if (fs.existsSync(path.join(ROOT_DIR, 'veri.en.json')) && fs.existsSync(path.join(ROOT_DIR, 'dist'))) {
-  fs.copyFileSync(path.join(ROOT_DIR, 'veri.en.json'), path.join(ROOT_DIR, 'dist', 'veri.en.json'));
-}

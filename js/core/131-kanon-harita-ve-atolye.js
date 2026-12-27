@@ -152,3 +152,5 @@
   document.addEventListener("focusin", klavyeOdakKontrol);
   document.addEventListener("focusout", function () { setTimeout(klavyeOdakKontrol, 120); });
 })();
+
+(function(){const q=()=>document.querySelectorAll('header a, header button, .ust a, .ust button, .ust-bar a, .ust-bar button');const tar=()=>{let etiketli=false;q().forEach(el=>{const t=(el.textContent||"").trim();if(t===">_"){el.classList.add("tf-term-ikon-gizli");el.style.display="none";}else if(/terminal/i.test(t)){if(etiketli)el.style.display="none";etiketli=true;}});};document.addEventListener("DOMContentLoaded",()=>setTimeout(tar,250),{once:true});window.addEventListener("hashchange",()=>setTimeout(tar,250));})();
