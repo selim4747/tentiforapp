@@ -526,3 +526,13 @@ html.tf-fan-sade #fanEvrenAlan .tf638-panel {
 html.tf-fan-sade #fanAlan [data-tf-fan-kapi] {
   display: block !important;
 }
+
+
+/* TentiFor Sade Vitrin: alt kod rozeti */
+#anaEvrenler .ana-evren-not.tf-kod-rozet {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  opacity: 0.78;
+}

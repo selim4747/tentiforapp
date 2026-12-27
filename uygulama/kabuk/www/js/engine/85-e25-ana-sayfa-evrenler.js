@@ -2,3 +2,71 @@ const EVR1_BEKLEYEN="tf31_evren1_harca";function evren1Var(){return typeof tekHa
 
 /* E24 redirect notice */
 (function(){try{const h=location.hash||"";if(/tomye/i.test(h)&&!sessionStorage.getItem("e24-notice")){sessionStorage.setItem("e24-notice","1");const d=document.createElement("div");d.className="e24-notice";d.textContent="Eski Tömye bağlantısı E24 evrenine yönlendirildi.";d.style.cssText="position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1C5C96;color:#fff;padding:8px 14px;border-radius:6px;font:13px system-ui;z-index:200;max-width:90%";document.body.appendChild(d);setTimeout(()=>d.remove(),4500);}}catch(e){}})();
+
+
+/* TentiFor Sade Vitrin: E24/E25/E99 kodlarını başlık yerine alt rozete taşı */
+(function(){
+  const KOD_ESLE = {
+    E24: { ad: "Tömye", rozet: "Kanon · E24" },
+    E25: { ad: "Evrengezerler", rozet: "Kanon · E25" },
+    E99: { ad: "Boş Taslak Alanı", rozet: "Arşiv · E99" }
+  };
+  const KOD_RE = /\b(E(?:24|25|99))\b/i;
+
+  function kartSadele(){
+    const kok = document.querySelector("#anaEvrenler");
+    if (!kok) return;
+    kok.querySelectorAll(".ana-evren").forEach(function(kart){
+      if (kart.dataset.tfRozetTasindi === "1") return;
+      const adEl = kart.querySelector(".ana-evren-ad");
+      if (!adEl) return;
+      const hamAd = String(adEl.textContent || "").replace(/🔒/g, "").trim();
+      const eslesme = KOD_RE.exec(hamAd);
+      const kod = eslesme ? eslesme[1].toUpperCase() : "";
+      const notEl = kart.querySelector(".ana-evren-not");
+      const hamNot = String(notEl && notEl.textContent || "").trim();
+      const kodNot = KOD_RE.exec(hamNot) ? KOD_RE.exec(hamNot)[1].toUpperCase() : "";
+      const seciliKod = kod || kodNot;
+      if (!seciliKod) return;
+
+      const tanim = KOD_ESLE[seciliKod] || { ad: "", rozet: "Kanon · " + seciliKod };
+      let temizAd = hamAd.replace(/\bE(?:24|25|99)\b\s*[·\-–—:]?\s*/gi, "").trim();
+      if (!temizAd || /^e\d+$/i.test(temizAd)) {
+        temizAd = tanim.ad || hamNot.replace(/\bE(?:24|25|99)\b/gi, "").trim() || seciliKod;
+      }
+
+      const kilit = kart.classList.contains("kilitli");
+      adEl.innerHTML = (kilit ? '<span aria-hidden="true">🔒 </span>' : "") + (typeof kacir === "function" ? kacir(temizAd) : temizAd);
+
+      const parcalar = [];
+      if (hamNot && !/^e(?:24|25|99)$/i.test(hamNot.trim())) {
+        parcalar.push(hamNot.replace(/\bE(?:24|25|99)\b\s*[·\-–—:]?\s*/gi, "").trim());
+      }
+      parcalar.push(tanim.rozet);
+      const sonNot = parcalar.filter(Boolean).join(" · ");
+
+      if (!notEl) {
+        const yeniNot = document.createElement("span");
+        yeniNot.className = "ana-evren-not tf-kod-rozet";
+        yeniNot.textContent = sonNot;
+        kart.appendChild(yeniNot);
+      } else {
+        notEl.classList.add("tf-kod-rozet");
+        notEl.textContent = sonNot;
+      }
+      kart.dataset.tfRozetTasindi = "1";
+    });
+  }
+
+  for (const ev of ["DOMContentLoaded", "hashchange", "tf-veri-hazir"]) {
+    window.addEventListener(ev, function(){
+      setTimeout(kartSadele, 30);
+      setTimeout(kartSadele, 220);
+    });
+  }
+  const kok = document.querySelector("#anaEvrenler") || document.body;
+  if (kok && typeof MutationObserver === "function") {
+    new MutationObserver(function(){ kartSadele(); }).observe(kok, { childList: true, subtree: true });
+  }
+  setTimeout(kartSadele, 80);
+})();
