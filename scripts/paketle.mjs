@@ -509,6 +509,7 @@ routeBundle = replaceSourceRange(routeBundle, adminSource, 'const YONETICI_ANAHT
 fs.writeFileSync(routeBundlePath, routeBundle, 'utf8');
 const hashGirdileri = [
   'index.html', 'manifest.webmanifest', 'package.json', 'veri.json',
+  'veri.en.json',
   'paylasim.png', 'favicon.ico', 'css', 'js', 'ikon', 'yazitipi', 'evrenler'
 ];
 function hashGirdisi(relative) {
@@ -621,6 +622,7 @@ if (fs.existsSync(path.dirname(wwwDir))) {
   const dosyalarVeDizinler = [
     'index.html',
     'veri.json',
+  'veri.en.json',
     'surum.json',
     'manifest.webmanifest',
     'favicon.ico',
@@ -659,6 +661,7 @@ fs.mkdirSync(distDir, { recursive: true });
 const distDosyalarVeDizinler = [
   'index.html',
   'veri.json',
+  'veri.en.json',
   'surum.json',
   'manifest.webmanifest',
   'favicon.ico',
@@ -877,39 +880,4 @@ console.log(`✓ ${routeCount} public SEO sayfası ve yalnızca açık rotaları
 console.log('✓ dist üretim dizini senkronize edildi (Cloudflare Pages uyumlu)');
 
 console.log('✨ Paketleme başarıyla tamamlandı.');
-// Bakım > Kurulum: dist sıfırlandıktan sonra SQL ve Edge Function dosyalarını kopyala
-for (const [kaynakRel, hedefRel] of [
-  ['supabase/kurulum.sql', 'supabase/kurulum.sql'],
-  ['supabase/kurulum.sql', 'kurulum-sql.txt'],
-  ['supabase/functions/bildirim-gonder/index.ts', 'supabase/functions/bildirim-gonder/index.ts'],
-  ['supabase/functions/bildirim-gonder/index.ts', 'bildirim-gonder.txt'],
-]) {
-  const kaynak = path.join(ROOT_DIR, kaynakRel);
-  const hedef = path.join(distDir, hedefRel);
-  if (fs.existsSync(kaynak)) {
-    fs.mkdirSync(path.dirname(hedef), { recursive: true });
-    fs.copyFileSync(kaynak, hedef);
-  }
-}
-console.log('✓ Bakım > Kurulum dosyaları dist içine kopyalandı');
-if (fs.existsSync(path.join(ROOT_DIR, 'veri.en.json'))) {
-  fs.mkdirSync(path.join(ROOT_DIR, 'dist'), { recursive: true });
-  fs.copyFileSync(path.join(ROOT_DIR, 'veri.en.json'), path.join(ROOT_DIR, 'dist', 'veri.en.json'));
-}
 process.exit(0);
-
-// Bakım > Kurulum: build bittikten sonra dist/ içine kopyala (silinmesin)
-for (const [kaynakRel, hedefRel] of [
-  ['supabase/kurulum.sql', 'supabase/kurulum.sql'],
-  ['supabase/kurulum.sql', 'kurulum-sql.txt'],
-  ['supabase/functions/bildirim-gonder/index.ts', 'supabase/functions/bildirim-gonder/index.ts'],
-  ['supabase/functions/bildirim-gonder/index.ts', 'bildirim-gonder.txt'],
-]) {
-  const kaynak = path.join(ROOT_DIR, kaynakRel);
-  const hedef = path.join(ROOT_DIR, 'dist', hedefRel);
-  if (fs.existsSync(kaynak)) {
-    fs.mkdirSync(path.dirname(hedef), { recursive: true });
-    fs.copyFileSync(kaynak, hedef);
-  }
-}
-

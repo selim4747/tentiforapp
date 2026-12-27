@@ -5,7 +5,7 @@ const SUPABASE_URL = 'https://wlgtjbrlquefnzavwein.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_CHM9EAA3V5nZeQcmKtR0UQ__Xyb4b_F';
 const RELEASE_TAG = 'tentiforapp-media-v1';
 const GITHUB_API = 'https://api.github.com';
-const GITHUB_API_VERSION = '2026-03-10';
+const GITHUB_API_VERSION = '2022-11-28';
 const MIME_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 let privateRepoCheckedAt = 0;
 let privateRepoCheck = null;
@@ -253,7 +253,14 @@ async function uploadMapImage(request, env, cors) {
   try { user = await supabaseUser(env, token); }
   catch (error) { return json({ error: error.message === 'supabase-not-configured' ? 'image-storage-not-configured' : 'not-authorized' }, error.message === 'supabase-not-configured' ? 503 : 401, cors); }
   let previous = null;
-  try { previous = await supabaseRpc(env, 'evren_gorsel_varlik_oku', { p_evren_id: worldId }, token); } catch { /* save RPC below remains the authorization gate */ }
+  try {
+    previous = await supabaseRpc(env, 'evren_gorsel_varlik_oku', { p_evren_id: worldId }, token);
+  } catch (error) {
+    return json({ error: error.message === 'not-authorized' ? 'not-authorized' : 'image-unavailable' }, error.message === 'not-authorized' ? 403 : 502, cors);
+  }
+  if (previous && (previous.durum === 'yetki' || previous.durum === 'giris')) {
+    return json({ error: previous.durum === 'giris' ? 'login-required' : 'not-authorized' }, previous.durum === 'giris' ? 401 : 403, cors);
+  }
   let asset;
   try { asset = await uploadReleaseAsset(env, bytes, mime, MIME_EXT[mime]); }
   catch (error) { return json({ error: error.message === 'github-not-configured' ? 'image-storage-not-configured' : 'image-upload-failed' }, error.message === 'github-not-configured' ? 503 : 502, cors); }

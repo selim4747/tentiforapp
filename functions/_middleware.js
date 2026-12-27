@@ -1,4 +1,24 @@
 const CEREZ = "tf_bakim_izin";
+const DENEME_PENCERE_MS = 10 * 60 * 1000;
+const MAX_DENEME = 8;
+const basarisizDenemeler = new Map();
+
+function istemciIp(request) {
+  return (request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For") || "bilinmiyor").split(",")[0].trim();
+}
+function denemeSinirliMi(ip) {
+  const simdi = Date.now();
+  const liste = (basarisizDenemeler.get(ip) || []).filter((t) => simdi - t < DENEME_PENCERE_MS);
+  if (liste.length) basarisizDenemeler.set(ip, liste);
+  else basarisizDenemeler.delete(ip);
+  return liste.length >= MAX_DENEME;
+}
+function basarisizKaydet(ip) {
+  const simdi = Date.now();
+  const liste = (basarisizDenemeler.get(ip) || []).filter((t) => simdi - t < DENEME_PENCERE_MS);
+  liste.push(simdi);
+  basarisizDenemeler.set(ip, liste);
+}
 
 function kacir(s) {
   return String(s || "").replace(/[&<>"']/g, (c) => ({
@@ -162,6 +182,10 @@ export async function onRequest(context) {
   const beklenenImza = await imzaUret(env.BAKIM_KODU);
 
   if (yol === "/__bakim-giris" && request.method === "POST") {
+    const ip = istemciIp(request);
+    if (denemeSinirliMi(ip)) {
+      return bakimSayfasi("Çok fazla deneme. 10 dakika sonra tekrar dene.", "/", 429);
+    }
     let form;
     try {
       form = await request.formData();
@@ -173,6 +197,7 @@ export async function onRequest(context) {
     const girilenImza = await imzaUret(girilen);
 
     if (esitMi(girilenImza, beklenenImza)) {
+      basarisizDenemeler.delete(ip);
       return new Response(null, {
         status: 303,
         headers: {
@@ -182,10 +207,15 @@ export async function onRequest(context) {
         },
       });
     }
+    basarisizKaydet(ip);
+    await new Promise((r) => setTimeout(r, 400));
     return bakimSayfasi("Kod tutmadı, hâlâ bakımdayız.", hedef, 403);
   }
 
   if (yol === "/__bakim-cikis") {
+    if (request.method !== "POST") {
+      return new Response("Method Not Allowed", { status: 405, headers: { Allow: "POST", "Cache-Control": "no-store" } });
+    }
     return new Response(null, {
       status: 303,
       headers: {

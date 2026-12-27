@@ -8,9 +8,9 @@ fs.mkdirSync(`${OUT_DIR}/screenshots`, { recursive: true });
 const ROUTES = [
   { name: 'home', path: '/' },
   { name: 'fan_hub', path: '/#/fan' },
-  { name: 'kesfet', path: '/#/kesfet' },
+  { name: 'kesfet', path: '/#/arsiv' },
   { name: 'dunya', path: '/#/dunya' },
-  { name: 'oyna', path: '/#/oyna' },
+  { name: 'oyna', path: '/#/oyunlar' },
   { name: 'atolye', path: '/#/atolye' }
 ];
 
