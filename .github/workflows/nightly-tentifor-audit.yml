@@ -1,0 +1,30 @@
+name: Nightly Tentifor UX & Tech Audit
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # UTC 00:00 -> Turkiye saati ile 03:00
+  workflow_dispatch: # Istedigin an telefondan manuel baslatmak icin
+
+jobs:
+  crawl-and-capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Playwright
+        run: |
+          mkdir -p /tmp/pw-audit
+          npm --prefix /tmp/pw-audit install --no-save playwright
+          NODE_PATH=/tmp/pw-audit/node_modules npx --prefix /tmp/pw-audit playwright install chromium --with-deps
+      - name: Run Tentifor Crawler
+        env:
+          NODE_PATH: /tmp/pw-audit/node_modules
+        run: node scripts/night_crawler.mjs
+      - name: Upload Nightly Audit Package
+        uses: actions/upload-artifact@v4
+        with:
+          name: tentifor-nightly-audit
+          path: audit_output/
+          retention-days: 7
