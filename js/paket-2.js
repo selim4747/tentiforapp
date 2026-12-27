@@ -185,3 +185,60 @@ E99 için bir katkı gönderiyorum (`+e99OzetDuz(e.veri||{})+`). Dosya ekte.
   }
   setTimeout(kartSadele, 80);
 })();
+
+
+/* TentiFor 4 Sekmeli Gezinme (v6.3.0) */
+(function(){
+  const GRUPLAR = [
+    { id: "kesif", ad: "Keşfet", hedef: "#kesif", uyumlu: ["kesif","delilik","arsiv","evren","sira","olaylar","kisaHikayeler","alintilar","bilinmeyenler","yankilar","tomye","okuma"] },
+    { id: "dunya", ad: "Dünya", hedef: "#harita", uyumlu: ["harita","takvim","zaman","ag","aile","isim","yazi","moodboard","kayip","hikaye","mektuplar","dunya","baglar","belgeler"] },
+    { id: "oyna", ad: "Oyna", hedef: "#oyunlar", uyumlu: ["oyunlar","yarislar","liderlik","galeri","test","kimlik","sohbet","av","kartpostal","okurBulmaca","testler"] },
+    { id: "atolye", ad: "Atölye & Sen", hedef: "#evrenAtolye", uyumlu: ["evrenAtolye","fanHikaye","fanEvren","fanAc","hesap","arsivci","yilim","koleksiyon","defter","bag","ortakDefter","yazaraSor","kulup","basarim","dosyalar","yapimlar","basin","notlar","gizlilik","atolye","fan","sen","araclar","proje"] }
+  ];
+
+  function aktifGrupId(){
+    const h = String(location.hash || "").replace(/^#/?/, "").split(/[/?#]/)[0];
+    if (h) {
+      const es = GRUPLAR.find(g => g.uyumlu.includes(h) || g.id === h);
+      if (es) return es.id;
+    }
+    const aktif = document.querySelector("section.bolum:not([hidden])");
+    if (aktif && aktif.id) {
+      const es = GRUPLAR.find(g => g.uyumlu.includes(aktif.id));
+      if (es) return es.id;
+    }
+    return "kesif";
+  }
+
+  function gezinme4Ciz(){
+    const nav = document.querySelector("#gezinme");
+    if (!nav) return;
+    const aktif = aktifGrupId();
+    const mevcut = Array.from(nav.querySelectorAll("[data-tf-gez-sekme]")).map(el => el.dataset.tfGezSekme);
+    const zaten4 = mevcut.length === 4 && GRUPLAR.every((g, i) => mevcut[i] === g.id);
+
+    if (!zaten4) {
+      nav.innerHTML = GRUPLAR.map(g =>
+        '<a class="gez-btn" href="' + g.hedef + '" data-tf-gez-sekme="' + g.id + '" data-gez-git="' + g.hedef.slice(1) + '">' + g.ad + '</a>'
+      ).join("");
+    }
+    nav.querySelectorAll("[data-tf-gez-sekme]").forEach(el => {
+      const secili = el.dataset.tfGezSekme === aktif;
+      el.classList.toggle("bu-sayfa", secili);
+      el.setAttribute("aria-current", secili ? "page" : "false");
+    });
+  }
+
+  const nav = document.querySelector("#gezinme");
+  if (nav && typeof MutationObserver === "function") {
+    let zaman = 0;
+    new MutationObserver(() => {
+      clearTimeout(zaman);
+      zaman = setTimeout(gezinme4Ciz, 20);
+    }).observe(nav, { childList: true });
+  }
+  for (const ev of ["DOMContentLoaded", "hashchange", "tf-veri-hazir"]) {
+    window.addEventListener(ev, () => setTimeout(gezinme4Ciz, 40));
+  }
+  setTimeout(gezinme4Ciz, 80);
+})();
