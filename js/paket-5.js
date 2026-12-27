@@ -11549,7 +11549,8 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
 
   function ilkRotaCiz() {
     document.querySelectorAll("[data-tf-ilk-rota]").forEach(function (el) { el.remove(); });
-    if (yoneticiSayfasiMi() || !ilkZiyaretciMi()) return;
+    const turVar = !!document.querySelector("#turAlan:not(:empty), .tur-kutu, .tur-kart, [data-tur-sonraki]") || /Kısa tur\s*\d+\/\d+/i.test(document.body ? document.body.textContent : "");
+    if (yoneticiSayfasiMi() || !ilkZiyaretciMi() || turVar) return;
 
     const r = (typeof rota === "function" ? rota() : location.hash) || "";
     const uygunRota = !r || r === "#/" || r === "#/arsiv" || r === "#/tomye";
@@ -12110,9 +12111,39 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
     });
   }
 
+  function tur2Cilalar() {
+    // #5: Okuma sayfasında #bildirimAlan'ı #romanAlan sonrasına taşı
+    const roman = document.querySelector("#romanAlan");
+    const bildirim = document.querySelector("#bildirimAlan");
+    if (roman && bildirim && roman.parentNode === bildirim.parentNode) {
+      if (bildirim.compareDocumentPosition(roman) & Node.DOCUMENT_POSITION_FOLLOWING) {
+        roman.parentNode.appendChild(bildirim);
+      }
+    }
+
+    // #8: Yazma / form sayfalarında (fan, atölye) okuma araç çubuğu sınıfını işaretle
+    const r = (typeof rota === "function" ? rota() : location.hash) || "";
+    const formSayfasi = /^#\/(fan|atolye)(?:\/|$)/.test(r) || !!document.querySelector("[data-fan-form]");
+    document.documentElement.classList.toggle("tf-form-sayfasi", formSayfasi);
+
+    // #13: Üst menüdeki çift Terminal düğmesini tekilleştir
+    const ust = document.querySelector("header, .ust, .ust-bar");
+    if (ust) {
+      const termBtnler = Array.from(ust.querySelectorAll("button, a")).filter(function (el) {
+        const t = (el.textContent || "").trim();
+        const a = (el.getAttribute("aria-label") || el.getAttribute("title") || "");
+        return t === ">_" || t === ">_ Terminal" || /terminal/i.test(t) || /terminal/i.test(a);
+      });
+      if (termBtnler.length > 1) {
+        termBtnler.slice(1).forEach(function (el) { el.style.display = "none"; });
+      }
+    }
+  }
+
   function tara() {
     haritaGizliKatmanIsle();
     atolyeUcParcaliIsle();
+    tur2Cilalar();
   }
 
   function zamanlaTara() {
@@ -12446,6 +12477,49 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
     });
   }
 
+  function veriOverlayUygula(hedef, en) {
+    if (!hedef || !en) return;
+    if (en.delilik && hedef.delilik) Object.assign(hedef.delilik, en.delilik);
+    if (Array.isArray(en.baslangic)) hedef.baslangic = en.baslangic;
+    if (Array.isArray(en.tur)) hedef.tur = en.tur;
+    if (en.siniflar && hedef.siniflar) {
+      Object.keys(en.siniflar).forEach(function (k) {
+        if (hedef.siniflar[k]) Object.assign(hedef.siniflar[k], en.siniflar[k]);
+      });
+    }
+    if (en.okumaSirasi && hedef.okumaSirasi) {
+      Object.keys(en.okumaSirasi).forEach(function (k) {
+        if (hedef.okumaSirasi[k]) Object.assign(hedef.okumaSirasi[k], en.okumaSirasi[k]);
+      });
+    }
+    if (en.karakterler && Array.isArray(hedef.karakterler)) {
+      hedef.karakterler.forEach(function (k) {
+        const ce = en.karakterler[k.id];
+        if (ce) Object.assign(k, ce);
+      });
+    }
+    if (en.evren && Array.isArray(hedef.evren)) {
+      hedef.evren.forEach(function (e) {
+        const ce = en.evren[e.id];
+        if (ce) Object.assign(e, ce);
+      });
+    }
+    if (en.sozluk && Array.isArray(hedef.sozluk)) {
+      hedef.sozluk.forEach(function (s) {
+        if (en.sozluk[s.terim]) s.tanim = en.sozluk[s.terim];
+      });
+    }
+    if (en.haritalar && Array.isArray(hedef.haritalar)) {
+      hedef.haritalar.forEach(function (h) {
+        const mh = en.haritalar[h.id];
+        if (!mh || !Array.isArray(h.yerler)) return;
+        h.yerler.forEach(function (y) {
+          if (mh[y.id]) y.not = mh[y.id];
+        });
+      });
+    }
+  }
+
   async function veriDilEsitle() {
     if (typeof veri === "undefined" || !veri) return;
     if (!veriTrYedek) {
@@ -12464,8 +12538,10 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
       const r = await fetch("/veri.en.json", { cache: "no-cache" });
       if (r.ok) {
         const enVeri = await r.json();
-        if (enVeri && typeof enVeri === "object") {
-          Object.assign(veri, enVeri);
+        if (enVeri && typeof enVeri === "object" && veriTrYedek) {
+          const temiz = JSON.parse(JSON.stringify(veriTrYedek));
+          veriOverlayUygula(temiz, enVeri);
+          Object.assign(veri, temiz);
           veriEnYuklendi = true;
           typeof arsiviTazele === "function" && arsiviTazele();
         }
