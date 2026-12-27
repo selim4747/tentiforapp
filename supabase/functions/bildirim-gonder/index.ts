@@ -1,5 +1,4 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import webpush from 'npm:web-push';
 import { SignJWT, importPKCS8 } from 'npm:jose@5';
 
 const cors = {
@@ -84,6 +83,8 @@ Deno.serve(async (req) => {
   try {
     const auth = req.headers.get('Authorization') || '';
     const token = auth.replace(/^Bearer\s+/i, '').trim();
+    if (!token) return cevap({ durum: 'hata', mesaj: 'giriş gerekli' }, 401);
+
     const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
     const anonKey = Deno.env.get('SUPABASE_ANON_KEY') || '';
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
@@ -94,7 +95,7 @@ Deno.serve(async (req) => {
     const firebasePrivateKey = Deno.env.get('FIREBASE_PRIVATE_KEY') || '';
     const fcmHazir = !!(firebaseProject && firebaseEmail && firebasePrivateKey);
 
-    if (!token || !supabaseUrl || !anonKey || !serviceKey) return cevap({ durum: 'hata', mesaj: 'Sunucu yapılandırması eksik' }, 500);
+    if (!supabaseUrl || !anonKey || !serviceKey) return cevap({ durum: 'hata', mesaj: 'Sunucu yapılandırması eksik' }, 500);
 
     const authClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false, autoRefreshToken: false } });
     const { data: kullanici, error: kullaniciHatasi } = await authClient.auth.getUser(token);
@@ -135,6 +136,8 @@ Deno.serve(async (req) => {
       const { data: abonelikler, error: abonelikHatasi } = hedefId ? await query.eq('kullanici', hedefId) : await query;
       if (abonelikHatasi) return cevap({ durum: 'hata', mesaj: 'Web abonelikleri okunamadı' }, 500);
       try {
+        const webpushMod = await import('npm:web-push@3.6.7');
+        const webpush = webpushMod.default || webpushMod;
         webpush.setVapidDetails('https://tentifor.com', vapidPublic, vapidPrivate);
         webPushKuruldu = true;
         const payload = JSON.stringify({ baslik, metin, adres: uygulamaAdresi });
