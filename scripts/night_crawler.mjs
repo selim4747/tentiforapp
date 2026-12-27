@@ -16,11 +16,12 @@ const ROUTES = [
 
 const VIEWPORTS = [
   { label: 'desktop', options: { viewport: { width: 1280, height: 800 } } },
-  { label: 'mobile', options: { ...devices['Pixel 5'] } } // Redmi Note 12 benzeri mobil oran
+  { label: 'mobile', options: { ...devices['Pixel 5'] } }
 ];
 
 const report = {
   timestamp: new Date().toISOString(),
+  liveDataChecks: [],
   pages: [],
   failedRequests: [],
   consoleErrors: []
@@ -39,14 +40,26 @@ try {
       }
     });
 
-    page.on('response', res => {
+    page.on('response', async res => {
+      const url = res.url();
       if (res.status() >= 400) {
         report.failedRequests.push({
           viewport: vp.label,
           pageUrl: page.url(),
-          resourceUrl: res.url(),
+          resourceUrl: url,
           status: res.status()
         });
+      }
+      if (url.includes('veri.json') || url.includes('veri.en.json')) {
+        try {
+          const txt = await res.text();
+          report.liveDataChecks.push({
+            viewport: vp.label,
+            url,
+            status: res.status(),
+            byteLength: txt.length
+          });
+        } catch {}
       }
     });
 
@@ -57,8 +70,6 @@ try {
         await page.waitForTimeout(1500);
 
         if (route.name === 'fan_hub') {
-          const beforeShot = `screenshots/${vp.label}_${route.name}_before.png`;
-          await page.screenshot({ path: `${OUT_DIR}/${beforeShot}`, fullPage: true });
           const createBtn = page.locator('text=Yeni Evren Kur').first();
           if (await createBtn.isVisible()) {
             await createBtn.click();
@@ -66,11 +77,15 @@ try {
           }
         }
 
-        const hasOverflow = await page.evaluate(() => {
-          return document.documentElement.scrollWidth > document.documentElement.clientWidth;
-        });
+        const hasOverflow = await page.evaluate(() =>
+          document.documentElement.scrollWidth > document.documentElement.clientWidth
+        );
 
-        const bodyText = await page.evaluate(() => document.body.innerText.slice(0, 1200));
+        const metaSnapshot = await page.evaluate(() => ({
+          title: document.title,
+          textSample: document.body.innerText.slice(0, 1200)
+        }));
+
         const shotPath = `screenshots/${vp.label}_${route.name}.png`;
         await page.screenshot({ path: `${OUT_DIR}/${shotPath}`, fullPage: true });
 
@@ -78,9 +93,10 @@ try {
           viewport: vp.label,
           route: route.name,
           url: page.url(),
+          title: metaSnapshot.title,
           hasOverflow,
           screenshot: shotPath,
-          visibleTextSample: bodyText
+          visibleTextSample: metaSnapshot.textSample
         });
       } catch (err) {
         report.pages.push({
@@ -98,4 +114,4 @@ try {
 }
 
 fs.writeFileSync(`${OUT_DIR}/audit_data.json`, JSON.stringify(report, null, 2));
-console.log('Tarama tamamlandi. Cikti:', OUT_DIR);
+console.log('Canlı tarama tamamlandı.');
