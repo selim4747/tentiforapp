@@ -271,3 +271,51 @@ html.tf-klavye-odak #tfOkumaDugme,
 html.tf-klavye-odak #tfOkumaPanel {
   display: none !important;
 }
+
+/* Paket B: Canlı kayıt durumu, sade buton hiyerarşisi ve Hikâye Odak Modu */
+.fan-kayit-bekle { opacity: 0.72; font-style: italic; }
+.fan-kayit-tamam { font-weight: 600; }
+
+.fan-eylem-ana { align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.fan-yedek-menu { display: inline-block; }
+.fan-yedek-menu > summary { list-style: none; cursor: pointer; }
+.fan-yedek-menu > summary::-webkit-details-marker { display: none; }
+.fan-yedek-ic { margin-top: 8px; gap: 6px; flex-wrap: wrap; }
+.fan-sil-ayri { margin-left: auto; }
+
+.fan-odak-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+html.fan-odak-acik header,
+html.fan-odak-acik nav,
+html.fan-odak-acik footer,
+html.fan-odak-acik .fan-sekmeler,
+html.fan-odak-acik .fan-eserlerim,
+html.fan-odak-acik .fan-rozet,
+html.fan-odak-acik .tf-uc-parca,
+html.fan-odak-acik #tfBasparmakBar,
+html.fan-odak-acik #tfOkumaDugme,
+html.fan-odak-acik #tfOkumaPanel {
+  display: none !important;
+}
+html.fan-odak-acik [data-fan-form="hikaye"] {
+  max-width: 740px;
+  margin: 0 auto;
+  border: none;
+  box-shadow: none;
+}
+html.fan-odak-acik [data-fan-form="hikaye"] > label:not([for$="_baslik"]):not([for$="_metin"]),
+html.fan-odak-acik [data-fan-form="hikaye"] > input:not([data-fan-alan="baslik"]),
+html.fan-odak-acik [data-fan-form="hikaye"] > textarea:not([data-fan-alan="metin"]) {
+  display: none !important;
+}
+html.fan-odak-acik [data-fan-form="hikaye"] textarea[data-fan-alan="metin"] {
+  min-height: 64dvh;
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
