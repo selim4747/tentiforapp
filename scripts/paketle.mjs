@@ -10,15 +10,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
-// Bakım > Kurulum sekmesi için SQL ve Edge Function dosyalarını dist/ içine taşı
-for (const rel of ['supabase/kurulum.sql', 'supabase/functions/bildirim-gonder/index.ts']) {
-  const kaynak = path.join(ROOT_DIR, rel);
-  const hedef = path.join(ROOT_DIR, 'dist', rel);
-  if (fs.existsSync(kaynak)) {
-    fs.mkdirSync(path.dirname(hedef), { recursive: true });
-    fs.copyFileSync(kaynak, hedef);
-  }
-}
 
 console.log('🚀 TentiFor paketleme başlatılıyor...');
 
@@ -876,4 +867,34 @@ console.log(`✓ ${routeCount} public SEO sayfası ve yalnızca açık rotaları
 console.log('✓ dist üretim dizini senkronize edildi (Cloudflare Pages uyumlu)');
 
 console.log('✨ Paketleme başarıyla tamamlandı.');
+// Bakım > Kurulum: dist sıfırlandıktan sonra SQL ve Edge Function dosyalarını kopyala
+for (const [kaynakRel, hedefRel] of [
+  ['supabase/kurulum.sql', 'supabase/kurulum.sql'],
+  ['supabase/kurulum.sql', 'kurulum-sql.txt'],
+  ['supabase/functions/bildirim-gonder/index.ts', 'supabase/functions/bildirim-gonder/index.ts'],
+  ['supabase/functions/bildirim-gonder/index.ts', 'bildirim-gonder.txt'],
+]) {
+  const kaynak = path.join(ROOT_DIR, kaynakRel);
+  const hedef = path.join(distDir, hedefRel);
+  if (fs.existsSync(kaynak)) {
+    fs.mkdirSync(path.dirname(hedef), { recursive: true });
+    fs.copyFileSync(kaynak, hedef);
+  }
+}
+console.log('✓ Bakım > Kurulum dosyaları dist içine kopyalandı');
 process.exit(0);
+
+// Bakım > Kurulum: build bittikten sonra dist/ içine kopyala (silinmesin)
+for (const [kaynakRel, hedefRel] of [
+  ['supabase/kurulum.sql', 'supabase/kurulum.sql'],
+  ['supabase/kurulum.sql', 'kurulum-sql.txt'],
+  ['supabase/functions/bildirim-gonder/index.ts', 'supabase/functions/bildirim-gonder/index.ts'],
+  ['supabase/functions/bildirim-gonder/index.ts', 'bildirim-gonder.txt'],
+]) {
+  const kaynak = path.join(ROOT_DIR, kaynakRel);
+  const hedef = path.join(ROOT_DIR, 'dist', hedefRel);
+  if (fs.existsSync(kaynak)) {
+    fs.mkdirSync(path.dirname(hedef), { recursive: true });
+    fs.copyFileSync(kaynak, hedef);
+  }
+}
