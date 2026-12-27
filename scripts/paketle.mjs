@@ -604,7 +604,6 @@ if (fs.existsSync(swPath) && fs.existsSync(indexPath)) {
 const wwwDir = path.join(ROOT_DIR, 'uygulama', 'kabuk', 'www');
 if (fs.existsSync(path.dirname(wwwDir))) {
   const hataSayfasi = path.join(wwwDir, 'hata.html');
-  const hataIcerigi = fs.existsSync(hataSayfasi) ? fs.readFileSync(hataSayfasi) : null;
   fs.rmSync(wwwDir, { recursive: true, force: true });
   fs.mkdirSync(wwwDir, { recursive: true });
   
@@ -637,7 +636,7 @@ if (fs.existsSync(path.dirname(wwwDir))) {
       }
     }
   }
-  if (hataIcerigi) fs.writeFileSync(hataSayfasi, hataIcerigi);
+  fs.copyFileSync(path.join(wwwDir, "index.html"), hataSayfasi);
   console.log('✓ uygulama/kabuk/www yerel APK varlıkları güncellendi');
 }
 
