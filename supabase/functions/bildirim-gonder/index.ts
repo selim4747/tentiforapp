@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { SignJWT, importPKCS8 } from 'npm:jose@5';
+import { SignJWT, importPKCS8, importJWK } from 'npm:jose@5';
 
 const cors = {
   'Access-Control-Allow-Origin': 'https://tentifor.com',
@@ -23,6 +23,99 @@ function secretMetni(raw: string) {
     try { value = JSON.parse(value); } catch { value = value.slice(1, -1); }
   }
   return value.replace(/\\r?\\n/g, '\n').replace(/\r/g, '').trim();
+}
+
+function b64urlDecode(str: string): Uint8Array {
+  const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+  const pad = b64 + '==='.slice((b64.length + 3) % 4);
+  const bin = atob(pad);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function b64urlEncode(bytes: Uint8Array): string {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function concatBytes(...arrays: Uint8Array[]): Uint8Array {
+  const total = arrays.reduce((n, a) => n + a.length, 0);
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const a of arrays) { out.set(a, offset); offset += a.length; }
+  return out;
+}
+
+async function hkdf(salt: Uint8Array, ikm: Uint8Array, info: Uint8Array, len: number): Promise<Uint8Array> {
+  const prkKey = await crypto.subtle.importKey('raw', salt.length ? salt : new Uint8Array(32), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const prk = new Uint8Array(await crypto.subtle.sign('HMAC', prkKey, ikm));
+  const okmKey = await crypto.subtle.importKey('raw', prk, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const okm = new Uint8Array(await crypto.subtle.sign('HMAC', okmKey, concatBytes(info, new Uint8Array([1]))));
+  return okm.slice(0, len);
+}
+
+async function webPushGonder(
+  sub: { endpoint: string; p256dh: string; auth: string },
+  payloadText: string,
+  vapidPublic: string,
+  vapidPrivate: string,
+) {
+  const aud = new URL(sub.endpoint).origin;
+  const pubBytes = b64urlDecode(vapidPublic);
+  if (pubBytes.length !== 65 || pubBytes[0] !== 4) throw new Error('VAPID public key geçersiz');
+  const x = b64urlEncode(pubBytes.slice(1, 33));
+  const y = b64urlEncode(pubBytes.slice(33, 65));
+  const d = b64urlEncode(b64urlDecode(vapidPrivate));
+
+  const vapidKey = await importJWK({ kty: 'EC', crv: 'P-256', x, y, d }, 'ES256');
+  const jwt = await new SignJWT({ aud, sub: 'https://tentifor.com' })
+    .setProtectedHeader({ typ: 'JWT', alg: 'ES256' })
+    .setExpirationTime('12h')
+    .sign(vapidKey);
+
+  // RFC 8291 aes128gcm payload şifrelemesi
+  const uaPublic = b64urlDecode(sub.p256dh);
+  const authSecret = b64urlDecode(sub.auth);
+  const userKey = await crypto.subtle.importKey('raw', uaPublic, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const localPair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const asPublic = new Uint8Array(await crypto.subtle.exportKey('raw', localPair.publicKey));
+  const sharedSecret = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: userKey }, localPair.privateKey, 256));
+
+  const enc = new TextEncoder();
+  const keyInfo = concatBytes(enc.encode('WebPush: info\0'), uaPublic, asPublic);
+  const ikm = await hkdf(authSecret, sharedSecret, keyInfo, 32);
+
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, enc.encode('Content-Encoding: aes128gcm\0'), 16);
+  const nonce = await hkdf(salt, ikm, enc.encode('Content-Encoding: nonce\0'), 12);
+
+  const plaintext = concatBytes(enc.encode(payloadText), new Uint8Array([2]));
+  const aesKey = await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
+  const ciphertext = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, aesKey, plaintext));
+
+  const header = new Uint8Array(21 + asPublic.length);
+  header.set(salt, 0);
+  new DataView(header.buffer).setUint32(16, 4096, false);
+  header[20] = asPublic.length;
+  header.set(asPublic, 21);
+
+  const body = concatBytes(header, ciphertext);
+  const res = await fetch(sub.endpoint, {
+    method: 'POST',
+    headers: {
+      'Authorization': `vapid t=${jwt}, k=${vapidPublic}`,
+      'Content-Encoding': 'aes128gcm',
+      'Content-Type': 'application/octet-stream',
+      'TTL': '86400',
+    },
+    body,
+  });
+
+  if (!res.ok) {
+    throw Object.assign(new Error(`Push ${res.status}`), { statusCode: res.status });
+  }
 }
 
 async function fcmAccessToken(email: string, privateKey: string) {
@@ -135,18 +228,20 @@ Deno.serve(async (req) => {
       const query = adminClient.from('bildirim_abonelikleri').select('endpoint,p256dh,auth,kullanici');
       const { data: abonelikler, error: abonelikHatasi } = hedefId ? await query.eq('kullanici', hedefId) : await query;
       if (abonelikHatasi) return cevap({ durum: 'hata', mesaj: 'Web abonelikleri okunamadı' }, 500);
-      try {
-        const webpushMod = await import('npm:web-push@3.6.7');
-        const webpush = webpushMod.default || webpushMod;
-        webpush.setVapidDetails('https://tentifor.com', vapidPublic, vapidPrivate);
-        webPushKuruldu = true;
-        const payload = JSON.stringify({ baslik, metin, adres: uygulamaAdresi });
-        for (const abonelik of abonelikler || []) {
-          try { await webpush.sendNotification({ endpoint: abonelik.endpoint, keys: { p256dh: abonelik.p256dh, auth: abonelik.auth } }, payload); gonderilen++; }
-          catch (error) { hata++; const durum = Number((error as { statusCode?: number })?.statusCode || 0); if (durum === 404 || durum === 410) { await adminClient.from('bildirim_abonelikleri').delete().eq('endpoint', abonelik.endpoint); silinen++; } }
+      webPushKuruldu = true;
+      const payload = JSON.stringify({ baslik, metin, adres: uygulamaAdresi });
+      for (const abonelik of abonelikler || []) {
+        try { await webPushGonder(abonelik, payload, vapidPublic, vapidPrivate); gonderilen++; }
+        catch (error) {
+          hata++;
+          const durum = Number((error as { statusCode?: number })?.statusCode || 0);
+          if (durum === 404 || durum === 410) {
+            await adminClient.from('bildirim_abonelikleri').delete().eq('endpoint', abonelik.endpoint);
+            silinen++;
+          } else if (!webPushYapilandirmaHatasi) {
+            webPushYapilandirmaHatasi = error instanceof Error ? error.message : String(error);
+          }
         }
-      } catch (error) {
-        webPushYapilandirmaHatasi = error instanceof Error ? error.message : String(error);
       }
     }
 
