@@ -1,0 +1,225 @@
+const CEREZ = "tf_bakim_izin";
+
+function kacir(s) {
+  return String(s || "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[c]));
+}
+
+function guvenliYol(hedef) {
+  const s = String(hedef || "/").trim();
+  return s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/__bakim") ? s : "/";
+}
+
+function cerezOku(request, ad) {
+  const ham = request.headers.get("Cookie") || "";
+  for (const parca of ham.split(";")) {
+    const i = parca.indexOf("=");
+    if (i < 0) continue;
+    if (parca.slice(0, i).trim() === ad) {
+      try {
+        return decodeURIComponent(parca.slice(i + 1).trim());
+      } catch {
+        return "";
+      }
+    }
+  }
+  return "";
+}
+
+async function imzaUret(kod) {
+  const baytlar = new TextEncoder().encode("tf-bakim-v1:" + String(kod));
+  const ozet = await crypto.subtle.digest("SHA-256", baytlar);
+  return Array.from(new Uint8Array(ozet))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function esitMi(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let fark = 0;
+  for (let i = 0; i < a.length; i++) fark |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return fark === 0;
+}
+
+function bakimSayfasi(hata, hedef, durum = 503) {
+  const html = `<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B1017">
+<title>TentiFor — Bakımdayız</title>
+<style>
+  :root { color-scheme: light dark; --bg:#F4F9FD; --card:#FFFFFF; --line:#B8D6EC; --ink:#0A0F14; --muted:#3D4A57; --accent:#1C5C96; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0B1017; --card:#131A24; --line:#33475C; --ink:#E8EEF4; --muted:#9AAABB; --accent:#7FB2DC; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px;
+    background: var(--bg); color: var(--ink);
+    font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+  }
+  main {
+    width: 100%; max-width: 440px; padding: 34px 26px; border-radius: 16px; text-align: center;
+    background: var(--card); border: 1px solid var(--line);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.16);
+  }
+  .etiket {
+    margin: 0 0 14px; font-family: ui-monospace, monospace; font-size: 11px;
+    letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent);
+  }
+  h1 {
+    margin: 0 0 12px; font-family: Georgia, serif; font-weight: 400;
+    font-size: clamp(28px, 6vw, 40px); line-height: 1.15;
+  }
+  .alt { margin: 0 0 24px; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+  form { display: flex; gap: 8px; }
+  input {
+    flex: 1; min-width: 0; padding: 12px 14px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    font: inherit; font-size: 16px;
+  }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button {
+    padding: 12px 18px; border-radius: 8px; border: 1px solid #1C5C96;
+    background: #1C5C96; color: #fff; font: inherit; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+  }
+  .hata { min-height: 20px; margin: 12px 0 0; font-size: 13px; color: #e05a5a; }
+</style>
+</head>
+<body>
+<main>
+  <p class="etiket">TentiFor · Bakım Modu</p>
+  <h1>Neye baktın? Asıl biz bakımdayız.</h1>
+  <p class="alt">Evrenler arası tesisatı yeniliyoruz. Bakım geçiş kodun varsa aşağıdan içeri sızabilirsin.</p>
+  <form method="POST" action="/__bakim-giris" autocomplete="off">
+    <input type="hidden" name="hedef" value="${kacir(hedef)}">
+    <input type="password" name="kod" placeholder="Bakım geçiş kodu" aria-label="Bakım geçiş kodu" required autofocus>
+    <button type="submit">Gir</button>
+  </form>
+  <p class="hata" role="status">${kacir(hata)}</p>
+</main>
+</body>
+</html>`;
+
+  return new Response(html, {
+    status: durum,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+      "Retry-After": "3600",
+      "Clear-Site-Data": '"cache"',
+      "X-Robots-Tag": "noindex, nofollow",
+    },
+  });
+}
+
+function bakimSwYaniti() {
+  const js = `
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((ks) => Promise.all(ks.filter((k) => k.startsWith("tentiforapp-")).map((k) => caches.delete(k))))
+      .then(() => self.registration.unregister())
+      .then(() => self.clients.matchAll({ type: "window" }))
+      .then((cs) => cs.forEach((c) => { try { c.navigate(c.url); } catch {} }))
+  );
+});
+`;
+  return new Response(js, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/javascript; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
+export async function onRequest(context) {
+  const { request, env, next } = context;
+
+  if (String(env.BAKIM_MODU || "") !== "1" || !env.BAKIM_KODU) {
+    return next();
+  }
+
+  const url = new URL(request.url);
+  const yol = url.pathname;
+  const secure = url.protocol === "https:" ? "; Secure" : "";
+
+  if (yol === "/favicon.ico" || yol.startsWith("/ikon/") || yol.startsWith("/.well-known/")) {
+    return next();
+  }
+
+  const beklenenImza = await imzaUret(env.BAKIM_KODU);
+
+  if (yol === "/__bakim-giris" && request.method === "POST") {
+    let form;
+    try {
+      form = await request.formData();
+    } catch {
+      return bakimSayfasi("İstek okunamadı.", "/", 400);
+    }
+    const girilen = String(form.get("kod") || "").trim();
+    const hedef = guvenliYol(form.get("hedef"));
+    const girilenImza = await imzaUret(girilen);
+
+    if (esitMi(girilenImza, beklenenImza)) {
+      return new Response(null, {
+        status: 303,
+        headers: {
+          Location: hedef,
+          "Set-Cookie": `${CEREZ}=${beklenenImza}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800${secure}`,
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+    return bakimSayfasi("Kod tutmadı, hâlâ bakımdayız.", hedef, 403);
+  }
+
+  if (yol === "/__bakim-cikis") {
+    return new Response(null, {
+      status: 303,
+      headers: {
+        Location: "/",
+        "Set-Cookie": `${CEREZ}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`,
+        "Cache-Control": "no-store",
+      },
+    });
+  }
+
+  const mevcutImza = cerezOku(request, CEREZ);
+  if (mevcutImza && esitMi(mevcutImza, beklenenImza)) {
+    return next();
+  }
+
+  if (yol === "/sw.js") {
+    return bakimSwYaniti();
+  }
+
+  const accept = request.headers.get("Accept") || "";
+  const isNav = request.headers.get("Sec-Fetch-Mode") === "navigate" || accept.includes("text/html");
+  if (isNav) {
+    return bakimSayfasi("", guvenliYol(url.pathname + url.search), 503);
+  }
+
+  return new Response(
+    JSON.stringify({ durum: "bakimda", mesaj: "Neye baktın? Asıl biz bakımdayız." }),
+    {
+      status: 503,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+        "Retry-After": "3600",
+      },
+    }
+  );
+}
