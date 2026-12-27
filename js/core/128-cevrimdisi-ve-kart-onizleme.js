@@ -113,7 +113,7 @@
       return {
         tur: "Sözlük",
         ad: soz.terim,
-        ozet: soz.anlam || soz.aciklama || "Terim açıklaması.",
+        ozet: soz.tanim || soz.anlam || soz.aciklama || "Terim açıklaması.",
         href: href || "#/araclar"
       };
     }
@@ -126,7 +126,7 @@
       return {
         tur: yer.tur || "Harita yeri",
         ad: yer.ad,
-        ozet: yer.ozet || yer.aciklama || "Haritada işaretli konum.",
+        ozet: yer.not || yer.ozet || yer.aciklama || "Haritada işaretli konum.",
         href: href || "#/harita"
       };
     }

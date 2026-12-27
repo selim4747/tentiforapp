@@ -1,0 +1,116 @@
+(function () {
+  "use strict";
+
+  let gozlemZaman = null;
+
+  function kac(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c];
+    });
+  }
+
+  function katmanGorunurMu(katmanId) {
+    if (!katmanId) return true;
+    if (typeof yoneticiAcik === "function" && yoneticiAcik()) return true;
+    if (typeof katmanAcik === "function") return !!katmanAcik(katmanId);
+    return false;
+  }
+
+  // 1) Harita: katmanlı gizli not (ör. Votu Meteor Krateri)
+  function haritaGizliKatmanIsle() {
+    if (typeof veri === "undefined" || !veri) return;
+    const tomye = (veri.haritalar || []).find(function (h) { return h && h.id === "tomye"; });
+    const katmanliYerler = (tomye && tomye.yerler || []).filter(function (y) { return y && y.gizliNot; });
+    if (!katmanliYerler.length) return;
+
+    const kutular = document.querySelectorAll("#haritaDetay, .harita-detay, .harita-bilgi, [data-harita-detay]");
+    kutular.forEach(function (kutu) {
+      const metin = kutu.textContent || "";
+      const eslesen = katmanliYerler.find(function (y) { return metin.indexOf(y.ad) !== -1; });
+      const eski = kutu.querySelector("[data-tf-harita-gizli]");
+      if (!eslesen) {
+        if (eski) eski.remove();
+        return;
+      }
+      const acik = katmanGorunurMu(eslesen.gizliKatman);
+      const imza = eslesen.id + ":" + (acik ? "1" : "0");
+      if (eski && eski.getAttribute("data-tf-harita-gizli") === imza) return;
+      if (eski) eski.remove();
+
+      const blok = document.createElement("div");
+      blok.className = "tf-harita-gizli" + (acik ? " acik" : " kapali");
+      blok.setAttribute("data-tf-harita-gizli", imza);
+      blok.innerHTML = acik
+        ? '<span class="oyun-etiket">' + kac(eslesen.gizliBaslik || "Gizli Kanon") + "</span>" +
+          '<p class="oyun-not">' + kac(eslesen.gizliNot) + "</p>"
+        : '<span class="oyun-etiket">Buz altı kayıt</span>' +
+          '<p class="oyun-not">Bu konumun altında başka bir gerçek var. İlgili katman (' + kac(eslesen.gizliKatman) + ") açıldığında görünür.</p>";
+      kutu.appendChild(blok);
+    });
+  }
+
+  // 2) Evren Kurucu / E99: Üç Parçalı Yapı (Kurallar · İçerik · Tanrının İmzası)
+  const KATMAN_HARITASI = [
+    { esles: /Evren kuralları/i, etiket: "Kurallar", ipucu: "Zaman, boyut, ruh ve fizik yasaları" },
+    { esles: /Kişiler|Yerler|Tarih|Sözlük|Belgeler|Takvimin ayları|Özel günler/i, etiket: "İçerik", ipucu: "Evren içi yapılar" },
+    { esles: /Özel alanlar/i, etiket: "Tanrının İmzası", ipucu: "Yaratıcıya özgü silinemez dokunuşlar" }
+  ];
+
+  function atolyeUcParcaliIsle() {
+    const r = (typeof rota === "function" ? rota() : location.hash) || "";
+    const atolyeMi = /#\/(atolye|ev\/e99|ev\/benim|fan)/.test(r) || !!document.querySelector("#fanAtolye, [data-fan-ekle], .evk-kart");
+    if (!atolyeMi) return;
+
+    const kok = document.querySelector("#fanAtolye, #evrenSayfa, main");
+    if (kok && !kok.querySelector("[data-tf-uc-parca-rehber]") && kok.querySelector("[data-fan-ekle], .evk-kart, .evt-turler")) {
+      const rehber = document.createElement("section");
+      rehber.className = "kutu-y tf-uc-parca";
+      rehber.setAttribute("data-tf-uc-parca-rehber", "1");
+      rehber.innerHTML =
+        '<span class="oyun-etiket">Tentiforverse Şablonu · Evrenin Üç Parçalı Yapısı</span>' +
+        '<div class="tf-up-izgara">' +
+          '<div class="tf-up-kutu"><b>1. Kurallar</b><small>Zaman, fizik, ruh ve ölüm yasaları — yalnızca yaratıcı (veya özel izinli istisnalar) değiştirir.</small></div>' +
+          '<div class="tf-up-kutu"><b>2. İçerik</b><small>Kişiler, şehirler, tarih, sözlük ve harita — yerel olarak genişletilebilir ama aşırı yük evreni çökertebilir.</small></div>' +
+          '<div class="tf-up-kutu"><b>3. Tanrının İmzası</b><small>Evrenin kime ait olduğunu gösteren, evren çökse bile silinmeyen yaratıcı izi.</small></div>' +
+        "</div>";
+      kok.prepend(rehber);
+    }
+
+    document.querySelectorAll("summary, h3, h4, .fan-grup-baslik, label").forEach(function (el) {
+      if (el.querySelector("[data-tf-up-rozet]")) return;
+      const txt = (el.textContent || "").trim();
+      if (!txt || txt.length > 60) return;
+      const bul = KATMAN_HARITASI.find(function (m) { return m.esles.test(txt); });
+      if (!bul) return;
+      const rozet = document.createElement("span");
+      rozet.className = "tf-up-rozet";
+      rozet.setAttribute("data-tf-up-rozet", "1");
+      rozet.title = bul.ipucu;
+      rozet.textContent = bul.etiket;
+      el.appendChild(rozet);
+    });
+  }
+
+  function tara() {
+    haritaGizliKatmanIsle();
+    atolyeUcParcaliIsle();
+  }
+
+  function zamanlaTara() {
+    if (gozlemZaman) return;
+    gozlemZaman = setTimeout(function () {
+      gozlemZaman = null;
+      tara();
+    }, 180);
+  }
+
+  window.addEventListener("hashchange", function () { setTimeout(tara, 220); });
+  document.addEventListener("tf-veri-hazir", function () { setTimeout(tara, 150); });
+  document.addEventListener("click", function () { setTimeout(tara, 120); });
+  document.addEventListener("DOMContentLoaded", function () {
+    setTimeout(tara, 220);
+    if (document.body) {
+      new MutationObserver(zamanlaTara).observe(document.body, { childList: true, subtree: true });
+    }
+  }, { once: true });
+})();

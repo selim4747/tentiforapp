@@ -1640,7 +1640,17 @@
     "İzdag",
     "Tamıs",
     "Faralt",
-    "Blero"
+    "Blero",
+    "Rıpep",
+    "Nıraz",
+    "Tusard Ma",
+    "Gulgek",
+    "Grum",
+    "Ate",
+    "Farı",
+    "Ebrad",
+    "Gebog",
+    "Dahrıga"
   ],
   "kelimeler": {
     "kolay": [
@@ -6967,8 +6977,11 @@
           "tur": "Bölge",
           "x": 85,
           "y": 79,
-          "not": "Yedi bin yıl önce düşen meteorun krateri. Halk arasında radyasyonu yüzünden yaklaşılamaz sanılır; gerçekte 6000 yıllık radyasyon bitmiştir.",
-          "baslangic": -7000
+          "not": "Yedi bin yıl önce düşen meteorun krateri. Halk arasında radyasyonu yüzünden yaklaşılamaz sanılır; oysa 6000 yıllık radyoaktif ömrü artık tükenmiştir.",
+          "baslangic": -7000,
+          "gizliKatman": "son",
+          "gizliBaslik": "Kabuğun Altındaki Gerçek",
+          "gizliNot": "Votu meteoru bu evrene yabancı dört madde taşır: suları donduran madde, ömrü bitmiş Dahrıga (radyasyon), aşırı dayanıklı Gebog kabuğu ve Büyük Konsey'in 24 parçaya böldüğü en yaşlı 25. Evrengezer Rıpep'ın Beyaz Taşının bir parçası."
         }
       ],
       "evren": {
