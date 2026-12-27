@@ -52,3 +52,6 @@
   background: var(--deniz);
   border-radius: 99px;
 }
+
+.tf-devam-karti { margin-bottom: 14px; border-left: 3px solid currentColor; }
+.tf-devam-karti .oyun-sira { align-items: center; gap: 12px; flex-wrap: wrap; }
