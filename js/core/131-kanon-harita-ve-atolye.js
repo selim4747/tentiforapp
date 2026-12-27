@@ -91,9 +91,39 @@
     });
   }
 
+  function tur2Cilalar() {
+    // #5: Okuma sayfasında #bildirimAlan'ı #romanAlan sonrasına taşı
+    const roman = document.querySelector("#romanAlan");
+    const bildirim = document.querySelector("#bildirimAlan");
+    if (roman && bildirim && roman.parentNode === bildirim.parentNode) {
+      if (bildirim.compareDocumentPosition(roman) & Node.DOCUMENT_POSITION_FOLLOWING) {
+        roman.parentNode.appendChild(bildirim);
+      }
+    }
+
+    // #8: Yazma / form sayfalarında (fan, atölye) okuma araç çubuğu sınıfını işaretle
+    const r = (typeof rota === "function" ? rota() : location.hash) || "";
+    const formSayfasi = /^#\/(fan|atolye)(?:\/|$)/.test(r) || !!document.querySelector("[data-fan-form]");
+    document.documentElement.classList.toggle("tf-form-sayfasi", formSayfasi);
+
+    // #13: Üst menüdeki çift Terminal düğmesini tekilleştir
+    const ust = document.querySelector("header, .ust, .ust-bar");
+    if (ust) {
+      const termBtnler = Array.from(ust.querySelectorAll("button, a")).filter(function (el) {
+        const t = (el.textContent || "").trim();
+        const a = (el.getAttribute("aria-label") || el.getAttribute("title") || "");
+        return t === ">_" || t === ">_ Terminal" || /terminal/i.test(t) || /terminal/i.test(a);
+      });
+      if (termBtnler.length > 1) {
+        termBtnler.slice(1).forEach(function (el) { el.style.display = "none"; });
+      }
+    }
+  }
+
   function tara() {
     haritaGizliKatmanIsle();
     atolyeUcParcaliIsle();
+    tur2Cilalar();
   }
 
   function zamanlaTara() {

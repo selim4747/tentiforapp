@@ -413,3 +413,22 @@ textarea.arac-giris {
   text-align: left !important;
   letter-spacing: normal !important;
 }
+
+/* Tur 2 Cilaları (#8, #10) */
+/* #8: Fan ve Atölye yazma ekranlarında yapışkan okuma araç çubuğunu gizle */
+html.tf-form-sayfasi .okuma-arac,
+html.tf-form-sayfasi .okuma-cubuk,
+html.tf-form-sayfasi #okumaArac {
+  display: none !important;
+}
+
+/* #10: Tam ekran harita açıkken alt menüyü gizle ve ipucunu güvenli alana çıkar */
+html.harita-tam-acik #altMenu,
+html.harita-tam-acik #tfBasparmakBar,
+html.harita-tam-acik #tfOkumaDugme {
+  display: none !important;
+}
+#haritaTam .ht-ipucu {
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 30;
+}
