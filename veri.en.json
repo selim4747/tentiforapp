@@ -146,7 +146,7 @@
       "unvan": "Red",
       "grup": "Luyot",
       "ozet": "Feil's brother. Runs a quiet neighborhood market in Yegim by day, plans hits by night.",
-      "detay": "A planner and infiltrator in Yegim's underworld who entered the trade after spending all his money to eliminate a relentless bully. His market serves both as his livelihood and his cover.\n\nDuring the Madness era he visited the library under the guise of 'The Traveler' while evading Gamebreaker, later dropping by every six days. He also forged Feil's tie with Kyldo Zarın by helping rescue the failing 'Zarın Wears' brand."
+      "detay": "A planner and infiltrator in Yegim's underworld who entered the trade after spending all his money to eliminate a relentless bully. His market serves both as his livelihood and his cover.\n\nDuring the Madness era he visited the library under the guise of 'The Traveler' while evading Gamebreaker, later dropping by every six days. He also forged Feil's tie with Kyldo Zarın by helping rescue the failing 'Zarın Wears' brand.\n\nHe keeps five clones at once and hides them in the basement."
     },
     "kaelan": {
       "ad": "Kaelan Luyot",
@@ -392,13 +392,13 @@
       "bolum": "Planet",
       "baslik": "Tömye",
       "ozet": "An Earth-like planet whose every ocean is permanently frozen.",
-      "metin": "While the continents are temperate and habitable, every ocean is locked under a massive sheet of ice that never melts with the seasons.\n\nInter-city travel runs across the ice by ice-ships. Its name is the ciphered mirror of 'Dünya' (Earth) — signaling from the start that Tömye is an anti-Earth."
+      "metin": "While the continents are temperate and habitable, every ocean is locked under a massive sheet of ice that never melts with the seasons.\n\nInter-city travel runs across the ice by ice-ships. Its name is the ciphered mirror of 'Dünya' (Earth) — signaling from the start that Tömye is an anti-Earth.\n\nInside cities such as Blero, people mostly walk or use bicycle-like personal vehicles."
     },
     "takvim": {
       "bolum": "Planet",
       "baslik": "Months of a Moonless World",
       "ozet": "25-hour days, 6-day weeks, 11 months, and 310 days per year.",
-      "metin": "Nine months last 28 days and two months (Gerdec and Giji) last 29 days. The six weekdays are Neo, Vot, Rit, Rof, Yaf, and Ilat. Because 310 is not divisible by 6, the rest day Ilat shifts each year — accepted as natural.\n\nThough Tömye has no moon, the Gırı copied Earth's lunar month so human-derived Kyldo clones would feel at home. Year zero marks the Kyldo liberation from Gırı rule."
+      "metin": "Nine months last 28 days and two months (Gerdec and Giji) last 29 days. The six weekdays are Neo, Vot, Rit, Rof, Yaf, and Ilat. Because 310 is not divisible by 6, the rest day Ilat shifts each year — accepted as natural.\n\nThough Tömye has no moon, the Gırı copied Earth's lunar month so human-derived Kyldo clones would feel at home. Year zero marks the Kyldo liberation from Gırı rule.\n\nA day lasts 25 hours, split into 12.5 hours of day and 12.5 hours of evening/night. The names of those halves remain open."
     },
     "mevsim": {
       "bolum": "Planet",
@@ -410,7 +410,7 @@
       "bolum": "Cosmology",
       "baslik": "The Reflection God",
       "ozet": "The creator at the top of Tentiforverse is a reflection of the true GOD.",
-      "metin": "The Reflection God's power is absolute inside its own universes and ordinary outside them. Before creation there was only timeless solitude and boredom — and out of boredom came imagination, the raw material of reality."
+      "metin": "The Reflection God's power is absolute inside its own universes and ordinary outside them. Before creation there was only timeless solitude and boredom — and out of boredom came imagination, the raw material of reality.\n\nAfter creation, the Reflection God became a part-time Universe Wanderer — not only a distant hand that builds universes, but a being who can walk inside the worlds he made."
     },
     "ucParcaliYapi": {
       "bolum": "Cosmology",
@@ -427,14 +427,20 @@
     "lebga": {
       "bolum": "Cosmology",
       "baslik": "Lebga",
-      "ozet": "Not imagined, but crafted. Every universe has one Guardian Lebga.",
-      "metin": "The word carries three meanings: created, clone, and guardian. The First Lebga was a bodiless spirit crafted by the Reflection God to end loneliness. Guardian Lebgas are living embodiments of their universes: L25 is the Lebga of E24, and Feil is the Lebga of E25."
+      "ozet": "Not imagined, but crafted. The word has three meanings: created, clone, and guardian.",
+      "metin": "The word carries three meanings: created, clone, and guardian. The First Lebga was a bodiless spirit crafted by the Reflection God to end loneliness. Later Lebgas are clones in the sense that God and the First Lebga made traveler beings like themselves. Guardian Lebgas are living embodiments of their universes: L25 is the Lebga of E24, and Feil is the Lebga of E25. A guardian Lebga feels attacks on its universe directly and takes an active role as the War of the Gods approaches."
     },
     "beyaztas": {
       "bolum": "Universe Wanderer",
       "baslik": "White Stones",
       "ozet": "Giving up a stone means giving up eternity.",
       "metin": "Existing in the fourth dimension, White Stones enable travel across time, space, and universes, pass through walls, and house a pocket heaven for their soul. They cannot be destroyed; empty stones arise through voluntary surrender, forced emptying, or crafting a new stone."
+    },
+    "dogustanVeMelez": {
+      "bolum": "Universe Wanderer",
+      "baslik": "Born Wanderers and Hybrids",
+      "ozet": "Universe Wanderers split into two kinds: those born to it, and hybrids.",
+      "metin": "Born Universe Wanderers travel in their own Wanderer bodies and are immortal. Hybrids travel only as soul plus stone; they do not take their bodies with them, and they are not immortal."
     },
     "meteorTarihi": {
       "bolum": "Tömye",
@@ -446,7 +452,7 @@
       "bolum": "Tömye",
       "baslik": "Government, Law & Education",
       "ozet": "One nation, six cities, 24 representatives, and three-tier schooling starting at age 9.",
-      "metin": "Each of Tömye's six cities elects 4 representatives (24 total). One of the six top-elected becomes executive leader; the remaining 23 form the Tömye Assembly in Oseg. Schooling begins at age 9 across Level 1 (9–16), Level 2 (17–20 vocational prep), and Level 3 (20+ university), with scholarships reserved for talented students in need."
+      "metin": "Each of Tömye's six cities elects 4 representatives (24 total). One of the six top-elected becomes executive leader; the remaining 23 form the Tömye Assembly in Oseg. Schooling begins at age 9 across Level 1 (9–16), Level 2 (17–20 vocational prep), and Level 3 (20+ university), with scholarships reserved for talented students in need.\n\nCourts examine evidence: if nothing disproves the charge, the accused is imprisoned; if something does, the case waits while more evidence is sought. Prisoners are deliberately treated harshly. Because Tömye is a single country, there is no exile."
     },
     "gtbt": {
       "bolum": "Works",
@@ -458,7 +464,7 @@
       "bolum": "Blero",
       "baslik": "The Great Tömye Library",
       "ozet": "A thousand-year-old ten-story landmark where Madness unfolds.",
-      "metin": "Located in central Blero, only the ground floor of the ten-story building is used. Founded by Feil — who stayed 624 years via clones — it passed through Külaf (95 years), unnamed keepers 2–4, Captain Gulgek (5th), Gize (6th), Tarı (7th), Necale (8th), and Afor (9th)."
+      "metin": "Located in central Blero, only the ground floor of the ten-story building is used. Founded by Feil — who stayed 624 years via clones — it passed through Külaf (95 years), unnamed keepers 2–4, Captain Gulgek (5th), Gize (6th), Tarı (7th), Necale (8th), and Afor (9th).\n\nOnly the ground floor is in active use. The second floor holds the manager's office; floors 3–10 are empty now, though they once held shelves and books. The library belongs to no institution; after founding it received approval from the Tömye Library Union and obtains books through publishers."
     },
     "kitap": {
       "bolum": "Blero",
@@ -469,20 +475,20 @@
     "boyut": {
       "bolum": "Blero",
       "baslik": "Dimensions & The Soul",
-      "ozet": "A soul separated from its body for too long slips into the fourth dimension.",
-      "metin": "In the fourth dimension, a soul enters its White Stone, turning it into an invisible, wall-phasing vessel across universes and asymmetric timelines. Kaelan's 25th experiment lasted ten seconds outside — and 1,150 years inside."
+      "ozet": "The soul is 4-dimensional; the universe is 3-dimensional.",
+      "metin": "The fundamental law is clear: the soul is 4-dimensional and the universe is 3-dimensional. Souls can pass through physical barriers, slide along timelines, and leap between universes because of that difference. Beyond the fourth dimension lies only the true GOD and the Dimension of Gods.\n\nA soul that leaves its body and focuses strongly enough can cross dimensions; there is no fixed waiting time, only the strength of focus. In the fourth dimension the soul enters its White Stone, which becomes an invisible, wall-phasing vessel."
     },
     "uhud": {
       "bolum": "Structure",
       "baslik": "UH & UD",
       "ozet": "Canon Alien Stories (UH) vs. experimental bubble universes (UD).",
-      "metin": "UH works take place in real canon universes (Madness, Star Run, Universe Wanderer). UD works take place inside Life's experimental bubble universes, each built with arbitrary rules and one foreign object."
+      "metin": "UH works take place in real canon universes (Madness, Star Run, Universe Wanderer). UD works take place inside Life's experimental bubble universes, each built with arbitrary rules and one foreign object.\n\nBeings inside bubble universes have no souls and no heaven."
     },
     "sehirler": {
       "bolum": "Tömye",
       "baslik": "Cities & Settlements",
       "ozet": "Three major cities on Neot — Blero, Yegim, Oseg — plus Etaku, Tesru, and sister worlds Ax-23/Ax-24.",
-      "metin": "Blero is the largest city and home to the library; Yegim is the gritty hub of Saek and Kyldo Zarın; Oseg hosts the 23-member Tömye Assembly. Currency is Egca, and Pileg lives on sister planet Ax-24."
+      "metin": "Blero is the largest city and home to the library; Yegim is the gritty hub of Saek and Kyldo Zarın; Oseg hosts the 23-member Tömye Assembly. Currency is Egca, and Pileg lives on sister planet Ax-24.\n\nInside Blero, walking and bicycle-like vehicles are the usual way to get around."
     },
     "imparatorluk": {
       "bolum": "Tömye",
@@ -506,7 +512,7 @@
       "bolum": "Universe Wanderer",
       "baslik": "The 24-Meteor Quest & Restoring E25",
       "ozet": "Gathering Rıpep's 24 shards, Afor's full ascension, and Yejen forcing E25's rewind before the finale.",
-      "metin": "As universes collapsed, Afor and Yejen cracked the 7,000-year-old Votu meteor and tracked Rıpep's 24 fragments across time (including the 24,000-year-old 5th meteor). At the 5th meteor the soul inside Afor's friendly stone fled; at the 10th the empty stone merged into Afor, making her a full Universe Wanderer by the 24th."
+      "metin": "As universes collapsed, Afor and Yejen cracked the 7,000-year-old Votu meteor and tracked Rıpep's 24 fragments across time (including the 24,000-year-old 5th meteor). At the 5th meteor the soul inside Afor's friendly stone fled; at the 10th the empty stone merged into Afor, making her a full Universe Wanderer by the 24th.\n\nWhen Gri killed the first Universe Wanderer, his White Stone was sent to a random place, reached the Tömye Library, and tried to repair its own timeline without breaking it. That intervention changed only E25's timeline. Yejen later forced Feil to rewind Gri's damage; only Yejen and Feil remember the old branch."
     },
     "binYirmiBesFeil": {
       "bolum": "Universe Wanderer",
@@ -517,13 +523,13 @@
   },
   "sozluk": {
     "Tentiforverse": "Name of the 24th universe (from 'twentyfour'), the first consistent sequential universe and main stage of the canon.",
-    "Yansıma Tanrı": "Reflection of the true GOD; omnipotent within its own universes, ordinary outside.",
+    "Yansıma Tanrı": "Reflection of the true GOD; omnipotent within its own universes, ordinary outside. After creation it became a part-time Universe Wanderer.",
     "Evrengezer": "Universe Wanderer — a being able to separate soul from body and travel across universes via a White Stone.",
     "Beyaz Taş": "Fourth-dimensional carrier of Universe Wanderer power, memory, and personal pocket heaven.",
-    "Baloncuk evren": "Bubble universe created inside Life's experimental realm with random rules and a foreign object.",
+    "Baloncuk evren": "Bubble universe created inside Life's experimental realm with random rules and a foreign object. Its inhabitants have no souls or heaven.",
     "Ruh virüsü": "Popular misconception for Universe Wanderer nature; not an actual disease or curse.",
     "Ara evren": "Transition space where time flows differently: four months inside equals four years outside.",
-    "Lebga": "First crafted spirit, or the living guardian embodiment of a universe (L25 for E24, Feil for E25).",
+    "Lebga": "A word with three meanings: created, clone, and guardian. The First Lebga is the bodiless spirit God crafted; guardian Lebgas are living embodiments of a universe (L25 for E24, Feil for E25).",
     "Sabıka": "Wordplay from Black, White, and Red initials (S+B+K) for Kaelan, Feil, and Saek breaking universal laws.",
     "YHK": "Star Hydrogen Protectors — the organization stealing stellar hydrogen in Star Run.",
     "Gebog": "Extraordinarily durable foreign shell encasing the Rıpep meteors.",
@@ -538,7 +544,8 @@
     "BENİM ADIM FEİL": "'MY NAME IS FEIL' — memoir unearthed from the buried shed chest behind the library alongside multi-universe diaries.",
     "Zarın Wears": "Kyldo Zarın's once-struggling clothing brand, rescued through Saek Luyot's promotion and business backing.",
     "Gezgin": "'The Traveler' — story-guest alias Saek Luyot used at the library while evading Gamebreaker.",
-    "Protokol meleği": "Protocol angel — automatic safeguard present in every universe to process displaced souls and shattered stones."
+    "Protokol meleği": "Protocol angel — automatic safeguard present in every universe to process displaced souls and shattered stones.",
+    "Melez Evrengezer": "Hybrid Universe Wanderer who travels only as soul plus stone, does not take their body, and is not immortal."
   },
   "haritalar": {
     "tomye": {
@@ -559,7 +566,7 @@
     "1": {
       "cag": "Before",
       "baslik": "The Void",
-      "metin": "Reflection God; First Lebga crafted; creation of universes; the 24th universe."
+      "metin": "Reflection God; First Lebga crafted; the 23 universes before the 24th; the 24th universe."
     },
     "2": {
       "cag": "Before",

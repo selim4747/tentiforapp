@@ -1,6 +1,6 @@
 {
   "surum": "6.6.3",
-  "guncelleme": "2026-12-27",
+  "guncelleme": "2026-12-28",
   "kilitAyarlar": {
     "genelAcik": false,
     "katmanlar": {},
@@ -87,7 +87,7 @@
           "katmanAd": "Son",
           "baslik": "Kazanan",
           "dogrulama": "0733e674685d46d5035bc3846facefda5ac0e5d17c3b33def130f4dc40d17a81",
-          "metin": "Tarı kaybetti. Necale vazgeçti. Afor kazandı.\n\nTaşı kontrol edip L25'e ulaşır, taşla savrulur ve onu ara evrenden kurtarır. Ardından taşı Evrengezer evrenine iade eder ve dost bir taşla döner.\n\nAfor'un zaferi, Tarı'nın ölümünden doğan zincirin son halkasıdır. Yedinci görevlinin kaybı olmasaydı dokuzuncunun kazanacağı bir şey de olmazdı.\n\nFinal sürecinde evrenlerin hepsi yok olurken Afor, Votu’daki meteorun artık ölümcül olmadığını fark eder ve yardım için Yejen’e gider (Feil teknik olarak ölü olduğu için Yejen en bilgili ikinci kişidir). Birlikte meteorun dayanıklı kabuğunu kırarlar ve içindeki parçalanmış Beyaz Taş parçasıyla karşılaşırlar.\n\nYejen ve en yaşlı 25. Evrengezer ile birlikte diğer 23 parçanın izini sürerler; bol bol zaman yolculuğu yaparak parçaları toplarlar. Bu yolculukta Afor melez Evrengezer olur (5. meteorda dost taşın ruhu kaçar; 10. meteorda boşalan taş Afor’un içine girip kendi ruhuyla birleşir). Üçlü birlikte güçlenir ve Tanrılar Savaşı’nda Yansıma Tanrı ile beraber savaşırlar. Afor finalde melezlikten tam Evrengezer’e dönüşür."
+          "metin": "Tarı kaybetti. Necale vazgeçti. Afor kazandı.\n\nTaşı kontrol edip L25'e ulaşır, taşla savrulur ve onu ara evrenden kurtarır. Ardından taşı Evrengezer evrenine iade eder ve dost bir taşla döner.\n\nAfor'un zaferi, Tarı'nın ölümünden doğan zincirin son halkasıdır. Yedinci görevlinin kaybı olmasaydı dokuzuncunun kazanacağı bir şey de olmazdı.\n\nFinal sürecinde evrenlerin hepsi yok olurken Afor, Votu’daki meteorun artık ölümcül olmadığını fark eder ve yardım için Yejen’e gider (Feil teknik olarak ölü olduğu için Yejen en bilgili ikinci kişidir). Birlikte meteorun dayanıklı kabuğunu kırarlar ve içindeki parçalanmış Beyaz Taş parçasıyla karşılaşırlar.\n\nYejen ve en yaşlı 25. Evrengezer ile birlikte diğer 23 parçanın izini sürerler; bol bol zaman yolculuğu yaparak parçaları toplarlar. Bu yolculukta Afor melez Evrengezer olur (5. meteorda dost taşın ruhu kaçar; 10. meteorda boşalan taş Afor’un içine girip kendi ruhuyla birleşir). Üçlü birlikte güçlenir ve Tanrılar Savaşı’nda Yansıma Tanrı ile beraber savaşırlar. Afor finalde melezlikten tam Evrengezer’e dönüşür.\n\nGri kendisini 554 yıl ilerisine sabitlemişti. Afor onu yendiğinde o 554 yıl ilerideki zamana düştü; döndüğü dost taş E25'in 554 yıl ilerisinden alınmıştır. Daha güçsüz olmasına rağmen Afor kendi zamanına odaklanmayı, Delilik 2 sırasında Gri'nin taşıyla birkaç kez evren gezerek öğrenmişti."
         }
       ]
     },
@@ -131,7 +131,14 @@
           "katmanAd": "Kimlik",
           "baslik": "Kırmızı",
           "dogrulama": "36720be1f24ecb050fc306057bffe740ee96dc96f3ae7196d0d4d774935c767d",
-          "metin": "Uyanışı üç şeyle tarif edilir: bıçak, cam, üç kat. Sonrasında laboratuvarını kurdu.\n\nKanonik sahne şudur: Yaşam kardeşlerine gerçeği açıkladıktan sonra başka bir evrene gider ve orada — zamanın tuhaflığı sayesinde — kendisinden önce o evrene gelmiş bir Saek ile karşılaşır. Yani Yaşam kendi renk adını, her şeyi daha o gün öğrenmiş kardeşinin gelecekteki hâlinden öğrenir.\n\nKyldo Zarın'la yirmi dört yıllık dostluğu vardır. Zal'ın ölümünde de oradadır. Evrenin en yalnız ölümünü — Kyldo'nunkini — izleyen kişidir."
+          "metin": "Uyanışı üç şeyle tarif edilir: bıçak, cam, üç kat. Sonrasında laboratuvarını kurdu.\n\nKanonik sahne şudur: Yaşam kardeşlerine gerçeği açıkladıktan sonra başka bir evrene gider ve orada — zamanın tuhaflığı sayesinde — kendisinden önce o evrene gelmiş bir Saek ile karşılaşır. Yani Yaşam kendi renk adını, her şeyi daha o gün öğrenmiş kardeşinin gelecekteki hâlinden öğrenir.\n\nKyldo Zarın'la yirmi dört yıllık dostluğu vardır. Zal'ın ölümünde de oradadır. Evrenin en yalnız ölümünü — Kyldo'nunkini — izleyen kişidir.\n\nAynı anda beş klon tutar ve onları bodrumda saklar — eve gelen pek olmadığı için sorun çıkmaz."
+        },
+        {
+          "katman": "kanon",
+          "katmanAd": "Kanon",
+          "baslik": "Vedadan Sonra",
+          "dogrulama": "c67c7cd16181a78e64b9b66daac1f25311a3b1f25e82ce6790631c992ecc6a58",
+          "metin": "Feil'in finalden önce Yejen'le vedalaştığını Yejen bizzat Saek'e anlattı. Saek hem Feil'e hem Yejen'e kızdı; sonradan Yejen'i affetti, fakat Feil'i affetmedi."
         }
       ],
       "evrenler": [
@@ -215,7 +222,7 @@
           "katmanAd": "Taş",
           "baslik": "Mekaniği",
           "dogrulama": "e67b79fb1f275263acf536d1a9bf8c9874f7a7b7eea413ecc455b4b1bf69cfd4",
-          "metin": "Gri ölü bir ruhu kendi taşına bağlayabilir. Bağlama yalnızca ölü ruh üzerinde işler — yaşayan birine karşı elinde yalnızca fısıltı, telkin ve savurma kalır. Afor'u bağlayamamasının sebebi budur; onun yerine canavarları Afor'a yarattırdı.\n\nDelilik 2'de mekanik doğrudan buradan çıkar: Gri sürekli konuşur, fısıltı dinlendikçe canavarlar güçlenir. Susturmak için taş duvara vurulur — geçici bir çözümdür.\n\nGri'yi Yaşam ve Yejen birlikte yendiler; öldürücü darbeyi Yaşam vurdu. Ama Yaşam gücünü almadı, o yüzden güç taşta kaldı ve taş kendi yeteneğiyle Tömye Kütüphanesi'ne geldi.\n\nBir ayrıntı Gri'yi tanımlar: yıllarca öldürdüğü kurbanların taşlarındaki sesleri duydu ve onlarla bir kez bile konuşmadı. Katlettiği halkın sesleriyle çevrili bir bekleyiş.\n\nTaş bugün Evrengezer evreninde ve hâlâ bilinçli. Ama bir daha kendi başına yolculuk edemez — Gri'nin o gücü kalmadı. Delilik 3 gelirse Gri'yle değil, başka bir kötü Evrengezer'le gelecek."
+          "metin": "Gri ölü bir ruhu kendi taşına bağlayabilir. Bağlama yalnızca ölü ruh üzerinde işler — yaşayan birine karşı elinde yalnızca fısıltı, telkin ve savurma kalır. Afor'u bağlayamamasının sebebi budur; onun yerine canavarları Afor'a yarattırdı.\n\nDelilik 2'de mekanik doğrudan buradan çıkar: Gri sürekli konuşur, fısıltı dinlendikçe canavarlar güçlenir. Susturmak için taş duvara vurulur — geçici bir çözümdür.\n\nGri'yi Yaşam ve Yejen birlikte yendiler; öldürücü darbeyi Yaşam vurdu. Ama Yaşam gücünü almadı, o yüzden güç taşta kaldı ve taş kendi yeteneğiyle Tömye Kütüphanesi'ne geldi.\n\nBir ayrıntı Gri'yi tanımlar: yıllarca öldürdüğü kurbanların taşlarındaki sesleri duydu ve onlarla bir kez bile konuşmadı. Katlettiği halkın sesleriyle çevrili bir bekleyiş.\n\nTaş bugün Evrengezer evreninde ve hâlâ bilinçli. Ama bir daha kendi başına yolculuk edemez — Gri'nin o gücü kalmadı. Delilik 3 gelirse Gri'yle değil, başka bir kötü Evrengezer'le gelecek.\n\nİlk Evrengezeri öldürdüğünde Gri'nin Beyaz Taşı rastgele bir yere gönderildi; taş sonunda Tömye Kütüphanesi'ne ulaştı ve kendi zaman çizgisini bozmadan düzeltmeye çalıştı. Bu müdahale yalnızca E25'in zaman çizgisini değiştirdi. Gri oldukça güçlü olduğu için kendisini 554 yıl ilerisine sabitlemişti."
         }
       ],
       "evrenler": [
@@ -489,7 +496,7 @@
           "katmanAd": "Kimlik",
           "baslik": "1150 Yıl",
           "dogrulama": "36720be1f24ecb050fc306057bffe740ee96dc96f3ae7196d0d4d774935c767d",
-          "metin": "Feil'in ikinci adı Yaşam'dır. Kaelan'ın 25. denemesinde ruhu bedeninden çıktı, dengesini kaybetti ve taşının içine girdi — taş o anda görünmez, duvarlardan geçebilen bir araca dönüştü. Bedendeki boşluk on saniye sürdü; o on saniyede Feil 1150 yıl yaşadı. Kaelan bunu asla öğrenmedi.\n\nYüz yıl boyunca taşıyla boyutlar arasında gezdi; zamanın tersine aktığı boyutlardan geçti ve \"Yaşam\" adını orada aldı. Bir Evrengezerdir; kendi deney evreninde baloncuk evrenler yaratıp onlara kurallar koyar — yani fiilen Tanrı'nın işini küçük ölçekte tekrar eder.\n\nO 1150 yılı unutmayı KENDİSİ seçti — ağırlığından değil, anlamsızlığından kaçtı. Üstüne düşününce kafası karışır, bir yere varamaz. Ama hafızası eksiksizdir: istese hatırlayabilir; anıları silinmedi, sadece onlara bakmıyor. Yine de istemeden, rastgele anlarda hatırladığı olur.\n\nBunu kimseyle paylaşmaz — Yejen dışında. Dünyada bu iç yükü bilen tek kişi karısıdır. Kanonik bir motto vardır: \"24 başarısızlık, bir Yaşam getirdi.\""
+          "metin": "Feil'in ikinci adı Yaşam'dır. Kaelan'ın 25. denemesinde ruhu bedeninden çıktı, dengesini kaybetti ve taşının içine girdi — taş o anda görünmez, duvarlardan geçebilen bir araca dönüştü. Bedendeki boşluk on saniye sürdü; o on saniyede Feil 1150 yıl yaşadı. Kaelan bunu asla öğrenmedi.\n\nYüz yıl boyunca taşıyla boyutlar arasında gezdi; zamanın tersine aktığı boyutlardan geçti ve \"Yaşam\" adını orada aldı. Bir Evrengezerdir; kendi deney evreninde baloncuk evrenler yaratıp onlara kurallar koyar — yani fiilen Tanrı'nın işini küçük ölçekte tekrar eder.\n\nO 1150 yılı unutmayı KENDİSİ seçti — ağırlığından değil, anlamsızlığından kaçtı. Üstüne düşününce kafası karışır, bir yere varamaz. Ama hafızası eksiksizdir: istese hatırlayabilir; anıları silinmedi, sadece onlara bakmıyor. Yine de istemeden, rastgele anlarda hatırladığı olur.\n\nBunu kimseyle paylaşmaz — Yejen dışında. Dünyada bu iç yükü bilen tek kişi karısıdır. Kanonik bir motto vardır: \"24 başarısızlık, bir Yaşam getirdi.\"\n\nGizli kahraman olma kararını Evrengezer olduğunu keşfettiğinde aldı. Model çifttir: Tömye'de gizli, diğer evrenlerde apaçık. Whoniverse'de ona \"The Doctor\" denir; başka evrenlerde başka adları da vardır.\n\nKendi deney evreninde 20'den fazla baloncuk evren yaratır. Baloncuk evrenlerdeki canlıların ruhu yoktur, cenneti yoktur — bu yönden gerçek evrenlerin canlılarından ayrılırlar."
         },
         {
           "katman": "kenar",
@@ -752,7 +759,7 @@
       "bolum": "Gezegen",
       "baslik": "Tömye",
       "ozet": "Dünya'ya çok benzeyen, bütün okyanusları donmuş bir gezegen.",
-      "metin": "Karalar ılık ve yaşanabilirken su kütlelerinin tamamı dev bir buz tabakası hâlindedir. Bu mevsimsel bir durum değildir: buz okyanusu mevsimlerden etkilenmez.\n\nSonuçları büyüktür. Deniz taşımacılığı diye bir şey yoktur; şehirler arası ulaşım buz üzerinden yapılır. Buz aynı zamanda bir kaynak alanıdır — yüzeyin altında eski enkazlar, mineraller ve donmuş kalıntılar bulunur. Buza delik açıp dalmak tehlikeli ama kârlı bir iştir.\n\nGezegende dev süper kıtalar vardır ve buz okyanusunun ortasına serpilmiş küçük adalar bulunur; bir kısmı volkanik, bir kısmı düz kayalıktır.\n\n\"Tömye\" adı, \"Dünya\" kelimesinin isim sistemine göre karşılığıdır. Yani gezegenin adı, kendisinin bir anti-Dünya olduğunu söyler.",
+      "metin": "Karalar ılık ve yaşanabilirken su kütlelerinin tamamı dev bir buz tabakası hâlindedir. Bu mevsimsel bir durum değildir: buz okyanusu mevsimlerden etkilenmez.\n\nSonuçları büyüktür. Deniz taşımacılığı diye bir şey yoktur; şehirler arası ulaşım buz üzerinden yapılır. Buz aynı zamanda bir kaynak alanıdır — yüzeyin altında eski enkazlar, mineraller ve donmuş kalıntılar bulunur. Buza delik açıp dalmak tehlikeli ama kârlı bir iştir.\n\nGezegende dev süper kıtalar vardır ve buz okyanusunun ortasına serpilmiş küçük adalar bulunur; bir kısmı volkanik, bir kısmı düz kayalıktır.\n\n\"Tömye\" adı, \"Dünya\" kelimesinin isim sistemine göre karşılığıdır. Yani gezegenin adı, kendisinin bir anti-Dünya olduğunu söyler.\n\nBuz üstü ulaşım, buzun üzerinde ilerleyen gemilerle yapılır; şehirler arası geçiş bu yolla sağlanır. Blero gibi şehirlerin içinde ise ulaşım çoğunlukla yürüyerek ve bisiklet benzeri bireysel araçlarla sağlanır.",
       "gizli": null
     },
     {
@@ -760,7 +767,7 @@
       "bolum": "Gezegen",
       "baslik": "Aysız Gezegenin Ayları",
       "ozet": "Bir gün 25 saat, bir yıl 310 gün ve 11 ay, bir hafta 6 gün.",
-      "metin": "Ayların dokuzu 28 gün, ikisi 29 gün çeker. Haftanın günleri sırasıyla Neo, Vot, Rit, Rof, Yaf ve Ilat'tır. Ilat hafta sonudur; o gün çoğu yer kapalıdır.\n\nBir Tömye yılı 7.750 saattir — kabaca 323 Dünya gününe denk gelir.\n\nAsıl mesele takvimin kökenidir. Tömye'nin uydusu yoktur; gece gökyüzünde ay yoktur, yalnızca yıldızlar ve turuncu bir yıldızın ışığı vardır. Buna rağmen dokuz ayı 28, iki ayı 29 gün çeker.\n\nSebep şudur: takvimi Gırılar tasarladı ve insan klonları yabancılık çekmesin diye Dünya'nın ay döngüsünü taklit ettiler. Sonuç şiirseldir — Tömye'nin gökyüzünde ay yoktur, ama zamanında ayın hayaleti vardır. Ve Kyldolar bunun sebebini bilmez. Her ay saydıklarında, farkında olmadan hiç görmedikleri bir gezegenin uydusunu sayarlar.\n\nYılın 29 gün çeken ayları 4. ve 7. aydır; geri kalan dokuzu 28 gün çeker. Haftanın son günü Ilat, yıl 6'ya tam bölünmediği için her yıl biraz kayar — bu kayma bir hata değildir, düzeltilmez, takvimin doğal bir parçası olarak kabul edilir. Takvimin sıfır noktası da artık biliniyor: yıl sayımı Kyldoların Gırı egemenliğinden kurtulduğu andan başlar.",
+      "metin": "Ayların dokuzu 28 gün, ikisi 29 gün çeker. Haftanın günleri sırasıyla Neo, Vot, Rit, Rof, Yaf ve Ilat'tır. Ilat hafta sonudur; o gün çoğu yer kapalıdır.\n\nBir Tömye yılı 7.750 saattir — kabaca 323 Dünya gününe denk gelir.\n\nAsıl mesele takvimin kökenidir. Tömye'nin uydusu yoktur; gece gökyüzünde ay yoktur, yalnızca yıldızlar ve turuncu bir yıldızın ışığı vardır. Buna rağmen dokuz ayı 28, iki ayı 29 gün çeker.\n\nSebep şudur: takvimi Gırılar tasarladı ve insan klonları yabancılık çekmesin diye Dünya'nın ay döngüsünü taklit ettiler. Sonuç şiirseldir — Tömye'nin gökyüzünde ay yoktur, ama zamanında ayın hayaleti vardır. Ve Kyldolar bunun sebebini bilmez. Her ay saydıklarında, farkında olmadan hiç görmedikleri bir gezegenin uydusunu sayarlar.\n\nYılın 29 gün çeken ayları 4. ve 7. aydır; geri kalan dokuzu 28 gün çeker. Haftanın son günü Ilat, yıl 6'ya tam bölünmediği için her yıl biraz kayar — bu kayma bir hata değildir, düzeltilmez, takvimin doğal bir parçası olarak kabul edilir. Takvimin sıfır noktası da artık biliniyor: yıl sayımı Kyldoların Gırı egemenliğinden kurtulduğu andan başlar.\n\nGün 25 saattir ve 12,5 saat gündüz + 12,5 saat akşam/gece olarak ikiye bölünür. Bu iki yarının nasıl adlandırıldığı henüz açık bırakılmıştır.",
       "gizli": null
     },
     {
@@ -792,7 +799,7 @@
       "bolum": "Kozmoloji",
       "baslik": "Yansıma Tanrı",
       "ozet": "Evrenin tepesindeki Tanrı, gerçek TANRI'nın bu evrendeki yansımasıdır.",
-      "metin": "Ayrım şuradan önemlidir: yansıma Tanrı'nın gücü yalnızca Tentiforverse'in sınırları içinde geçerlidir. Evrenin dışında hiçbir etkisi yoktur.\n\nİçerideki her şey — cennet, cehennem, ölüm melekleri, ruh mekanikleri, af yetkisi — bu yansımanın yetki alanındadır. Dışarıdan bakan biri için bunların hiçbiri evrensel yasa değildir; yalnızca bu evrenin yerel kurallarıdır.\n\nTanrı, zaman kavramı henüz yokken vardı. Bu mecaz değildir: zaman yaratılmış bir şeydir ve Tanrı ondan önce gelir. \"Ne kadar süre yalnız kaldı\" sorusunun cevabı yoktur — süre diye bir şey yoktu.\n\nO yoklukta sıkıldı. Evrenin tüm yaratılış zinciri bu tek duygudan başlar: can sıkıntısı. Bu, Tentiforverse'in temel karakterini belirler — burada büyük olayların çoğu büyük niyetlerden değil, küçük ve insani dürtülerden doğar.",
+      "metin": "Ayrım şuradan önemlidir: yansıma Tanrı'nın gücü yalnızca Tentiforverse'in sınırları içinde geçerlidir. Evrenin dışında hiçbir etkisi yoktur.\n\nİçerideki her şey — cennet, cehennem, ölüm melekleri, ruh mekanikleri, af yetkisi — bu yansımanın yetki alanındadır. Dışarıdan bakan biri için bunların hiçbiri evrensel yasa değildir; yalnızca bu evrenin yerel kurallarıdır.\n\nTanrı, zaman kavramı henüz yokken vardı. Bu mecaz değildir: zaman yaratılmış bir şeydir ve Tanrı ondan önce gelir. \"Ne kadar süre yalnız kaldı\" sorusunun cevabı yoktur — süre diye bir şey yoktu.\n\nO yoklukta sıkıldı. Evrenin tüm yaratılış zinciri bu tek duygudan başlar: can sıkıntısı. Bu, Tentiforverse'in temel karakterini belirler — burada büyük olayların çoğu büyük niyetlerden değil, küçük ve insani dürtülerden doğar.\n\nYaratımın ardından bir şey daha oldu: Yansıma Tanrı yarı zamanlı bir Evrengezer'e dönüştü. Yani yalnızca evrenleri kuran uzak bir el değil; kendi yarattığı evrenlerde gezebilen, onların içine girebilen bir varlık. Bu, onu hikâyeye bağlar — tümüyle aşkın değil, kısmen içeridedir.",
       "gizli": null
     },
     {
@@ -808,15 +815,15 @@
       "bolum": "Kozmoloji",
       "baslik": "24. Evren",
       "ozet": "Evrenin adı bir sayıdan gelir.",
-      "metin": "İlk yaratılan evrenlerin fizik kuralları tuhaftı. Tanrı deneyerek öğreniyordu; ilk denemeler tutarsız, yaşanması güç ya da anlamsız evrenler oldu. Bu, Tanrı'nın kusursuz olmadığının ilk kanıtıdır.\n\n24. evren, ilk \"dizilim stili\" evrendi — kuralların birbirini takip eden, tutarlı ve öngörülebilir bir düzen içinde işlediği ilk yaratım. Tentiforverse adı buradan gelir ve hikâyenin ana sahnesi bu evrendir.\n\nBugün Tanrı'nın yarattığı evrenlerin sayısı 200'ü geçmiştir.\n\n24 sayısı evrende üç kez tekrarlanır: 24. evren, 24 klon, ve Saek ile Kyldo Zarın'ın 24 yıllık arkadaşlığı.",
+      "metin": "İlk yaratılan evrenlerin fizik kuralları tuhaftı. Tanrı deneyerek öğreniyordu; ilk denemeler tutarsız, yaşanması güç ya da anlamsız evrenler oldu. Bu, Tanrı'nın kusursuz olmadığının ilk kanıtıdır.\n\n24. evren, ilk \"dizilim stili\" evrendi — kuralların birbirini takip eden, tutarlı ve öngörülebilir bir düzen içinde işlediği ilk yaratım. Tentiforverse adı buradan gelir ve hikâyenin ana sahnesi bu evrendir.\n\nBugün Tanrı'nın yarattığı evrenlerin sayısı 200'ü geçmiştir.\n\n24 sayısı evrende üç kez tekrarlanır: 24. evren, 24 klon, ve Saek ile Kyldo Zarın'ın 24 yıllık arkadaşlığı.\n\n24'ten önce 23 evren vardı. Bunlar hâlâ vardır — ama çoğu çökmüştür. Yani silinmediler, yok edilmediler; sadece işlevsiz, dağılmış hâlde duruyorlar.",
       "gizli": null
     },
     {
       "id": "lebga",
       "bolum": "Kozmoloji",
       "baslik": "Lebga",
-      "ozet": "Görülmedi — yaratıldı. Her evrenin tek bir Lebga'sı var.",
-      "metin": "Lebga, Tanrı'nın yoklukta yarattığı ilk şeydir. Bir keşif değildir — Tanrı onu hayalinde görmedi, kendisi var etti. Bu evrendeki her önemli varlığın adında bir iz bırakır: \"L\" harfi Lebga'dan gelir. L projesi, L25, hepsi bu köke bağlanır.\n\nHer evrenin tek bir Lebga'sı vardır — \"en güçlü varlık Lebga'dır\" gibi bir kural yoktur, her evren yalnızca birini taşır. Bu evrenin Lebga'sı L25'tir. Evrengezer evreninin (E25) koruyucu Lebga'sı ise Feil'dir; Yansıma Tanrı'nın Evrengezer hâli E25'in Lebga'sı değildir. İlk Lebga (bedensiz ruh) ile koruyucu Lebgalar aynı şey değildir.\n\nLebga çoğunlukla mitolojik bir arka plan olarak kalır; hikâyede aktif rol almaz. L25 ve Yaşam onu gördüklerinde bir şekil ya da varlık değil, bir his algılarlar — bedeni, yüzü yoktur; varlığı ancak hissedilir. Konuşur ama yalnızca bu ikisiyle iletişim kurmuştur; Tanrı dışında ulaştığı iki varlık bunlardır.",
+      "ozet": "Görülmedi — yaratıldı. Kelimenin üç anlamı vardır: yaratılmış, klon ve koruyucu.",
+      "metin": "Lebga, Tanrı'nın yoklukta yarattığı ilk şeydir. Bir keşif değildir — Tanrı onu hayalinde görmedi, kendisi var etti. Bu evrendeki her önemli varlığın adında bir iz bırakır: \"L\" harfi Lebga'dan gelir. L projesi, L25, hepsi bu köke bağlanır.\n\nLebga kelimesinin mitolojide üç anlamı vardır: yaratılmış olan, klon ve koruyucu. İlk Lebga'nın \"yaratılmış\" anlamı, Tanrı'nın onu hayalinde görmeden kendisinin yaratmasından gelir. Sonraki Lebgaların \"klon\" anlamı, Tanrı'nın ve ilk Lebga'nın kendileri gibi gezgin varlıklar yaratmasına bağlanır. Üçüncü anlam, Tanrılar Savaşı yaklaşınca ortaya çıkan koruyucu Lebga'dır.\n\nHer evrenin tek bir Lebga'sı vardır — \"en güçlü varlık Lebga'dır\" gibi bir kural yoktur, her evren yalnızca birini taşır. Bu evrenin Lebga'sı L25'tir. Evrengezer evreninin (E25) koruyucu Lebga'sı ise Feil'dir; Yansıma Tanrı'nın Evrengezer hâli E25'in Lebga'sı değildir. İlk Lebga (bedensiz ruh) ile koruyucu Lebgalar aynı şey değildir.\n\nİlk Lebga Tanrı'yı yalnızlıktan koruyor ve onu mutlu ediyordu. Bedensiz kalmak ve ruh olarak yaşamaya devam etmek istedi; Tanrı buna izin verdi. Böylece hiç kimse görmeden evrenleri gezdi; zaman zaman bedenleri ele geçirerek konuştu. L25 ve Yaşam onu bir şekil yerine his olarak algılar — bu, ilk Lebga'nın bedensiz ruh oluşuyla ilgilidir; Feil veya L25'in koruyucu Lebga olarak bedensiz olduğu anlamına gelmez. İlk Lebga yalnızca Tanrı, L25 ve Yaşam ile iletişim kurmuştur.\n\nKoruyucu Lebga, seçildiği evrenle birebir olan kişidir; bir bakıma o evrenin yaşayan özüdür. Evrene yapılan saldırıyı doğrudan hisseder. Lebga ne kadar güçlüyse evren de o kadar dayanıklıdır. Tanrılar Savaşı başladığında Yansıma Tanrı Lebgaları seçmeye başlar; hikâyede yalnızca L25'in seçilişi gösterilir, Feil'inki gösterilmez ama anlaşılır. Koruyucu Lebga bu savaş bağlamında aktif rol alır. Bir Lebga ölürse evreni otomatik olarak yok olmaz; Yansıma Tanrı'nın yeni bir Lebga seçmesi gerekir. Yeni Lebga seçilmeden evren saldırıya uğrarsa evrenin özü kimsesiz kalır ve evren yok olabilir.",
       "gizli": null
     },
     {
@@ -847,6 +854,26 @@
         }
       ],
       "evrenler": [
+        "e25"
+      ]
+    },
+    {
+      "id": "dogustanVeMelez",
+      "bolum": "Evrengezer",
+      "baslik": "Doğuştan Evrengezer ve Melez",
+      "ozet": "Evrengezerlerin taşla ilişkisi ikiye ayrılır: doğuştan olanlar ve melezler.",
+      "metin": "Bir ruh virüsü öldüğünde geriye bir Beyaz Taş kalır. Ama Evrengezerlerin taşla ilişkisi ikiye ayrılır.\n\nDoğuştan Evrengezerler kendi Evrengezer bedenleriyle gezer. Ölümsüzdürler.\n\nMelezler yalnızca ruh + taş olarak gezer. Bedenleri kendi evrenlerindeki bedenleridir; onları yanlarında götürmezler. Bu yüzden ölümsüz değildirler.",
+      "gizli": [
+        {
+          "katman": "kitap",
+          "katmanAd": "Kitap",
+          "baslik": "Melez Taşın Sınırı",
+          "dogrulama": "b6b468da4ae6fb097dedf68c5d498427d4d904b0e797ccecd71bd972d16b6e05",
+          "metin": "Melezlik başka farklar da getirir. Melez bir taş, ruhun etrafında yalnızca küçük bir alanı etkiler — bedenin değil, çünkü daha güçsüzdür. Ayrıca melezler istedikleri yere gitmekte zorlanır; Feil'in nereye gideceğini hiç seçememesinin sebebi budur. Sabıka üçlüsü melezdir."
+        }
+      ],
+      "evrenler": [
+        "tomye",
         "e25"
       ]
     },
@@ -907,7 +934,7 @@
       "bolum": "Blero",
       "baslik": "Tömye Kütüphanesi",
       "ozet": "Bin yıllık bir bina. Delilik'in tamamı burada geçer.",
-      "metin": "Blero deniz aşırı bir şehirdir — ama arada bir deniz vardır ve o deniz katıdır.\n\nKütüphanenin kurucusu Feil mimariyi tasarladı. Klon bedenlerinde kendisini kendi oğlu diye tanıtarak 624 yıl kütüphanenin başında kaldı.\n\nFeil görevli sıralamasına dahil değildir. İlk resmî görevli Külaf 95 yıl kaldı. Gize 6. görevli olarak 8 yıl 3 ay 9 gün çalıştı; Tarı 7., Necale 8., Afor 9. görevlidir. Mülk Feil’den Necale’ye geçti; Afor işletmeyi yürütür.",
+      "metin": "Blero deniz aşırı bir şehirdir — ama arada bir deniz vardır ve o deniz katıdır.\n\nKütüphanenin kurucusu Feil mimariyi tasarladı. Klon bedenlerinde kendisini kendi oğlu diye tanıtarak 624 yıl kütüphanenin başında kaldı.\n\nFeil görevli sıralamasına dahil değildir. İlk resmî görevli Külaf 95 yıl kaldı. Gize 6. görevli olarak 8 yıl 3 ay 9 gün çalıştı; Tarı 7., Necale 8., Afor 9. görevlidir. Mülk Feil’den Necale’ye geçti; Afor işletmeyi yürütür.\n\nKütüphane herhangi bir kuruma bağlı değildir; yalnızca kurulduktan sonra Tömye Kütüphane Birliği'nden onay almıştır. Kitaplarını yayıncılarla anlaşarak temin eder.",
       "gizli": [
         {
           "katman": "kutuphane",
@@ -938,8 +965,8 @@
       "id": "boyut",
       "bolum": "Blero",
       "baslik": "Boyutlar ve Ruh",
-      "ozet": "Ruh bedenden çıkıp uzun süre dışarıda kalırsa boyut atlar.",
-      "metin": "Evrenin katmanlı bir yapısı vardır. Bir ruh bedenden çıkar ve uzun süre dışarıda kalırsa üç boyutlu gerçekliğin dışına çıkar.\n\nDördüncü boyut, evrenler arası geçişin gerçekleştiği katmandır. Bir ruh oraya düştüğünde taşının içine girer; taş bu sırada hem görünmez hem duvarlardan geçebilen bir araca dönüşür. Ruh taşa hapsolmaz, sadece onu bir taşıt gibi kullanır — taş gider, ruh içinde taşınır. Böylece artık tek bir evrende değildir; taşıyla boyutlar arasında gezer.\n\nBu, evrenin zaman anlayışının da anahtarıdır: zaman her boyutta aynı yönde ve aynı hızda akmaz. Bu yüzden Tentiforverse'te \"aynı anda\" ifadesi çoğu zaman anlamsızdır.",
+      "ozet": "Ruh 4, Evren 3 boyutludur. Ruh bedenden çıkıp taşına binerek boyut atlar.",
+      "metin": "Boyutlar katmanlıdır ve temel yasa nettir: Ruh 4, Evren 3 boyutludur. Ruhların fiziksel engellerden geçebilmesi, zaman çizgilerinde kayabilmesi ve evrenler arası sıçrayabilmesi bu boyut farkından kaynaklanır. Dördüncü boyutun ötesi vardır ama orada ne olduğu bilinmez — bilinen tek şey, orada yalnızca gerçek TANRI'nın (ve Tanrılar Boyutu'nun) bulunduğudur.\n\nEvrenin katmanlı bir yapısı vardır. Bir ruh bedenden çıkar ve yeterince güçlü odaklanırsa üç boyutlu gerçekliğin dışına çıkar. Boyut atlamak için bedensiz kalma süresinin kesin bir eşiği yoktur; gereken tek şey güçlü bir odaktır.\n\nDördüncü boyut, evrenler arası geçişin gerçekleştiği katmandır. Bir ruh oraya düştüğünde taşının içine girer; taş bu sırada hem görünmez hem duvarlardan geçebilen bir araca dönüşür. Ruh taşa hapsolmaz, sadece onu bir taşıt gibi kullanır — taş gider, ruh içinde taşınır. Böylece artık tek bir evrende değildir; taşıyla boyutlar arasında gezer.\n\nBu, evrenin zaman anlayışının da anahtarıdır: zaman her boyutta aynı yönde ve aynı hızda akmaz. Bu yüzden Tentiforverse'te \"aynı anda\" ifadesi çoğu zaman anlamsızdır.",
       "gizli": [
         {
           "katman": "kutuphane",
@@ -955,7 +982,7 @@
       "bolum": "Yapı",
       "baslik": "UH ve UD",
       "ozet": "Yapımlar ikiye ayrılır ve bu ayrım evrenin içinden gelir.",
-      "metin": "UH — Uzaylı Hikâyeleri. Gerçek evrenlerde geçer, kanona bağlıdır. Buradaki olaylar Tentiforverse tarihinin parçasıdır ve diğer yapımları etkiler. Delilik serisi, Star Run ve Evrengezer bu kategoridedir.\n\nUD — Uzaylı Deneyleri. Yaşam'ın baloncuk evrenlerinde geçer. Her birinin kendi rastgele kuralı ve başka bir evrenden getirilmiş bir yabancı öğesi vardır. Oradaki canlılar gerçektir ve yabancı öğeyi kendi dünyalarının doğal parçası sanırlar.\n\nUD yapımları kanon dışı değildir — Yaşam'ın laboratuvarında gerçekten olurlar. Ama kuralları keyfî olduğu için anlatı özgürlüğü sınırsızdır.\n\nBu, evrenin kendi kendine verdiği bir izindir: kanona uymayan bir fikir çıkarsa, Yaşam bir baloncuk daha yaratmıştır ve hikâye kanonu bozmadan var olur.",
+      "metin": "UH — Uzaylı Hikâyeleri. Gerçek evrenlerde geçer, kanona bağlıdır. Buradaki olaylar Tentiforverse tarihinin parçasıdır ve diğer yapımları etkiler. Delilik serisi, Star Run ve Evrengezer bu kategoridedir.\n\nUD — Uzaylı Deneyleri. Yaşam'ın baloncuk evrenlerinde geçer. Her birinin kendi rastgele kuralı ve başka bir evrenden getirilmiş bir yabancı öğesi vardır. Oradaki canlılar gerçektir ve yabancı öğeyi kendi dünyalarının doğal parçası sanırlar.\n\nUD yapımları kanon dışı değildir — Yaşam'ın laboratuvarında gerçekten olurlar. Ama kuralları keyfî olduğu için anlatı özgürlüğü sınırsızdır.\n\nBu, evrenin kendi kendine verdiği bir izindir: kanona uymayan bir fikir çıkarsa, Yaşam bir baloncuk daha yaratmıştır ve hikâye kanonu bozmadan var olur.\n\nBaloncuk evrenlerdeki canlıların ruhu yoktur, cenneti yoktur — bu yönden gerçek evrenlerin canlılarından ayrılırlar.",
       "gizli": null
     },
     {
@@ -963,7 +990,7 @@
       "bolum": "Tömye",
       "baslik": "Şehirler ve Yerleşim",
       "ozet": "Neot kıtasında üç şehir vardır: Blero, Yegim ve Oseg.",
-      "metin": "Blero — en büyük şehir. Tarı, Feil ve genç Kaelan'ın şehri; Tömye Kütüphanesi buradadır.\n\nYegim — Saek ile Kyldo Zarın'ın yaşadığı şehir. Saek'in laboratuvarı, kiralık katil çevresi ve Oyunbozan döneminin cinayetleri buradadır.\n\nOseg — üçüncü şehir. Bazı hikâyeler burada geçecek; yalnızca coğrafi doldurma değil, kullanılacak bir mekân.\n\nBlero'nun \"deniz aşırı\" sayılmasının özel bir sebebi yoktur; diğer şehirlerle arasında buz kütlesi bulunmaz, yani aslında onlardan buzla ayrılmaz. Üç büyük şehrin dışında iki yerleşimin daha adı bilinir: Etaku ve Tesru. İkisi de Blero, Yegim ve Oseg kadar büyük değildir; hikâyenin ana sahnesi değiller, ama Tömye haritasında yerleri bellidir. Bunların dışında hâlâ adlandırılmamış küçük yerleşimler de vardır.\n\nSistemde ayrıca Ax-23 ve Ax-24 adlı iki gezegen daha vardır. Ax-24'te dördüncü kuzen Pileg yaşar; Kyldoların oralarda kurduğu medeniyetler de vardır — hikâyede henüz keşfedilmemiş olsalar da boş değildirler.\n\nPara birimi Egca'dır; kütüphanede kitap, Yegim'de iş Egca ile döner.",
+      "metin": "Blero — en büyük şehir. Tarı, Feil ve genç Kaelan'ın şehri; Tömye Kütüphanesi buradadır.\n\nYegim — Saek ile Kyldo Zarın'ın yaşadığı şehir. Saek'in laboratuvarı, kiralık katil çevresi ve Oyunbozan döneminin cinayetleri buradadır.\n\nOseg — üçüncü şehir. Bazı hikâyeler burada geçecek; yalnızca coğrafi doldurma değil, kullanılacak bir mekân.\n\nBlero'nun \"deniz aşırı\" sayılmasının özel bir sebebi yoktur; diğer şehirlerle arasında buz kütlesi bulunmaz, yani aslında onlardan buzla ayrılmaz. Üç büyük şehrin dışında iki yerleşimin daha adı bilinir: Etaku ve Tesru. İkisi de Blero, Yegim ve Oseg kadar büyük değildir; hikâyenin ana sahnesi değiller, ama Tömye haritasında yerleri bellidir. Bunların dışında hâlâ adlandırılmamış küçük yerleşimler de vardır.\n\nSistemde ayrıca Ax-23 ve Ax-24 adlı iki gezegen daha vardır. Ax-24'te dördüncü kuzen Pileg yaşar; Kyldoların oralarda kurduğu medeniyetler de vardır — hikâyede henüz keşfedilmemiş olsalar da boş değildirler.\n\nPara birimi Egca'dır; kütüphanede kitap, Yegim'de iş Egca ile döner.\n\nBlero şehir içi ulaşımında yürüme ve bisiklet benzeri bireysel araçlar çoğunluktadır.",
       "gizli": null
     },
     {
@@ -1168,7 +1195,7 @@
           "katmanAd": "Kitap",
           "baslik": "Yenilgi ve Taşın Yolculuğu",
           "dogrulama": "b6b468da4ae6fb097dedf68c5d498427d4d904b0e797ccecd71bd972d16b6e05",
-          "metin": "Gri'yi Yaşam ve Yejen birlikte yendiler; öldürücü darbeyi Yaşam vurdu. Yejen tek başına yenecek güçte değildi ve bunu biliyordu — bu yüzden intikamını yıllarca alamadı. Yaşam'ı bulup birlikte güçlendiler, birlikte gittiler, birlikte yendiler.\n\nGri'nin taşı, Beyaz Taşların doğal yeteneğiyle kendi başına Tömye Kütüphanesi'ne geldi. Kimse taşımadı. Gri'nin bilinci hâlâ içindeydi ve gidecek bir yer aradı. Sonra Tarı öldü. Ve taş onu buldu."
+          "metin": "Gri'yi Yaşam ve Yejen birlikte yendiler; öldürücü darbeyi Yaşam vurdu. Yejen tek başına yenecek güçte değildi ve bunu biliyordu — bu yüzden intikamını yıllarca alamadı. Yaşam'ı bulup birlikte güçlendiler, birlikte gittiler, birlikte yendiler.\n\nGri'nin taşı, Beyaz Taşların doğal yeteneğiyle kendi başına Tömye Kütüphanesi'ne geldi. Kimse taşımadı. Gri'nin bilinci hâlâ içindeydi ve gidecek bir yer aradı. Sonra Tarı öldü. Ve taş onu buldu.\n\nGri'nin hikâyesi gerçekten yaşandı. Ancak ilk Evrengezeri öldürdüğünde Gri'nin Beyaz Taşı rastgele bir yere gönderildi; taş sonunda Tömye Kütüphanesi'ne ulaştı ve kendi zaman çizgisini bozmadan düzeltmeye çalıştı. Bu müdahale yalnızca E25'in zaman çizgisini değiştirdi. E25 için ayrı bir zaman dalı oluştu; Yejen ve Feil bu eski zaman çizgisini hatırlar, başka hiç kimse hatırlamaz. Diğer evrenlerdeki sonuçlar değişmedi."
         }
       ],
       "evrenler": [
@@ -1188,7 +1215,7 @@
           "katmanAd": "Kitap",
           "baslik": "Tarı'nın Bağlanması ve Kurtuluşu",
           "dogrulama": "b6b468da4ae6fb097dedf68c5d498427d4d904b0e797ccecd71bd972d16b6e05",
-          "metin": "Gri, Tarı öldükten sonra onun ruhunu kendi taşına bağladı; Tarı'nın hayalleri böylece fiziksel canavarlara dönüştü. Ama Tarı'nın deliliği Gri'nin eseri değildir — tamamen kendi zihninin ürünüydü. Gri hiçbir şeyi tetiklemedi; sadece geldi ve arkada kalanı kullandı. Bu yüzden roman psikolojiktir, oyun doğaüstüdür; aralarındaki köprü Gri'nin taşıdır.\n\nGri, Tarı'yı bağlayabildi ama Afor'u bağlayamadı — çünkü bağlama yalnızca ölü bir ruh üzerinde işler. Afor'a karşı Gri'nin elinde yalnızca fısıltı ve telkin kaldı.\n\nDelilik 2'nin sonunda Afor, Gri'nin taşını Evrengezer evrenine götürüp bıraktı. Gri orada Tarı'nın ruhunu serbest bıraktı; ama yabancı bir evrende serbest kaldığı için bir protokol karışıklığı yaşandı ve Tarı, kendi evreninin cennetine girdi. Kurtuluşu bir kahramanlıkla değil, bürokratik bir boşlukla geldi. Afor oradan daha dost canlısı, dolu bir başka taşla döndü."
+          "metin": "Gri, Tarı öldükten sonra onun ruhunu kendi taşına bağladı; Tarı'nın hayalleri böylece fiziksel canavarlara dönüştü. Ama Tarı'nın deliliği Gri'nin eseri değildir — tamamen kendi zihninin ürünüydü. Gri hiçbir şeyi tetiklemedi; sadece geldi ve arkada kalanı kullandı. Bu yüzden roman psikolojiktir, oyun doğaüstüdür; aralarındaki köprü Gri'nin taşıdır.\n\nGri, Tarı'yı bağlayabildi ama Afor'u bağlayamadı — çünkü bağlama yalnızca ölü bir ruh üzerinde işler. Afor'a karşı Gri'nin elinde yalnızca fısıltı ve telkin kaldı.\n\nDelilik 2'nin sonunda Afor, Gri'nin taşını Evrengezer evrenine götürüp bıraktı. Gri orada Tarı'nın ruhunu serbest bıraktı; ama yabancı bir evrende serbest kaldığı için bir protokol karışıklığı yaşandı ve Tarı, kendi evreninin cennetine girdi. Kurtuluşu bir kahramanlıkla değil, bürokratik bir boşlukla geldi. Afor oradan daha dost canlısı, dolu bir başka taşla döndü.\n\nGri oldukça güçlü olduğu için kendisini 554 yıl ilerisine sabitlemişti; Afor oyunun sonunda onu yendiğinde Gri'nin evrenine ve o 554 yıl ilerideki zamana düştü. Afor'un elindeki yeni dost taş daha güçsüz olmasına rağmen Afor kendi zamanına ve kütüphanesine dönebildi; çünkü Delilik 2 olayları sırasında Gri'nin taşıyla birkaç kez evren gezdiği için kendi zamanına odaklanmayı öğrenmişti. Dost taş, E25'in 554 yıl ilerisinden alınmıştır."
         }
       ]
     },
@@ -1260,8 +1287,16 @@
       "bolum": "Kütüphane",
       "baslik": "Büyük Tömye Kütüphanesi",
       "ozet": "Blero'nun merkezî mahallelerinden birinde, on katlı bir bina. Ama yalnızca ilk katı kullanılır.",
-      "metin": "Diğer dokuz kat boş durur — hem masraftan kaçınmak için hem de ziyaretçi azlığından.\n\nGelir modeli kitap satmak değil, kiralamaktır. Kitabını geciktiren unutkan müşterilerden faiz alınır; kütüphanenin ayakta kalmasını sağlayan şey büyük ölçüde bu gecikmelerdir.\n\nGizli oda bir duvarın arkasındadır. Bulunması için duvarın kırılması gerekir ve ortaya ek bir oda çıkar. Kimin yaptığı ve içinde ne olduğu ayrı bir kayıttadır.",
-      "gizli": null
+      "metin": "On katlı binanın yalnızca 1. katı aktif olarak kullanılır. 2. katta yönetici odası bulunur; 3–10. katlar günümüzde tamamen boştur — eskiden bu katlarda da raflar ve kitaplar vardı. Üst katların boş durması hem masraftan kaçınmak için hem de ziyaretçi azlığındandır.\n\nGelir modeli kitap satmak değil, kiralamaktır. Kitabını geciktiren unutkan müşterilerden faiz alınır; kütüphanenin ayakta kalmasını sağlayan şey büyük ölçüde bu gecikmelerdir. Tömye'de kitapları yayıncılar kendileri basar; Büyük Tömye Kütüphanesi kitaplarını yayıncılarla anlaşarak elde eder. Kütüphane herhangi bir kuruma bağlı değildir; yalnızca kurulduktan sonra Tömye Kütüphane Birliği'nden onay almıştır.\n\nGizli oda bir duvarın arkasındadır. Bulunması için duvarın kırılması gerekir ve ortaya ek bir oda çıkar. Kimin yaptığı ve içinde ne olduğu ayrı bir kayıttadır.",
+      "gizli": [
+        {
+          "katman": "son",
+          "katmanAd": "Son",
+          "baslik": "Tarı'dan Sonra",
+          "dogrulama": "0733e674685d46d5035bc3846facefda5ac0e5d17c3b33def130f4dc40d17a81",
+          "metin": "Tarı'nın ölümünün ardından kütüphane 1 ay boyunca kapalı kalmış, yeniden açıldıktan sonra bile halkın kütüphaneye yaklaşımı değişmiş ve ziyaretçi sayısı eskiye kıyasla 10 kat azalmıştır."
+        }
+      ]
     },
     {
       "id": "motif25",
@@ -1540,7 +1575,7 @@
       "bolum": "Tömye",
       "baslik": "Tömye Yönetimi, Hukuk ve Eğitim",
       "ozet": "Tek ülke, altı şehir, yirmi dört temsilci ve dokuz yaşında başlayan üç kademeli eğitim.",
-      "metin": "Tömye tek bir ülkedir ve gezegendeki 6 şehrin her birinden 4 temsilci seçilir (toplam 24 kişi). Her şehrin 1. seçileni arasından biri ülkenin yöneticisi seçilir; kalan 23 kişi Oseg şehrindeki Tömye Meclisi'ni oluşturur. Blero'da yerel yönetim ve polis vardır; cinayet/kaybolma vakalarında bağımsız dedektiflerle çalışılır.\n\nEğitim 9 yaşında başlar: 1. düzey (9–16 yaş) 8 yıllık genel eğitim; 2. düzey (17–20 yaş) mesleğe hazırlık; 3. düzey (20+ yaş) üniversite ve meslek öğrenimidir. Burslar yalnızca yoksul ve başarılı öğrencilere verilir.",
+      "metin": "Tömye tek bir ülkedir ve gezegendeki 6 şehrin her birinden 4 temsilci seçilir (toplam 24 kişi). Her şehrin 1. seçileni arasından biri ülkenin yöneticisi seçilir; kalan 23 kişi Oseg şehrindeki Tömye Meclisi'ni oluşturur. Blero'da yerel yönetim ve polis vardır; cinayet/kaybolma vakalarında bağımsız dedektiflerle çalışılır.\n\nEğitim 9 yaşında başlar: 1. düzey (9–16 yaş) 8 yıllık genel eğitim; 2. düzey (17–20 yaş) mesleğe hazırlık; 3. düzey (20+ yaş) üniversite ve meslek öğrenimidir. Burslar yalnızca yoksul ve başarılı öğrencilere verilir.\n\nMahkeme kanıtları inceler: sanığın aksini kanıtlayan bir bulgu yoksa hapseder, varsa bekletip kanıt aramaya devam eder. Hapishanede mahkûmlara bilerek herkese kötü davranılır. Tömye tek bir ülke olduğu için sürgün sistemi yoktur.",
       "gizli": null
     },
     {
@@ -1630,7 +1665,7 @@
           "katmanAd": "Son",
           "baslik": "E25’in Zaman Dalı Düzeltmesi",
           "dogrulama": "0733e674685d46d5035bc3846facefda5ac0e5d17c3b33def130f4dc40d17a81",
-          "metin": "Finalden çok önce Yejen, Feil’in E25’in Lebgası olarak Gri’nin saldırılarını doğrudan hissettiğini bildiği için onu Gri’nin yaptıklarını zaman çizgisinden geri almaya zorladı. Feil bu müdahaleyi yaptı ve E25’in zaman dalı kurtuldu; bu eski zaman çizgisini yalnızca Yejen ve Feil hatırlar. Tanrılar Savaşı ise daha sonra E25 dahil bütün evrenlere yönelen ayrı bir saldırıdır."
+          "metin": "Gri ilk Evrengezeri öldürdüğünde kendi Beyaz Taşı rastgele bir yere gönderildi; taş sonunda Tömye Kütüphanesi'ne ulaştı ve kendi zaman çizgisini bozmadan düzeltmeye çalıştı. Bu müdahale yalnızca E25'in zaman çizgisini değiştirdi.\n\nFinalden çok önce Yejen, Feil’in E25’in Lebgası olarak Gri’nin saldırılarını doğrudan hissettiğini bildiği için onu Gri’nin yaptıklarını zaman çizgisinden geri almaya zorladı. Feil bu müdahaleyi yaptı ve E25’in zaman dalı kurtuldu; bu eski zaman çizgisini yalnızca Yejen ve Feil hatırlar. Tanrılar Savaşı ise daha sonra E25 dahil bütün evrenlere yönelen ayrı bir saldırıdır."
         }
       ],
       "evrenler": [
@@ -1728,7 +1763,7 @@
     ],
     "epokDunya": "2000-01-01",
     "epokYil": 1,
-    "not": "Yıl sayımı Gırı türünden kurtuluştan başlar — Kyldoların Gırı egemenliğinden kurtulduğu andan. Gerçek dünya tarihine kesin bir karşılık henüz verilmedi. Şimdilik 1 Leg 1 = 1 Ocak 2000 kabul edildi.",
+    "not": "Yıl sayımı Gırı türünden kurtuluştan başlar — Kyldoların Gırı egemenliğinden kurtulduğu andan. Gerçek dünya tarihine kesin bir karşılık henüz verilmedi. Şimdilik 1 Leg 1 = 1 Ocak 2000 kabul edildi.\n\nGün 12,5 saat gündüz + 12,5 saat akşam/gece olarak ikiye bölünür; dilim adları henüz belirlenmedi.",
     "rakamlar": [
       "Neo",
       "Vot",
@@ -3371,7 +3406,7 @@
       "no": 1,
       "cag": "Öncesi",
       "baslik": "Yokluk",
-      "metin": "Tanrı; İlk Lebga'nın yaratılması; evrenlerin yaratılışı; 24. evren."
+      "metin": "Tanrı; İlk Lebga'nın yaratılması; 24'ten önceki 23 evren; 24. evren."
     },
     {
       "no": 2,
@@ -3915,7 +3950,7 @@
     },
     {
       "terim": "Yansıma Tanrı",
-      "tanim": "Gerçek TANRI'nın bu evrendeki yansıması. Gücü yalnızca Tentiforverse sınırları içinde geçerlidir."
+      "tanim": "Gerçek TANRI'nın bu evrendeki yansıması. Gücü yalnızca Tentiforverse sınırları içinde geçerlidir. Yaratımın ardından yarı zamanlı bir Evrengezer'e dönüşmüştür."
     },
     {
       "terim": "Evrengezer",
@@ -3935,7 +3970,7 @@
     },
     {
       "terim": "Baloncuk evren",
-      "tanim": "Bir Evrengezerin kendi deney evreninde yarattığı, kurallarını kendisinin koyduğu küçük evren.",
+      "tanim": "Bir Evrengezerin kendi deney evreninde yarattığı, kurallarını kendisinin koyduğu küçük evren. İçindeki canlıların ruhu ve cenneti yoktur.",
       "evrenler": [
         "tomye",
         "e25"
@@ -3955,7 +3990,7 @@
     },
     {
       "terim": "Dördüncü boyut",
-      "tanim": "Evrenler arası geçişin gerçekleştiği katman. Bedenden uzun süre ayrı kalan ruh taşının içine girer; taş görünmez, duvar geçirgen bir araca dönüşür ve ruhu boyutlar arasında taşır.",
+      "tanim": "Ruh 4, Evren 3 boyutludur. Dördüncü boyut evrenler arası geçişin gerçekleştiği katmandır. Bedenden ayrı kalan ruh taşının içine girer; taş görünmez, duvar geçirgen bir araca dönüşür ve ruhu boyutlar arasında taşır.",
       "evrenler": [
         "tomye",
         "e25"
@@ -3963,7 +3998,7 @@
     },
     {
       "terim": "Lebga",
-      "tanim": "Tanrı'nın yoklukta yarattığı ilk varlık — hayalinde görmedi, kendisi var etti. Her evrenin tek bir Lebga'sı vardır; bu evrenin Lebga'sı L25'tir."
+      "tanim": "Mitolojide üç anlamı vardır: yaratılmış, klon ve koruyucu. İlk Lebga Tanrı'nın yoklukta yarattığı bedensiz ruhtur; koruyucu Lebgalar ise evrenleriyle birebir olan yaşayan kişilerdir (L25 E24'te, Feil E25'te)."
     },
     {
       "terim": "Sabıka",
@@ -4064,6 +4099,18 @@
     {
       "terim": "Protokol meleği",
       "tanim": "Cennet olsun olmasın her evrende bulunan ve sistemin işlemediği durumlarda devreye giren güvenlik mekanizması."
+    },
+    {
+      "terim": "Melez Evrengezer",
+      "tanim": "Yalnızca ruh + taş olarak gezen Evrengezer. Bedenini yanında götürmez; ölümsüz değildir. Sabıka üçlüsü melezdir.",
+      "evrenler": [
+        "tomye",
+        "e25"
+      ]
+    },
+    {
+      "terim": "Tömye Kütüphane Birliği",
+      "tanim": "Büyük Tömye Kütüphanesi'nin kurulduktan sonra onay aldığı birlik. Kütüphane başka bir kuruma bağlı değildir."
     }
   ],
   "yankilar": [
@@ -6943,7 +6990,7 @@
     },
     "UD": {
       "ad": "Uzaylı Deneyleri",
-      "aciklama": "Yaşam'ın baloncuk evrenlerinde geçer. Her birinin kendi rastgele kuralı ve başka bir evrenden getirilmiş bir yabancı öğesi vardır. Oradaki canlılar gerçektir ve yabancı öğeyi kendi dünyalarının doğal parçası sanırlar. UD yapımları kanon dışı değildir — Yaşam'ın laboratuvarında gerçekten olurlar."
+      "aciklama": "Yaşam'ın baloncuk evrenlerinde geçer. Her birinin kendi rastgele kuralı ve başka bir evrenden getirilmiş bir yabancı öğesi vardır. Oradaki canlılar gerçektir ve yabancı öğeyi kendi dünyalarının doğal parçası sanırlar. UD yapımları kanon dışı değildir — Yaşam'ın laboratuvarında gerçekten olurlar.\n\nBaloncuk evrenlerdeki canlıların ruhu yoktur, cenneti yoktur."
     }
   },
   "kayip": {
