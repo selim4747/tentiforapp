@@ -113,10 +113,10 @@ try {
   await page.locator('#tf61-kisiler').fill('Ada');
   await page.locator('#tf61-kurallar').fill('İlk kural');
   await page.locator('#tf61-wizard-form button[type="submit"]').click();
-  await page.waitForFunction(() => location.hash.startsWith('#/ev/benim/'));
+  await page.waitForFunction(() => location.pathname.startsWith('/evren/benim/'));
   await page.waitForSelector('#evrenSayfa');
   const starterState = await page.evaluate(() => {
-    const id = decodeURIComponent(location.hash.split('/').pop());
+    const id = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop());
     const item = window.fanEserlerim().find((x) => x.id === id);
     return { people: item.kisiler.map((x) => x.ad), rules: item.kurallar.map((x) => x.ad), customFields: item.ozelAlanlar.map((x) => x.ad), mapPlaces: item.harita.yerler.length };
   });
@@ -145,7 +145,7 @@ try {
   await page.locator('#evrenSayfa .evr-kurucu [data-fan-alan="kurallar.0.tur"]').fill('anı-zamanı');
   await page.waitForTimeout(650);
   const saved = await page.evaluate(() => {
-    const id = decodeURIComponent(location.hash.split('/').pop());
+    const id = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop());
     const item = window.fanEserlerim().find((x) => x.id === id);
     return { ruleType: item.kurallar[0].tur, field: item.ozelAlanlar.find((x) => x.ad === 'Işık düzeni') };
   });

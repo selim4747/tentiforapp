@@ -210,6 +210,9 @@ const oldUniverseBoot = 'if(evrenDugmesiKur(),rota().indexOf("#/ev/")===0)';
 const newUniverseBoot = 'if(evrenDugmesiKur(),rota()==="#/evren/e126"||rota().indexOf("#/ev/")===0)';
 if (universeBundle.includes(oldUniverseBoot)) universeBundle = universeBundle.replace(oldUniverseBoot, newUniverseBoot);
 else if (!universeBundle.includes(newUniverseBoot)) throw new Error('paket-2.js E126 cold-route bootstrap guard bulunamadı; paket üretimi durduruldu.');
+if (!universeSource.includes('document.addEventListener("tf-veri-hazir",evrenAdresiAc)') || !universeBundle.includes('document.addEventListener("tf-veri-hazir",evrenAdresiAc)')) {
+  throw new Error('Universe route boot must reopen after data readiness in source and paket-2.js.');
+}
 const customFieldSource = fs.readFileSync(path.join(ROOT_DIR, 'js/studio/40-fan-atolye.js'), 'utf8');
 const customFieldSourceLabel = 'ad:"Özel alanlar · kendi alanların"';
 const customFieldBundleLabel = 'ad:"Kendi alanların"';
@@ -242,6 +245,17 @@ const newFanAdd = 'u.alanlar.forEach(function(s){c[s[0]]=""}),["kisiler","yerler
 if (!customFieldSource.includes(newFanAdd)) throw new Error('Fan entity creation source is not synchronized; package generation stopped.');
 if (universeBundle.includes(oldFanAdd)) universeBundle = universeBundle.replace(oldFanAdd, newFanAdd);
 else if (!universeBundle.includes(newFanAdd)) throw new Error('paket-2.js fan entity add handler is not synchronized; package generation stopped.');
+const tabNavStartPaket2 = '/* TentiFor 4 Sekmeli Gezinme (v6.3.0) */';
+const tabNavEndPaket2 = '(function tfFanSadelestir()';
+const navigationSourceForTabs = fs.readFileSync(path.join(ROOT_DIR, 'js/arayuz/18-gezinme.js'), 'utf8');
+if (navigationSourceForTabs.includes(tabNavStartPaket2) && navigationSourceForTabs.includes(tabNavEndPaket2) && universeBundle.includes(tabNavStartPaket2)) {
+  const sourceTab = navigationSourceForTabs.slice(navigationSourceForTabs.indexOf(tabNavStartPaket2), navigationSourceForTabs.indexOf(tabNavEndPaket2));
+  const bundleTabStart = universeBundle.indexOf(tabNavStartPaket2);
+  const bundleTabClose = universeBundle.indexOf('})();', bundleTabStart);
+  if (bundleTabStart >= 0 && bundleTabClose > bundleTabStart) {
+    universeBundle = universeBundle.slice(0, bundleTabStart) + sourceTab.trimEnd() + '\n\n' + universeBundle.slice(bundleTabClose + 5).replace(/^\n+/, '');
+  }
+}
 fs.writeFileSync(universeBundlePath, universeBundle, 'utf8');
 const homepageSource = fs.readFileSync(path.join(ROOT_DIR, 'js/engine/85-e25-ana-sayfa-evrenler.js'), 'utf8');
 const homepageBundlePath = path.join(ROOT_DIR, 'js/paket-4.js');
@@ -506,6 +520,16 @@ if (routeBundle.includes(kanonStart)) {
 routeBundle = replaceSourceRange(routeBundle, lockSource, 'function bolumErisimi(i)', 'const KANON_DISI_EVRENLER=', 'function bolumErisimi(i)', 'const KANON_DISI_EVRENLER=', 'page lock gate');
 routeBundle = replaceSourceRange(routeBundle, walletSource, 'function kilitAcik(n)', 'function cuzdanGoster()', 'function kilitAcik(n)', 'function cuzdanGoster()', 'product lock gate');
 routeBundle = replaceSourceRange(routeBundle, adminSource, 'const YONETICI_ANAHTAR=', 'function katmanListesi()', 'const YONETICI_ANAHTAR=', 'function katmanListesi()', 'admin session persistence');
+const tabNavStart = '/* TentiFor 4 Sekmeli Gezinme (v6.3.0) */';
+const tabNavEnd = '(function tfFanSadelestir()';
+if (navigationSource.includes(tabNavStart) && navigationSource.includes(tabNavEnd) && routeBundle.includes(tabNavStart)) {
+  const sourceTab = navigationSource.slice(navigationSource.indexOf(tabNavStart), navigationSource.indexOf(tabNavEnd));
+  const bundleTabStart = routeBundle.indexOf(tabNavStart);
+  const bundleTabClose = routeBundle.indexOf('})();', bundleTabStart);
+  if (bundleTabStart >= 0 && bundleTabClose > bundleTabStart) {
+    routeBundle = routeBundle.slice(0, bundleTabStart) + sourceTab.trimEnd() + '\n\n' + routeBundle.slice(bundleTabClose + 5).replace(/^\n+/, '');
+  }
+}
 fs.writeFileSync(routeBundlePath, routeBundle, 'utf8');
 const hashGirdileri = [
   'index.html', 'manifest.webmanifest', 'package.json', 'veri.json',
@@ -727,13 +751,13 @@ const seoIndex = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 const excludedUnopenableWorldSlugs = new Set(['deneme']);
 const seoRouteAllowed = (item) => !(item && item.tur === 'evren' && excludedUnopenableWorldSlugs.has(String(item.slug || '').toLowerCase()));
 const staticSeoPages = [
-  { tur: 'sayfa', path: '/tomye/', title: 'Tömye — TentiFor', description: 'Tömye evreni ve Tentiforverse arşiv içerikleri.' },
+  { tur: 'sayfa', path: '/e24/', title: 'E24 — TentiFor', description: 'E24 varsayılan evren arşivi: karakterler, harita ve okuma içerikleri.' },
   { tur: 'sayfa', path: '/fan/', title: 'Fan evrenleri — TentiFor', description: 'TentiFor’te yayınlanmış fan evrenleri ve hikâyeler.' },
   { tur: 'sayfa', path: '/oyunlar/', title: 'Oyunlar — TentiFor', description: 'TentiFor oyunları ve yarışları.' },
   { tur: 'sayfa', path: '/atolye/', title: 'Atölye — TentiFor', description: 'TentiFor evren ve hikâye atölyesi.' },
   { tur: 'sayfa', path: '/yonetici/', title: 'Yönetici paneli — TentiFor', description: 'TentiFor yönetici paneli ve evren yönetim araçları.' },
   { tur: 'sayfa', path: '/okuma/', title: 'Okuma — TentiFor', description: 'TentiFor okuma alanı ve okuma rotaları.' },
-  { tur: 'evren', slug: 'e24', baslik: veri.kanonEvrenleri?.e24?.ad || 'E24', ozet: typeof veri.kanonEvrenleri?.e24?.ozet === 'string' ? veri.kanonEvrenleri.e24.ozet : '' },
+  { tur: 'evren', slug: 'e24', baslik: 'E24', ozet: 'E24, evren seçilmeden gezinirken kullanılan varsayılan evrendir. Karakterler, harita ve okuma içerikleri bu evrene bağlıdır.' },
   { tur: 'evren', slug: 'ax24', baslik: veri.kanonEvrenleri?.ax24?.ad || 'Ax-24', ozet: typeof veri.kanonEvrenleri?.ax24?.ozet === 'string' ? veri.kanonEvrenleri.ax24.ozet : '' },
   { tur: 'evren', slug: 'e25', baslik: veri.kanonEvrenleri?.e25?.ad || 'E25', ozet: typeof veri.kanonEvrenleri?.e25?.ozet === 'string' ? veri.kanonEvrenleri.e25.ozet : '' },
   { tur: 'evren', slug: 'e99', baslik: veri.e99?.ad || 'E99', ozet: typeof veri.e99?.ozet === 'string' ? veri.e99.ozet : '' },
@@ -741,11 +765,12 @@ const staticSeoPages = [
 ].filter(seoRouteAllowed);
 const appRoutes = [
   { path: '/sen/', title: 'Sen — TentiFor', description: 'TentiFor kullanıcı alanı, arşivci kartı, defter ve ayarlar.' },
-  { path: '/arsiv/', title: 'Ana sayfa — TentiFor', description: 'Tentiforverse arşiv ana sayfası ve karakterler.' },
+  { path: '/arsiv/', title: 'Ana sayfa — TentiFor', description: 'Kurgu evrenlerini keşfet, oku, oyna veya kendi evrenini kur.' },
   { path: '/moderasyon/', title: 'Moderasyon — TentiFor', description: 'TentiFor moderasyon paneli. Erişim için moderatör kodu gerekir.' },
   { path: '/baglar/', title: 'Bağlar — TentiFor', description: 'TentiFor bağlar, aile ağacı ve ilişki ağı.' },
   { path: '/dunya/', title: 'Dünya — TentiFor', description: 'TentiFor dünya haritası ve zaman çizelgesi.' },
-  { path: '/harita/', title: 'Harita — TentiFor', description: 'Tömye ve Ax-24 gezegen haritalarını keşfet.' },
+  { path: '/harita/', title: 'Harita — TentiFor', description: 'E24 ve Ax-24 gezegen haritalarını keşfet.' },
+  { path: '/e24/', title: 'E24 — TentiFor', description: 'E24 varsayılan evren arşivi.' },
   { path: '/belgeler/', title: 'Belgeler — TentiFor', description: 'TentiFor mektuplar, alıntılar ve belgeler.' },
   { path: '/testler/', title: 'Testler — TentiFor', description: 'TentiFor karakter ve kimlik testleri.' },
   { path: '/araclar/', title: 'Araçlar — TentiFor', description: 'TentiFor isim sistemi, yazılar ve araçlar.' },
@@ -836,6 +861,45 @@ if (fs.existsSync(wwwDir)) {
 }
 if (fs.existsSync(path.join(distDir, 'sitemap.xml'))) {
   fs.copyFileSync(path.join(distDir, 'sitemap.xml'), path.join(ROOT_DIR, 'sitemap.xml'));
+}
+// Eski /tomye/ snapshot'ları ve artık üretilmeyen /u/* profilleri indexlenmesin.
+const tomyeRedirectHtml = `<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>E24 — TentiFor</title>
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://tentifor.com/e24/">
+<meta http-equiv="refresh" content="0; url=/e24/">
+<script>location.replace('/e24/' + location.search);</script>
+</head>
+<body>
+<p><a href="/e24/">E24 sayfasına git</a></p>
+</body>
+</html>
+`;
+for (const root of [ROOT_DIR, distDir, wwwDir]) {
+  if (!root || !fs.existsSync(root)) continue;
+  for (const rel of ['tomye/index.html', 'tomye.html']) {
+    const target = path.join(root, rel);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, tomyeRedirectHtml, 'utf8');
+  }
+  const profileRoot = path.join(root, 'u');
+  if (!fs.existsSync(profileRoot)) continue;
+  for (const file of fs.readdirSync(profileRoot, { recursive: true })) {
+    if (typeof file !== 'string' || !file.endsWith('.html')) continue;
+    const full = path.join(profileRoot, file);
+    if (!fs.statSync(full).isFile()) continue;
+    const html = fs.readFileSync(full, 'utf8');
+    const next = html
+      .replace(/<meta\s+name=["']robots["']\s+content=["'][^"']*["']\s*>/i, '<meta name="robots" content="noindex, follow">')
+      .replace(/<meta\s+content=["'][^"']*["']\s+name=["']robots["']\s*>/i, '<meta name="robots" content="noindex, follow">');
+    if (next !== html) fs.writeFileSync(full, next, 'utf8');
+    else if (!/noindex,\s*follow/i.test(html)) {
+      fs.writeFileSync(full, html.replace('</head>', '  <meta name="robots" content="noindex, follow">\n</head>'), 'utf8');
+    }
+  }
 }
 
 function deduplicateCriticalFonts(html) {

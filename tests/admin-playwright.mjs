@@ -64,7 +64,7 @@ try {
   assert.equal(await page.evaluate(() => sessionStorage.getItem('tentiforapp_yonetici')), null, 'the admin code is no longer tab-scoped');
   await otherTab.waitForSelector('[data-y-sekme="karakterler"]', { timeout: 15000 });
   assert.equal(await otherTab.locator('#yGiris').count(), 0, 'login is synchronized to an already-open tab');
-  await page.goto(`${baseURL}/#/yonetici`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${baseURL}/yonetici/`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('[data-y-sekme="karakterler"]', { timeout: 15000 });
   assert.equal(await page.locator('#yGiris').count(), 0, 'hash-based admin startup restores the same-tab session');
   assert.equal(await page.evaluate(() => rota()), '#/yonetici');

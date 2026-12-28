@@ -1,7 +1,7 @@
 {
   "name": "tentiforapp",
   "version": "6.6.3",
-  "description": "TentiFor — Tentiforverse Arşivi",
+  "description": "TentiFor — kurgu evrenleri platformu",
   "type": "module",
   "main": "server.js",
   "scripts": {

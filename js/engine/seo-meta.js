@@ -58,7 +58,7 @@
     return node;
   }
   function setMeta(data) {
-    document.title = safeText(data.title, 100) || 'TentiFor — Tentiforverse Arşivi';
+    document.title = safeText(data.title, 100) || 'TentiFor — Kurgu Evrenleri Keşfet, Oku, Oyna ve Kur';
     var description = ensureMeta('meta[name="description"]', { name: 'description' });
     description.setAttribute('content', safeText(data.description, 180));
     var robots = ensureMeta('meta[name="robots"]', { name: 'robots' });
@@ -183,7 +183,7 @@
     panel.setAttribute('aria-labelledby', 'tf639ReadPathTitle');
     var close = document.createElement('button'); close.type = 'button'; close.className = 'dugme dugme-sade';
     close.textContent = 'Kapat'; close.setAttribute('aria-label', 'Okuma yolunu kapat');
-    close.addEventListener('click', function () { history.length > 1 ? history.back() : (location.hash = '#/okuma'); });
+    close.addEventListener('click', function () { history.length > 1 ? history.back() : (typeof rotaGit === 'function' ? rotaGit('#/okuma') : history.pushState({}, '', '/okuma/')); });
     var label = document.createElement('p'); label.className = 'tf639-seo-kind'; label.textContent = 'Herkese açık okuma yolu';
     var title = document.createElement('h1'); title.id = 'tf639ReadPathTitle'; title.textContent = safeText(item.baslik || 'Okuma yolu', 120);
     var byline = document.createElement('p'); byline.className = 'tf639-seo-author'; byline.textContent = 'Yazar: ' + meta.author;
@@ -242,7 +242,9 @@
     });
     var type = ''; var id = ''; var path = '';
     if (route[0] === 'u' && route[1]) { type = 'profil'; id = route[1].toLowerCase(); path = pathFor(type, id); }
+    else if (route[0] === 'evren' && route[1]) { type = 'evren'; id = route[1].normalize('NFC'); path = pathFor(type, id); }
     else if (route[0] === 'ev' && route[1] === 'fan' && route[2]) { type = 'evren'; id = route[2].normalize('NFC'); path = pathFor(type, id); }
+    else if (route[0] === 'ev' && route[1] && route[1] !== 'site' && route[1] !== 'benim' && route[1] !== 'acilan') { type = 'evren'; id = route[1].normalize('NFC'); path = pathFor(type, id); }
     else if (route[0] === 'okuma-yolu' && route[1]) { type = 'okuma'; id = route[1].toLowerCase(); path = pathFor(type, id); }
     else if (route[0] === 'ev' && route[1] === 'site' && ['e25', 'e99'].includes(String(route[2] || '').toLowerCase())) {
       var staticId = String(route[2]).toLowerCase();
@@ -273,7 +275,7 @@
       var meta = item && item.tur === type ? metadata(item, path) : null;
       if (!item || !meta) { setMeta({ path: path, title: 'İçerik bulunamadı — TentiFor', description: 'Bu profil veya içerik herkese açık değil.', public: false }); return; }
       document.querySelector('[data-public-seo-error]')?.remove();
-      setMeta({ ...meta, public: true });
+      setMeta({ ...meta, public: type !== 'profil' });
       if (type === 'profil') { if (mountProfileCard(item, meta)) unhideApp(); }
       else if (type === 'evren') { if (mountUniverseCard(item, meta)) unhideApp(); }
       else { showReadPath(item, meta); unhideApp(); }
@@ -313,7 +315,7 @@
     ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.font = '25px Arial, sans-serif';
     wrappedLines(ctx, safeText(button.dataset.description, 180), 82, 458, 1036, 36, 3);
     ctx.fillStyle = '#fff'; ctx.font = '700 24px Arial, sans-serif'; ctx.fillText('TentiFor', 82, 586);
-    ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.font = '20px Arial, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('Tentiforverse Arşivi', 1118, 586); ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.font = '20px Arial, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('Kurgu evrenleri', 1118, 586); ctx.textAlign = 'left';
     var objectUrl = canvas.toDataURL('image/png'); var link = document.createElement('a');
     var slug = (button.dataset.url || 'tentiforapp').split('/').filter(Boolean).pop() || 'kart';
     link.href = objectUrl; link.download = 'tentiforapp-' + slug.replace(/[^a-z0-9_-]/gi, '-').slice(0, 50) + '.png';
@@ -325,12 +327,28 @@
     button.disabled = true;
     downloadCard(button).then(function () { button.textContent = 'Kart indirildi'; }).catch(function (error) { button.textContent = safeText(error.message, 100); }).finally(function () { setTimeout(function () { button.disabled = false; button.textContent = 'Paylaşım kartını indir'; }, 1800); });
   });
+  function tekH1() {
+    var overlay = document.querySelector('#evrenSayfa');
+    var pageHead = document.querySelector('#sayfaBasi h1');
+    if (!overlay || !pageHead) return;
+    var replacement = document.createElement('p');
+    replacement.className = pageHead.className;
+    replacement.textContent = pageHead.textContent;
+    pageHead.replaceWith(replacement);
+  }
+  if (typeof MutationObserver === 'function') {
+    var h1Watch = new MutationObserver(function () { tekH1(); });
+    var watchRoot = function () { if (document.body) h1Watch.observe(document.body, { childList: true, subtree: true }); };
+    if (document.body) watchRoot();
+    else document.addEventListener('DOMContentLoaded', watchRoot, { once: true });
+  }
   function start() {
     var first = (typeof rota === 'function' ? rota() : location.hash);
     if (first) handleRoute();
+    tekH1();
   }
-  window.addEventListener('hashchange', handleRoute);
-  window.addEventListener('popstate', handleRoute);
+  window.addEventListener('hashchange', function () { handleRoute(); setTimeout(tekH1, 0); });
+  window.addEventListener('popstate', function () { handleRoute(); setTimeout(tekH1, 0); });
   document.addEventListener('DOMContentLoaded', start, { once: true });
   document.addEventListener('tf-veri-hazir', start);
 }());

@@ -88,6 +88,7 @@ try {
   assert.equal(response.status(), 200, 'app shell responds successfully');
   await page.waitForFunction(() => typeof window.fanYeni === 'function' && typeof window.fanEserlerim === 'function' && typeof window.fanEserlerimYaz === 'function');
   await page.waitForFunction(() => window.EVREN_ANSIKLOPEDI_SCHEMA?.categories?.length === 8);
+  await page.waitForFunction(() => typeof veri !== 'undefined' && !!veri);
   await delay(250);
   const startupExternal = requests.filter((request) => new URL(request.url).origin !== baseURL && !request.url.startsWith('https://static.cloudflareinsights.com/'));
   assert.deepEqual(startupExternal, [], `local-only test must not contact external services: ${JSON.stringify(startupExternal)}`);
@@ -104,7 +105,18 @@ try {
     return id;
   });
   await page.evaluate((id) => { location.hash = '#/ev/benim/' + encodeURIComponent(id); }, worldId);
-  await page.waitForFunction((id) => window.evrenSayfaVerisi()?.eser?.id === id, worldId, { timeout: 15000 });
+  try {
+    await page.waitForFunction((id) => window.evrenSayfaVerisi()?.eser?.id === id, worldId, { timeout: 15000 });
+  } catch (error) {
+    const state = await page.evaluate(() => ({
+      path: location.pathname,
+      hash: location.hash,
+      rota: typeof rota === 'function' ? rota() : null,
+      veri: typeof veri !== 'undefined' && !!veri,
+      eser: window.evrenSayfaVerisi?.()?.eser?.id || null
+    }));
+    throw new Error(`local universe route did not open: ${JSON.stringify(state)}; ${error.message}`);
+  }
   await page.waitForSelector('#evrenSayfa [data-evs-sekme="ansiklopedi"]', { timeout: 15000 });
   await page.locator('#evrenSayfa [data-evs-sekme="ansiklopedi"]').click();
   await page.waitForSelector('#evrenSayfa [data-eaw-new]', { timeout: 10000 });

@@ -78,6 +78,20 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (pathname === '/tomye' || pathname === '/tomye/' || pathname === '/tomye.html') {
+    res.writeHead(301, { Location: '/e24/', 'Cache-Control': 'no-store' });
+    res.end();
+    return;
+  }
+  if (pathname !== '/' && !pathname.endsWith('/') && !path.extname(pathname)) {
+    const slashless = pathname.replace(/^\/+/, '');
+    if (/^(e24|fan|oyunlar|atolye|okuma|harita|kesif|sen|arsiv|moderasyon|baglar|dunya|belgeler|testler|araclar|proje|yonetici|yonetici\.html)$/.test(slashless)
+      || /^(evren|u|okuma-yolu|yasal)\/[^/]+$/.test(slashless)) {
+      res.writeHead(301, { Location: pathname + '/' + reqUrl.search, 'Cache-Control': 'no-store' });
+      res.end();
+      return;
+    }
+  }
   if (pathname === '/') {
     pathname = '/index.html';
   }
@@ -122,11 +136,12 @@ const server = http.createServer((req, res) => {
   if (!filePath) {
     const cleanRoute = safePath.replace(/^\/+|\/+$/g, '').toLowerCase();
     const knownRoutes = new Set([
-      'sen', 'arsiv', 'moderasyon', 'tomye', 'fan', 'oyunlar', 'atolye', 'okuma',
+      'sen', 'arsiv', 'moderasyon', 'tomye', 'e24', 'fan', 'oyunlar', 'atolye', 'okuma',
       'baglar', 'dunya', 'belgeler', 'testler', 'araclar', 'proje', 'yonetici',
-      'basla', 'harita'
+      'basla', 'harita', 'kesif'
     ]);
-    const isSpaFallback = knownRoutes.has(cleanRoute);
+    const isSpaFallback = knownRoutes.has(cleanRoute)
+      || /^(evren|u|okuma-yolu|yasal|ev|karakter|fan|kartpostal)\//.test(cleanRoute);
     if (isSpaFallback) {
       const distIndex = path.join(PUBLIC_DIR, 'dist', 'index.html');
       filePath = fs.existsSync(distIndex) ? distIndex : path.join(PUBLIC_DIR, 'index.html');

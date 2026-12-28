@@ -44,8 +44,11 @@ assert.ok(setupVersion && setupTarget, 'backend schema sürümü okunabilmeli');
 assert.equal(setupTarget, setupVersion, 'admin beklenen schema sürümü Supabase kurulum sürümüyle eşleşmeli');
 assert.match(migration, /select '6\.3\.9'::text/);
 
-assert.match(client, /addEventListener\('hashchange', handleRoute\)/);
-assert.match(client, /addEventListener\('popstate', handleRoute\)/);
+assert.match(client, /addEventListener\('hashchange'/);
+assert.match(client, /handleRoute/);
+assert.match(client, /addEventListener\('popstate'/);
+assert.match(routeSource, /history\.pushState/);
+assert.match(routeSource, /function rotaGit\(/);
 assert.match(client, /public_seo_sayfa/);
 assert.match(client, /approvedCanonicalUniverse/);
 assert.match(client, /noindex, follow/);
@@ -77,6 +80,11 @@ assert.doesNotMatch(index, /id="yonetici"/, 'the public/Sen application shell mu
 assert.match(sw, /js\/paket-5\.js/, 'the Service Worker precaches the bundle containing public SEO');
 assert.match(buildScript, /publicSeoPages/);
 assert.match(redirects, /^\/yonetici\s+\/yonetici\/\s+301$/m, 'the extensionless admin path redirects to the dedicated ASCII URL');
+assert.match(redirects, /^\/tomye\/\s+\/e24\/\s+301$/m, 'legacy Tömye URLs redirect to the E24 default-universe route');
+assert.match(redirects, /^\/evren\/:slug\s+\/evren\/:slug\/\s+301$/m, 'universe URLs keep a trailing slash');
+assert.match(redirects, /^\/u\/:user\s+\/u\/:user\/\s+301$/m, 'profile URLs keep a trailing slash');
+assert.match(redirects, /^\/evren\/\*\s+\/\s+200$/m, 'dynamic universe routes rewrite to the app shell without an index.html loop');
+assert.doesNotMatch(redirects, /\/index\.html\s+200$/m, 'Workers asset redirects must not rewrite to index.html');
 assert.doesNotMatch(redirects, /^\/yonetici\/\s+\/index\.html\s+200$/m, 'the admin URL must not rewrite to the home/Sen application');
 
 const shell = '<!doctype html><html><head><title>Home</title><meta name="description" content="Home"><meta name="robots" content="index, follow"><meta property="og:url" content="https://example.test/"><link rel="canonical" href="https://example.test/"></head><body><main id="tepe"><h2>App</h2></main></body></html>';
@@ -102,11 +110,14 @@ const privateContentProfile = { tur: 'profil', kullanici_adi: 'selim_private', g
 assert.doesNotMatch(seoMetadata(privateContentProfile).description, /SECRET BIO|yayınlanmış evrenler/i);
 assert.doesNotMatch(renderSeoPage(shell, privateContentProfile), /SECRET BIO|secret-world/i);
 const sitemap = buildSitemap([profile, hostile, turkishWorld, { tur: 'profil', kullanici_adi: 'bad/route' }], ['/']);
-assert.match(sitemap, /\/u\/selim_test\//);
+assert.doesNotMatch(sitemap, /\/u\/selim_test\//);
 assert.match(sitemap, /\/evren\/safe-world\//);
 assert.match(sitemap, /\/evren\/%C4%B1%C5%9F%C4%B1k-evren\//);
+assert.match(sitemap, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
 assert.doesNotMatch(sitemap, /bad\/route/);
 assert.doesNotMatch(sitemap, /\/sen\/|\/admin\/|draft/i);
+assert.equal(seoMetadata(profile).indexable, false, 'profile pages must stay noindex');
+assert.match(renderSeoPage(shell, profile), /noindex, follow/);
 assert.equal(seoMetadata({ tur: 'sayfa', path: '/yonetici/', title: 'Yönetici paneli' }), null, 'the private admin page is not treated as public SEO content');
 
 const approvedLocalUniverses = approvedCanonicalUniversePages(root, JSON.parse(read('veri.json')));
@@ -154,6 +165,8 @@ try {
   const written = writeSeoRoutes({ indexHtml: shell, distDir: temp, items: [profile, hostile, turkishWorld, { tur: 'okuma', id: 'bad-id' }], staticPages: [{ tur: 'sayfa', path: '/fan/', title: 'Fan', description: 'Public fan route' }], appRoutes: [{ path: '/moderasyon/', title: 'Moderasyon — TentiFor' }] });
   assert.equal(written, 4, 'only validated public routes are written');
   assert.ok(fs.existsSync(path.join(temp, 'u/selim_test/index.html')));
+  assert.match(fs.readFileSync(path.join(temp, 'u/selim_test/index.html'), 'utf8'), /noindex, follow/);
+  assert.doesNotMatch(fs.readFileSync(path.join(temp, 'sitemap.xml'), 'utf8'), /\/u\//);
   assert.ok(fs.existsSync(path.join(temp, 'evren/safe-world/index.html')));
   assert.ok(fs.existsSync(path.join(temp, 'evren/ışık-evren/index.html')));
   assert.ok(fs.existsSync(path.join(temp, 'fan/index.html')));

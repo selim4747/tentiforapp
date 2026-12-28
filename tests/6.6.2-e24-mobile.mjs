@@ -63,7 +63,7 @@ assert.match(packager, /slug: 'e24'/, 'E24 must be a generated public SEO route'
 assert.match(packager, /slug: 'ax24'/, 'Ax-24 must be a generated public SEO route for random discovery');
 const home = fs.readFileSync('index.html', 'utf8');
 assert.match(home, /id="rastgeleEvrenHero"/);
-assert.match(home, /E24 · Tömye · kanon/);
+assert.match(home, /Varsayılan evren · E24/);
 assert.doesNotMatch(home, /Tömye haritasını keşfet/, 'the old single-destination hero CTA must be removed');
 const rumMock = fs.readFileSync('tests/helpers/cloudflare-rum-mock.mjs', 'utf8');
 const mobileSource = fs.readFileSync('tests/mobile-ui-overflow-playwright.mjs', 'utf8');

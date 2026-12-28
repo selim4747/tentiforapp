@@ -1,6 +1,6 @@
-# TentiforApp — Tentiforverse Arşivi (v6.6.3)
+# TentiforApp — TentiFor (v6.6.3)
 
-Tömye'nin gökyüzünde ay yoktur, ama dokuz ayı 28, iki ayı 29 gün çeker. Tentiforverse evren arşivi: karakterler, kozmoloji, isim sistemi, takvim ve oyunlar.
+TentiFor kurgu evrenlerini keşfetme, okuma, oynama ve kurma platformudur. Evren seçilmeden gezinirken varsayılan evren E24’tür.
 
 ## Özellikler
 - **Evren & Karakter Arşivi**: E24 (Tömye), Ax-24, E25, E26 ve E99 evrenleri.

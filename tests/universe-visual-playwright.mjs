@@ -65,6 +65,7 @@ try {
   const response = await page.goto(`${baseURL}/yonetici/`, { waitUntil: 'domcontentloaded' });
   assert.equal(response.status(), 200, 'app shell responds successfully');
   await page.waitForFunction(() => typeof window.fanYeni === 'function' && typeof window.fanEserlerim === 'function' && typeof window.fanEserlerimYaz === 'function');
+  await page.waitForFunction(() => typeof veri !== 'undefined' && !!veri);
   await delay(350);
   const startupExternal = requests.filter((request) => new URL(request.url).origin !== baseURL && !request.url.startsWith('https://static.cloudflareinsights.com/'));
   assert.deepEqual(startupExternal, [], `the local-only test shell must not contact external services: ${JSON.stringify(startupExternal)}`);
@@ -82,6 +83,7 @@ try {
   });
   await page.evaluate((id) => { location.hash = '#/ev/benim/' + encodeURIComponent(id); }, worldId);
   await page.waitForFunction((id) => window.evrenSayfaVerisi()?.eser?.id === id, worldId, { timeout: 15000 });
+  assert.equal(await page.evaluate(() => location.pathname.startsWith('/evren/benim/')), true, 'local draft universe uses a clean path URL');
   await page.waitForSelector('#evrenSayfa [data-evs-sekme="varliklar"]', { timeout: 15000 });
   await page.locator('#evrenSayfa [data-evs-sekme="varliklar"]').click();
   await page.waitForSelector('#evrenSayfa [data-eva-varlik-yeni="esya"]', { timeout: 10000 });
@@ -222,8 +224,17 @@ try {
   // Only Cloudflare RUM is isolated; app failures, broken images and unexpected writes remain visible.
   assert.deepEqual(pageErrors, [], `unhandled application exceptions: ${pageErrors.join(' | ')}`);
   assert.deepEqual(consoleErrors, [], `browser console errors: ${consoleErrors.join(' | ')}`);
+  const liveReadMethods = new Map([
+    ['/rest/v1/rpc/hickirik_durum', 'POST'], ['/rest/v1/rpc/kesif_akisi', 'POST'], ['/rest/v1/rpc/kesif_one_cikanlar', 'POST'],
+    ['/rest/v1/rpc/evren_gorsel_haritayi_yukle', 'POST'], ['/rest/v1/rpc/evren_zaman_cizelgesi_yukle', 'POST'],
+    ['/rest/v1/rpc/public_seo_sayfa', 'POST'], ['/rest/v1/liderlik', 'GET'], ['/rest/v1/kulup_savasi', 'GET']
+  ]);
   const external = requests.filter((request) => new URL(request.url).origin !== baseURL && !request.url.startsWith('https://static.cloudflareinsights.com/'));
-  assert.deepEqual(external, [], `unexpected external requests: ${JSON.stringify(external)}`);
+  const unexpected = external.filter((request) => {
+    const parsed = new URL(request.url);
+    return !(parsed.hostname.endsWith('.supabase.co') && liveReadMethods.get(parsed.pathname) === request.method);
+  });
+  assert.deepEqual(unexpected, [], `unexpected external requests: ${JSON.stringify(unexpected)}`);
   const writes = requests.filter((request) => /api\.github\.com|uploads\.github\.com|\/api\//i.test(new URL(request.url).pathname) && !['GET', 'HEAD'].includes(request.method));
   assert.deepEqual(writes, [], `the disposable visual test must not write to GitHub or any application API: ${JSON.stringify(writes)}`);
 

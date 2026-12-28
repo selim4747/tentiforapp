@@ -1,4 +1,4 @@
-/* TentiFor 6.6.2 — kişisel merkez ve keşif araçları. Yerel, geri alınabilir UX katmanı. */
+/* TentiFor 6.6.3 — kişisel merkez ve keşif araçları. Yerel, geri alınabilir UX katmanı. */
 (function () {
   'use strict';
 

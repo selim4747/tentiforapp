@@ -1,5 +1,6 @@
 const ROTA_HASH_KALIR = /^#\/(kartpostal\/|fan\/paylasim|evren\/e126(?:\/|$))/;
 const TF4_PUBLIC_ORIGIN = 'https://tentifor.com';
+const ROTA_STATIK_DOSYA = /\.(?:js|mjs|css|json|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|apk|xml|txt|webmanifest|map|html)$/i;
 
 function yoldanRota(yol) {
   const parcalar = String(yol || '').split('/').filter((parca) => parca && parca !== 'index.html').map((parca) => {
@@ -10,6 +11,7 @@ function yoldanRota(yol) {
   if (ilk === 'yonetici' || ilk === 'yönetici') return '#/yonetici';
   if (ilk === 'kesfet' || ilk === 'keşfet') return '#/arsiv';
   if (ilk === 'oyna') return '#/oyunlar';
+  if (ilk === 'tomye' || ilk === 'e24') return parcalar.length === 1 ? '#/tomye' : '#/' + parcalar.join('/');
   if (parcalar[0] === 'evren' && parcalar[1]) {
     if (['benim', 'acilan', 'fan', 'site', 'onizle'].includes(parcalar[1])) return '#/ev/' + parcalar.slice(1).join('/');
     if (parcalar[1] === 'e126') return '#/evren/e126';
@@ -25,8 +27,9 @@ function yoldanRota(yol) {
 
 function rotadanYol(rotaMetni) {
   const parcalar = String(rotaMetni || '').replace(/^#\/?/, '').split('/').filter(Boolean);
-  if (!parcalar.length) return '/';
+  if (!parcalar.length || (parcalar.length === 1 && parcalar[0] === 'arsiv')) return '/';
   const yol = (bolumler) => '/' + bolumler.map(encodeURIComponent).join('/') + '/';
+  if (parcalar[0] === 'tomye' && parcalar.length === 1) return '/e24/';
   if (parcalar[0] === 'evren' && parcalar[1] === 'e126' && parcalar.length === 2) return yol(['evren', 'e126']);
   if (parcalar[0] === 'yonetici' || parcalar[0] === 'yönetici') return '/yonetici/';
   if (parcalar[0] === 'ev') {
@@ -40,10 +43,10 @@ function rotadanYol(rotaMetni) {
 }
 
 function rotaHashDuzelt(hash) {
-  // Router hashes begin with #/; ordinary #section fragments remain DOM anchors.
   const h = String(hash || '');
   if (h === '#/kesfet' || h === '#/keşfet') return '#/arsiv';
   if (h === '#/oyna') return '#/oyunlar';
+  if (h === '#/tomye') return '#/tomye';
   return h;
 }
 
@@ -58,7 +61,7 @@ function testFanEvrenRota(rotaMetni) {
 }
 
 function rotaHashKalir(rotaMetni) {
-  return ROTA_HASH_KALIR.test(String(rotaMetni || '')) || /^#\/ev\/(benim|acilan)(\/|$)/.test(String(rotaMetni || '')) || !!testFanEvrenRota(rotaMetni);
+  return false && (ROTA_HASH_KALIR.test(String(rotaMetni || '')) || /^#\/ev\/(benim|acilan)(\/|$)/.test(String(rotaMetni || '')) || !!testFanEvrenRota(rotaMetni));
 }
 
 function rota() {
@@ -69,22 +72,85 @@ function rota() {
 
 function rotaAdresi(rotaMetni) {
   return location.protocol.indexOf('http') !== 0
-    ? location.href.split('#')[0] + rotaMetni
-    : location.origin + (rotaHashKalir(rotaMetni) ? '/' + rotaMetni : rotadanYol(rotaMetni));
+    ? location.href.split('#')[0]
+    : location.origin + rotadanYol(rotaMetni);
+}
+
+function rotaHedefYol(hedef) {
+  const ham = String(hedef || '');
+  if (!ham || ham === '/' || ham === '#/' || ham === '#/arsiv' || ham === '#') return '/';
+  if (ham.charAt(0) === '/') return rotadanYol(yoldanRota(ham.split('?')[0]));
+  if (ham.indexOf('#/') === 0) return rotadanYol(rotaHashDuzelt(ham));
+  if (ham.charAt(0) === '#') return rotadanYol('#/' + ham.slice(1));
+  return rotadanYol('#/' + ham);
+}
+
+function rotaBildir() {
+  try { window.dispatchEvent(new HashChangeEvent('hashchange')); } catch { window.dispatchEvent(new Event('hashchange')); }
+}
+
+function rotaGit(hedef, replace) {
+  const yol = rotaHedefYol(hedef);
+  const url = yol + location.search;
+  const simdiki = location.pathname + location.search;
+  try {
+    if (replace || simdiki === url) history.replaceState({ tfRota: yoldanRota(yol) }, '', url);
+    else history.pushState({ tfRota: yoldanRota(yol) }, '', url);
+  } catch {
+    location.assign(url);
+    return yol;
+  }
+  rotaSon = rota();
+  rotaBildir();
+  return yol;
 }
 
 function rotaYolaCevir() {
   const hash = location.hash;
-  if (!hash || hash.indexOf('#/') !== 0 || rotaHashKalir(hash) || location.protocol.indexOf('http') !== 0) return;
-  if (/^#\/(yonetici|yönetici)$/.test(hash) && location.pathname !== '/yonetici/') {
-    location.replace(location.origin + '/yonetici/' + location.search);
+  if (hash && hash.indexOf('#/') === 0) {
+    const yol = rotadanYol(rotaHashDuzelt(hash));
+    try { history.replaceState(history.state, '', yol + location.search); } catch {}
     return;
   }
-  const yol = rotadanYol(hash);
-  const eRota = hash.match(/^#\/ev\/site\/(e\d+)$/);
-  if (yoldanRota(yol) === (hash === '#/' ? '' : hash) || (eRota && eRota[1] !== 'e25' && eRota[1] !== 'e99')) {
+  if (hash && /^#[A-Za-z][\w:-]*$/.test(hash) && hash !== '#tepe') {
+    const yol = rotadanYol('#/' + hash.slice(1));
     try { history.replaceState(history.state, '', yol + location.search); } catch {}
+    return;
   }
+  if (location.pathname === '/tomye' || location.pathname === '/tomye/') {
+    try { history.replaceState(history.state, '', '/e24/' + location.search); } catch {}
+  }
+}
+
+function rotaUygulamaYoluMu(href) {
+  try {
+    const url = new URL(href, location.origin);
+    if (url.origin !== location.origin) return false;
+    if (ROTA_STATIK_DOSYA.test(url.pathname)) return false;
+    if (url.pathname.indexOf('/css/') === 0 || url.pathname.indexOf('/js/') === 0 || url.pathname.indexOf('/ikon/') === 0) return false;
+    if (url.pathname.indexOf('/yazitipi/') === 0 || url.pathname.indexOf('/evrenler/') === 0) return false;
+    if (url.pathname.indexOf('/uygulama/') === 0 || url.pathname.indexOf('/.well-known/') === 0) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function rotaBaglantilariYaz(kok) {
+  const kapsam = kok && kok.querySelectorAll ? kok : document;
+  kapsam.querySelectorAll('a[href]').forEach(function (link) {
+    const href = link.getAttribute('href');
+    if (!href) return;
+    if (href === '#tepe') {
+      link.setAttribute('href', '/');
+      link.setAttribute('data-tf-skip', 'tepe');
+      return;
+    }
+    if (href.charAt(0) === '#' && href !== '#') {
+      const yol = rotaHedefYol(href);
+      if (yol) link.setAttribute('href', yol);
+    }
+  });
 }
 
 let rotaSon = '';
@@ -102,44 +168,77 @@ function rotaRobotlar() {
 window.addEventListener('hashchange', rotaRobotlar);
 document.addEventListener('DOMContentLoaded', rotaRobotlar);
 window.addEventListener('hashchange', function () {
-  rotaYolaCevir();
-  rotaSon = rota();
+  if (location.hash && (location.hash.indexOf('#/') === 0 || /^#[A-Za-z][\w:-]*$/.test(location.hash))) {
+    rotaYolaCevir();
+    rotaSon = rota();
+    // replaceState clears the hash without a second native event. Re-notify after
+    // this turn so listeners that read the settled path still open the route.
+    setTimeout(rotaBildir, 0);
+  }
 });
 window.addEventListener('popstate', function () {
   const guncel = rota();
   if (guncel !== rotaSon) {
     rotaSon = guncel;
-    try { window.dispatchEvent(new HashChangeEvent('hashchange')); } catch { window.dispatchEvent(new Event('hashchange')); }
+    rotaBildir();
   }
 });
 document.addEventListener('click', function (event) {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const link = event.target.closest && event.target.closest('a[href^="#"]');
+  const link = event.target.closest && event.target.closest('a[href]');
   if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+  if (link.hasAttribute('data-tf-skip')) {
+    event.preventDefault();
+    const hedef = document.getElementById('tepe');
+    if (hedef) {
+      hedef.setAttribute('tabindex', '-1');
+      hedef.focus();
+    }
+    return;
+  }
   const hedef = link.getAttribute('href');
   if (!hedef || hedef === '#') return;
-  if (!hedef.startsWith('#/')) {
+  if (hedef.charAt(0) === '#' && hedef.indexOf('#/') !== 0) {
     let fragmentId = hedef.slice(1);
     try { fragmentId = decodeURIComponent(fragmentId); } catch {}
-    if (document.getElementById(fragmentId)) return;
+    if (document.getElementById(fragmentId) && !/^(kesif|harita|oyunlar|evrenAtolye)$/.test(fragmentId)) return;
   }
-  if (!hedef.startsWith('#/') && !/^#[A-Za-z0-9_-]+$/.test(hedef)) return;
+  const rotaBaglantisi = hedef.indexOf('#/') === 0 || hedef.charAt(0) === '#' || (hedef.charAt(0) === '/' && rotaUygulamaYoluMu(hedef));
+  if (!rotaBaglantisi) return;
   event.preventDefault();
-  if (hedef !== rota()) location.hash = hedef;
+  const yol = rotaHedefYol(hedef);
+  if (yol + location.search !== location.pathname + location.search) rotaGit(hedef);
+  else if (typeof window.sayfaYonlendir === 'function') window.sayfaYonlendir();
 }, true);
+
 rotaYolaCevir();
 rotaSon = rota();
+if (typeof MutationObserver === 'function' && document.documentElement) {
+  const gozlem = new MutationObserver(function () { rotaBaglantilariYaz(document); });
+  const baslat = function () {
+    rotaBaglantilariYaz(document);
+    if (document.body) gozlem.observe(document.body, { childList: true, subtree: true });
+  };
+  if (document.body) baslat();
+  else document.addEventListener('DOMContentLoaded', baslat, { once: true });
+}
 document.addEventListener('DOMContentLoaded', function () {
+  rotaBaglantilariYaz(document);
   if (rota() === '#/yonetici' && typeof window.sayfaYonlendir === 'function') window.sayfaYonlendir();
 });
+
+window.rotaGit = rotaGit;
+window.rotadanYol = rotadanYol;
+window.yoldanRota = yoldanRota;
 
 /* Public route metadata: keeps title/canonical/OG in sync after SPA navigation. */
 (function () {
   const map = {
-    arsiv: ['TentiFor — Kendi Kurgu Evrenini Kur & Tentiforverse Arşivi', 'Tentiforverse arşivi', true],
-    '': ['TentiFor — Kendi Kurgu Evrenini Kur & Tentiforverse Arşivi', 'Tentiforverse arşivi', true],
-    tomye: ['E24 · Tömye — TentiFor', 'E24 evreni, Tömye gezegeni ve arşiv içerikleri', true],
-    harita: ['Harita — TentiFor', 'Tömye ve Ax-24 gezegen haritaları', true],
+    arsiv: ['TentiFor — Kurgu Evrenleri Keşfet, Oku, Oyna ve Kur', 'Kurgu evrenlerini keşfet, oku, oyna veya kendi evrenini kur. Evren seçilmeden gezinirken varsayılan evren E24’tür.', true],
+    '': ['TentiFor — Kurgu Evrenleri Keşfet, Oku, Oyna ve Kur', 'Kurgu evrenlerini keşfet, oku, oyna veya kendi evrenini kur. Evren seçilmeden gezinirken varsayılan evren E24’tür.', true],
+    tomye: ['E24 — TentiFor', 'E24 varsayılan evren arşivi: karakterler, harita ve okuma içerikleri.', true],
+    e24: ['E24 — TentiFor', 'E24 varsayılan evren arşivi: karakterler, harita ve okuma içerikleri.', true],
+    harita: ['Harita — TentiFor', 'E24 ve Ax-24 gezegen haritaları', true],
     fan: ['Fan evrenleri — TentiFor', 'TentiFor fan evrenleri ve hikâyeleri', true],
     oyunlar: ['Oyunlar — TentiFor', 'TentiFor oyunları', true],
     atolye: ['Atölye — TentiFor', 'TentiFor üretim atölyesi', true],
@@ -147,18 +246,19 @@ document.addEventListener('DOMContentLoaded', function () {
     yonetici: ['Yönetici paneli — TentiFor', 'TentiFor yönetim paneli. Erişim için yönetici kodu gerekir.', false]
   };
   window.tf4RouteHead = function () {
-    const hashRoute = location.hash.startsWith('#/');
     const pathParts = location.pathname.split('/').filter(Boolean);
+    const hashRoute = location.hash.startsWith('#/');
     const routeParts = hashRoute ? location.hash.replace(/^#\//, '').split('/') : pathParts;
     let bolum = routeParts[0] || '';
     try { bolum = decodeURIComponent(bolum); } catch {}
     bolum = String(bolum).toLocaleLowerCase('tr-TR');
     if (bolum === 'yönetici') bolum = 'yonetici';
-    const metadata = map[bolum];
+    if (bolum === 'tomye') bolum = 'e24';
+    const metadata = map[bolum] || map[bolum === 'e24' ? 'tomye' : bolum];
     const notFound = document.body && document.body.hasAttribute('data-seo-not-found');
-    const dynamicPublicPath = !hashRoute && !notFound && /^\/(?:u\/[^/]+|evren\/[^/]+|okuma-yolu\/[^/]+)\/?$/.test(location.pathname);
+    const dynamicPublicPath = !notFound && /^\/(?:u\/[^/]+|evren\/[^/]+|okuma-yolu\/[^/]+)\/?$/.test(location.pathname);
     if (dynamicPublicPath) return;
-    if (hashRoute && bolum === 'evren' && routeParts[1] === 'e126') {
+    if ((bolum === 'evren' && routeParts[1] === 'e126') || location.pathname.indexOf('/evren/e126') === 0) {
       document.title = 'E126 · e126 | TentiFor';
       const description = document.querySelector('meta[name="description"]');
       if (description) description.content = 'Fantastik · Bazı kişilerin bedenlerinin iki evren arasinda gezmesi';
@@ -173,7 +273,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (twitterUrl) twitterUrl.content = canonicalUrl;
       return;
     }
-    if (hashRoute && bolum === 'ev') return; // Other universe metadata belongs to the universe SEO handler.
+    if (bolum === 'ev' || bolum === 'evren') return;
     const publicRoute = !!(metadata && metadata[2] !== false);
     document.title = notFound ? 'Sayfa bulunamadı — TentiFor' : (metadata ? metadata[0] : 'TentiFor — Uygulama');
     const description = document.querySelector('meta[name="description"]');
@@ -183,13 +283,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const robots = document.querySelector('meta[name="robots"]');
     if (description) description.content = notFound
       ? 'Bu TentiFor sayfası yayında olmayabilir veya adresi değişmiş olabilir.'
-      : (metadata ? metadata[1] : 'Tentiforverse arşivi ve kişisel alan.');
+      : (metadata ? metadata[1] : 'Kurgu evrenleri keşfetme, okuma, oynama ve kurma alanı.');
     if (robots) robots.setAttribute('content', publicRoute && !notFound ? 'index, follow' : 'noindex, follow');
     if (publicRoute && !notFound) {
-      const path = bolum === 'yonetici' ? '/yonetici/' : '/' + (bolum || '') + '/';
-      if (canonical) canonical.href = TF4_PUBLIC_ORIGIN + path;
-      if (openGraph) openGraph.content = TF4_PUBLIC_ORIGIN + path;
-      if (twitterUrl) twitterUrl.content = TF4_PUBLIC_ORIGIN + path;
+      const path = bolum === 'yonetici' ? '/yonetici/' : (!bolum || bolum === 'arsiv' ? '/' : '/' + bolum + '/');
+      const canonicalUrl = (TF4_PUBLIC_ORIGIN + path).replace(/([^:]\/)\/+/g, '$1');
+      if (canonical) canonical.href = canonicalUrl;
+      if (openGraph) openGraph.content = canonicalUrl;
+      if (twitterUrl) twitterUrl.content = canonicalUrl;
     } else {
       if (canonical) canonical.removeAttribute('href');
       if (openGraph) openGraph.removeAttribute('content');
@@ -211,6 +312,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
   window.addEventListener('hashchange', duzelt);
+  window.addEventListener('popstate', duzelt);
   window.addEventListener('DOMContentLoaded', duzelt);
   setTimeout(duzelt, 300);
 })();

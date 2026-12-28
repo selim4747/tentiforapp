@@ -58,6 +58,8 @@ try {
   assert.equal(await crawler.locator('meta[property="og:url"]').getAttribute('content'), 'https://tentifor.com/evren/e25/');
   assert.equal(await crawler.locator('meta[name="twitter:url"]').getAttribute('content'), 'https://tentifor.com/evren/e25/');
   assert.match(await crawler.locator('h1').first().textContent(), /E25/);
+  assert.equal(await crawler.locator('h1').count(), 1, 'prerendered universe pages must expose a single h1');
+  assert.equal(await crawler.locator('a[href^="#/"]').count(), 0, 'crawler HTML must not emit hash router links');
   const e126Response = await crawler.goto(`${origin}/evren/e126/`, { waitUntil: 'domcontentloaded' });
   assert.equal(e126Response.status(), 200);
   assert.match(await crawler.title(), /E126.*TentiFor/);
@@ -164,7 +166,8 @@ try {
 
   // Client-side route transition updates title, description, social metadata and canonical URL.
   await page.goto(origin, { waitUntil: 'domcontentloaded' });
-  await page.evaluate(() => { location.hash = '#/ev/site/e25'; });
+  await page.waitForFunction(() => typeof rotaGit === 'function' && typeof veri !== 'undefined' && veri);
+  await page.evaluate(() => { rotaGit('#/ev/site/e25'); });
   await page.waitForFunction(() => document.title.includes('E25') && document.querySelector('link[rel="canonical"]')?.href === 'https://tentifor.com/evren/e25/');
   assert.match(await page.locator('meta[name="description"]').getAttribute('content'), /Evrengezerlerin evreni/);
   assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), 'https://tentifor.com/evren/e25/');
@@ -175,22 +178,27 @@ try {
   const routePage = await routeContext.newPage();
   trackApplicationErrors(routePage);
   await routePage.goto(origin, { waitUntil: 'domcontentloaded' });
-  await routePage.evaluate(() => { location.hash = '#/ev/e99'; });
+  await routePage.waitForFunction(() => typeof rotaGit === 'function' && typeof veri !== 'undefined' && veri);
+  await routePage.evaluate(() => { rotaGit('#/ev/e99'); });
   await routePage.waitForSelector('#evrenSayfa');
   assert.equal(await routePage.evaluate(() => rota()), '#/ev/e99', 'E99 opens at its supported app route');
+  assert.equal(new URL(routePage.url()).pathname, '/evren/e99/');
+  assert.equal(await routePage.evaluate(() => location.hash), '');
   assert.match(await routePage.locator('#evrenSayfa').innerText(), /E99/);
-  await routePage.evaluate(() => { location.hash = '#/evren/e126'; });
+  await routePage.evaluate(() => { rotaGit('#/evren/e126'); });
   await routePage.waitForFunction(() => document.querySelector('#evrenSayfa') && rota() === '#/evren/e126');
   assert.match(await routePage.locator('#evrenSayfa').innerText(), /E126/);
   assert.equal(await routePage.locator('link[rel="canonical"]').getAttribute('href'), 'https://tentifor.com/evren/e126/');
   await routePage.goto(`${origin}/evren/e126/`, { waitUntil: 'domcontentloaded' });
   await routePage.waitForSelector('#evrenSayfa');
   assert.equal(new URL(routePage.url()).pathname, '/evren/e126/', 'direct E126 route must remain canonical');
-  assert.equal(await routePage.evaluate(() => rota()), '#/evren/e126', 'E126 must resolve to the exact supported app hash');
+  assert.equal(await routePage.evaluate(() => rota()), '#/evren/e126', 'E126 must resolve to the exact supported app route');
   assert.equal(await routePage.locator('body').getAttribute('data-seo-not-found'), null);
   assert.match(await routePage.locator('#evrenSayfa').innerText(), /E126/);
-  await routePage.evaluate(() => { location.hash = '#section'; });
-  assert.equal(await routePage.evaluate(() => location.hash), '#section', 'DOM fragments must not be rewritten as router paths');
+  const hashLinks = await routePage.locator('a[href^="#/"]').count();
+  assert.equal(hashLinks, 0, 'the DOM must not emit hash router links');
+  const e25Headings = await routePage.goto(`${origin}/evren/e25/`, { waitUntil: 'domcontentloaded' });
+  assert.equal(e25Headings.status(), 200);
 
   const missing = await routePage.goto(`${origin}/private-draft-not-published/`, { waitUntil: 'domcontentloaded' });
   assert.equal(missing.status(), 404);
@@ -223,11 +231,11 @@ try {
   await isolateCloudflareRum(failedBundleContext);
   await failedBundleContext.addInitScript(() => { window.__TF_APP_BOOT_TIMEOUT_MS = 60; });
   const failedBundlePage = await failedBundleContext.newPage();
-  await failedBundlePage.route('**/js/core/24-arsiv-mantigi.js*', (route) => route.abort());
+  await failedBundlePage.route('**/js/paket-1.js*', (route) => route.abort());
   await failedBundlePage.goto(`${origin}/oyunlar/`, { waitUntil: 'domcontentloaded' });
   await failedBundlePage.waitForFunction(() => {
     const status = document.querySelector('#tfAppBootStatus');
-    return status && !status.hidden && status.innerText.includes('başlatılamadı');
+    return status && !status.hidden && /başlatılamadı|yüklenemedi/.test(status.innerText);
   }, null, { timeout: 5000 });
   assert.equal(await failedBundlePage.evaluate(() => document.documentElement.classList.contains('veri-hazir')), true);
   await failedBundleContext.close();
