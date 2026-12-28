@@ -65,6 +65,7 @@ try {
   const response = await page.goto(`${baseURL}/yonetici/`, { waitUntil: 'domcontentloaded' });
   assert.equal(response.status(), 200, 'app shell responds successfully');
   await page.waitForFunction(() => typeof window.fanYeni === 'function' && typeof window.fanEserlerim === 'function' && typeof window.fanEserlerimYaz === 'function');
+  await page.waitForFunction(() => typeof veri !== 'undefined' && !!veri);
   await delay(350);
   const startupExternal = requests.filter((request) => new URL(request.url).origin !== baseURL && !request.url.startsWith('https://static.cloudflareinsights.com/'));
   assert.deepEqual(startupExternal, [], `the local-only test shell must not contact external services: ${JSON.stringify(startupExternal)}`);

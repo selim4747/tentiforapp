@@ -172,6 +172,9 @@ window.addEventListener('hashchange', function () {
   if (location.hash && (location.hash.indexOf('#/') === 0 || /^#[A-Za-z][\w:-]*$/.test(location.hash))) {
     rotaYolaCevir();
     rotaSon = rota();
+    // replaceState clears the hash without a second native event. Re-notify after
+    // this turn so listeners that read the settled path still open the route.
+    setTimeout(rotaBildir, 0);
   }
 });
 window.addEventListener('popstate', function () {

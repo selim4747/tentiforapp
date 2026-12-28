@@ -210,6 +210,9 @@ const oldUniverseBoot = 'if(evrenDugmesiKur(),rota().indexOf("#/ev/")===0)';
 const newUniverseBoot = 'if(evrenDugmesiKur(),rota()==="#/evren/e126"||rota().indexOf("#/ev/")===0)';
 if (universeBundle.includes(oldUniverseBoot)) universeBundle = universeBundle.replace(oldUniverseBoot, newUniverseBoot);
 else if (!universeBundle.includes(newUniverseBoot)) throw new Error('paket-2.js E126 cold-route bootstrap guard bulunamadı; paket üretimi durduruldu.');
+if (!universeSource.includes('document.addEventListener("tf-veri-hazir",evrenAdresiAc)') || !universeBundle.includes('document.addEventListener("tf-veri-hazir",evrenAdresiAc)')) {
+  throw new Error('Universe route boot must reopen after data readiness in source and paket-2.js.');
+}
 const customFieldSource = fs.readFileSync(path.join(ROOT_DIR, 'js/studio/40-fan-atolye.js'), 'utf8');
 const customFieldSourceLabel = 'ad:"Özel alanlar · kendi alanların"';
 const customFieldBundleLabel = 'ad:"Kendi alanların"';
