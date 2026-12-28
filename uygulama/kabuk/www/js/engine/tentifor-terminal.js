@@ -300,7 +300,7 @@
             </div>
             <div class="term-baslik-metin">
               <span>TentiFor Arşiv Terminali</span>
-              <span class="term-baslik-rozet" id="${idPrefix}-rozet">${this.adminOturumu ? 'ROOT / YÖNETİCİ' : 'V6.3.15'}</span>
+              <span class="term-baslik-rozet" id="${idPrefix}-rozet">${this.adminOturumu ? 'ROOT / YÖNETİCİ' : 'V6.6.3'}</span>
             </div>
           </div>
           <div class="term-baslik-sag">
@@ -949,7 +949,7 @@
       this.yaz(ekran, `
 <span class="term-banner">
 ╔══════════════════════════════════════════════════════════╗
-║        TENTİFOR ARŞİV TERMİNALİ (V6.3.15)               ║
+║        TENTİFOR ARŞİV TERMİNALİ (V6.6.3)               ║
 ║   Tömye Kozmolojisi & Siber Kurtarma Konsolu            ║
 ╚══════════════════════════════════════════════════════════╝</span>
 <span class="term-parlak">⏳ Zaman, Takvim & Yaş:</span>
@@ -2072,7 +2072,7 @@ Yardım için: <b>yardim admin</b>
           try { window.yoneticiCikis(); } catch {}
         }
         if (istemiEl) istemiEl.innerHTML = this.istemiMetni();
-        if (rozetEl) rozetEl.textContent = 'V6.3.15';
+        if (rozetEl) rozetEl.textContent = 'V6.6.3';
         this.yaz(ekran, '<span class="term-soluk">Yönetici oturumu kapatıldı. Standart moda dönüldü.</span>');
         return;
       }

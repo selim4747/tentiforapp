@@ -9,6 +9,8 @@ function yoldanRota(yol) {
   if (!parcalar.length) return '';
   const ilk = String(parcalar[0]).toLocaleLowerCase('tr-TR');
   if (ilk === 'yonetici' || ilk === 'yönetici') return '#/yonetici';
+  if (ilk === 'kesfet' || ilk === 'keşfet') return '#/arsiv';
+  if (ilk === 'oyna') return '#/oyunlar';
   if (parcalar[0] === 'evren' && parcalar[1]) {
     if (['benim', 'acilan', 'fan', 'site', 'onizle'].includes(parcalar[1])) return '#/ev/' + parcalar.slice(1).join('/');
     if (parcalar[1] === 'e126') return '#/evren/e126';
@@ -40,7 +42,10 @@ function rotadanYol(rotaMetni) {
 
 function rotaHashDuzelt(hash) {
   // Router hashes begin with #/; ordinary #section fragments remain DOM anchors.
-  return String(hash || '');
+  const h = String(hash || '');
+  if (h === '#/kesfet' || h === '#/keşfet') return '#/arsiv';
+  if (h === '#/oyna') return '#/oyunlar';
+  return h;
 }
 
 function testFanEvrenRota(rotaMetni) {

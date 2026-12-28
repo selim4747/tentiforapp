@@ -536,3 +536,11 @@ html.tf-fan-sade #fanAlan [data-tf-fan-kapi] {
   letter-spacing: 0.04em;
   opacity: 0.78;
 }
+
+/* Mobil üst bar: TentiFor logosu kırpılmasın */
+@media (max-width: 760px) {
+  .ust { gap: 6px; padding-inline: 10px; }
+  .ust .marka { flex-shrink: 0; min-width: max-content; overflow: visible; text-overflow: clip; }
+  .ust .marka-ad { white-space: nowrap; font-size: 18px; }
+  .ust .evren-sec-btn, .ust [data-evren-sec] { max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

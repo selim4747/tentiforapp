@@ -6046,7 +6046,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
             </div>
             <div class="term-baslik-metin">
               <span>TentiFor Arşiv Terminali</span>
-              <span class="term-baslik-rozet" id="${idPrefix}-rozet">${this.adminOturumu ? 'ROOT / YÖNETİCİ' : 'V6.3.15'}</span>
+              <span class="term-baslik-rozet" id="${idPrefix}-rozet">${this.adminOturumu ? 'ROOT / YÖNETİCİ' : 'V6.6.3'}</span>
             </div>
           </div>
           <div class="term-baslik-sag">
@@ -6695,7 +6695,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
       this.yaz(ekran, `
 <span class="term-banner">
 ╔══════════════════════════════════════════════════════════╗
-║        TENTİFOR ARŞİV TERMİNALİ (V6.3.15)               ║
+║        TENTİFOR ARŞİV TERMİNALİ (V6.6.3)               ║
 ║   Tömye Kozmolojisi & Siber Kurtarma Konsolu            ║
 ╚══════════════════════════════════════════════════════════╝</span>
 <span class="term-parlak">⏳ Zaman, Takvim & Yaş:</span>
@@ -7818,7 +7818,7 @@ Yardım için: <b>yardim admin</b>
           try { window.yoneticiCikis(); } catch {}
         }
         if (istemiEl) istemiEl.innerHTML = this.istemiMetni();
-        if (rozetEl) rozetEl.textContent = 'V6.3.15';
+        if (rozetEl) rozetEl.textContent = 'V6.6.3';
         this.yaz(ekran, '<span class="term-soluk">Yönetici oturumu kapatıldı. Standart moda dönüldü.</span>');
         return;
       }
@@ -12227,7 +12227,6 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
     "Karşılaştır": "Compare",
     "Yankılar": "Echoes",
     "Harita": "Map",
-    "Zaman çizelgesi": "Timeline",
     "Tömye takvimi": "Tömye Calendar",
     "Nereden başlamalı": "Where to Start",
     "Roman": "Novel",
@@ -12253,10 +12252,6 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
     "Oyuna taşı": "Transfer to Game",
     "Hangi karaktersin?": "Which Character Are You?",
     "Kimlik Sınavı": "Identity Test",
-    "İsim sistemi": "Naming System",
-    "Kyldo yazısı": "Kyldo Script",
-    "Kartpostal": "Postcard",
-    "Sözlük": "Glossary",
     "Dosyalar": "Files",
     "Yapımlar": "Works",
     "Basın kiti": "Press Kit",
