@@ -418,7 +418,7 @@ const bundleBody = POST_PAKET_SCRIPTS.map((relative, index) => {
   return `${index ? ';\n' : ''}/* === ${relative} === */\n${source}`;
 }).join('') + '\n;\n';
 fs.writeFileSync(bundleScriptsPath, bundleBody, 'utf8');
-const package4Tag = /<script\s+src=["']js\/paket-4\.js[^"']*["']><\/script>/;
+const package4Tag = /<script(?:\s+defer)?\s+src=["']js\/paket-4\.js[^"']*["'](?:\s+defer)?><\/script>/;
 const bundledNames = new Set(POST_PAKET_SCRIPTS);
 function addStaticPackageReference(html, label) {
   if (!package4Tag.test(html)) throw new Error(`${label} paket-4 scripti bulunamadı; paket üretimi durduruldu.`);
