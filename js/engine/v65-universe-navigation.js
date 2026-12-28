@@ -97,9 +97,9 @@
   };
 
   window.aktifEvrenHedefi = function (kind) {
-    var hash = String(window.location && window.location.hash || '');
+    var hash = String((typeof window.rota === 'function' ? window.rota() : '') || window.location && window.location.hash || '');
     var current = null;
-    var routeContext = /^#\/(?:ev\/|legacy-universe)/.test(hash) || hash === '#/harita' || hash === '#/arsiv';
+    var routeContext = /^#\/(?:ev\/|legacy-universe)/.test(hash) || hash === '#/harita' || hash === '#/arsiv' || hash === '#/tomye';
     if (routeContext && typeof window.simdikiEvren === 'function') current = window.simdikiEvren();
     if (!current && typeof window.aktifEvren === 'function') current = window.aktifEvren();
     if (!current && typeof window.simdikiEvren === 'function') current = window.simdikiEvren();
@@ -153,10 +153,10 @@
       if (!button || !target) return result;
       var link = document.createElement('a');
       link.className = button.className;
-      link.href = target.git;
+      link.href = typeof window.rotadanYol === 'function' ? window.rotadanYol(target.git) : target.git;
       link.setAttribute('data-alt-hedef', 'evren');
       link.setAttribute('aria-label', (target.ad || 'Evren') + ' bilgisi ve lore');
-      if (String(window.location.hash || '') === target.git && window.EVS && window.EVS.sekme === 'bilgi') {
+      if (String((typeof window.rota === 'function' ? window.rota() : window.location.hash) || '') === target.git && window.EVS && window.EVS.sekme === 'bilgi') {
         link.classList.add('bu');
         link.setAttribute('aria-current', 'page');
       }

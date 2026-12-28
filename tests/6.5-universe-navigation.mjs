@@ -28,7 +28,13 @@ window.evrenRehberBolumu = (page) => '<ol>' + window.evrenRehberi(page.eser).map
 window.altMenuCiz = () => {
   window.document.querySelector('#altMenu').innerHTML = '<button class="alt-oge" data-evren-sec>◎ Evrenler</button><a class="alt-oge" data-alt-hedef="oku" href="#/ev/site/tomye">Oku</a>';
 };
-window.simdikiEvren = () => ({ git: '#/arsiv', ad: 'Tentiforverse' });
+window.rotadanYol = (route) => {
+  const parts = String(route || '').replace(/^#\/?/, '').split('/').filter(Boolean);
+  if (parts[0] === 'ev' && parts[1] === 'site' && parts[2]) return '/evren/' + parts[2] + '/';
+  if (parts[0] === 'ev' && parts[1]) return '/evren/' + parts.slice(1).join('/') + '/';
+  return '/' + parts.join('/') + '/';
+};
+window.simdikiEvren = () => ({ git: '#/arsiv', ad: 'E24' });
 window.aktifEvren = () => null;
 window.eval(source);
 
@@ -64,7 +70,7 @@ assert.equal(window.aktifEvrenHedefi('oku').sekme, 'oku');
 window.altMenuCiz();
 const worldLink = window.document.querySelector('#altMenu [data-alt-hedef="evren"]');
 assert.ok(worldLink && worldLink.matches('a'));
-assert.equal(worldLink.getAttribute('href'), '#/ev/site/tomye');
+assert.equal(worldLink.getAttribute('href'), '/evren/tomye/');
 assert.equal(window.document.querySelector('#altMenu [data-evren-sec]'), null);
 const readLink = window.document.querySelector('#altMenu [data-alt-hedef="oku"]');
 readLink.click();

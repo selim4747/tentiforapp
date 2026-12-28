@@ -7854,7 +7854,7 @@
       "ad": "E24",
       "yazar": "",
       "erisim": "evren",
-      "ozet": "E24, Tömye’nin bulunduğu evrendir. Tömye’nin gezegensel arşivi ve yedi buz katmanı bu evrene bağlıdır.",
+      "ozet": "E24, evren seçilmeden gezinirken kullanılan varsayılan evrendir. Karakterler, harita ve okuma içerikleri bu evrene bağlıdır.",
       "kurallar": [
         {
           "ad": "E24 arşivi",

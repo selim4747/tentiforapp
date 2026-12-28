@@ -197,7 +197,7 @@ E99 için bir katkı gönderiyorum (`+e99OzetDuz(e.veri||{})+`). Dosya ekte.
   ];
 
   function aktifGrupId(){
-    const h = String(location.hash || "").replace(/^#\/?/, "").split(/[/?#]/)[0];
+    const h = String((typeof rota === "function" ? rota() : location.pathname) || "").replace(/^#\/?/, "").replace(/^\//, "").split(/[/?#]/)[0];
     if (h) {
       const es = GRUPLAR.find(g => g.uyumlu.includes(h) || g.id === h);
       if (es) return es.id;
@@ -213,13 +213,14 @@ E99 için bir katkı gönderiyorum (`+e99OzetDuz(e.veri||{})+`). Dosya ekte.
   function gezinme4Ciz(){
     const nav = document.querySelector("#gezinme");
     if (!nav) return;
+    if (document.documentElement.hasAttribute("data-standalone-admin")) return;
     const aktif = aktifGrupId();
     const mevcut = Array.from(nav.querySelectorAll("[data-tf-gez-sekme]")).map(el => el.dataset.tfGezSekme);
     const zaten4 = mevcut.length === 4 && GRUPLAR.every((g, i) => mevcut[i] === g.id);
 
     if (!zaten4) {
       nav.innerHTML = GRUPLAR.map(g =>
-        '<a class="gez-btn" href="' + g.hedef + '" data-tf-gez-sekme="' + g.id + '" data-gez-git="' + g.hedef.slice(1) + '">' + g.ad + '</a>'
+        '<a class="gez-btn" href="/' + g.hedef.slice(1) + '/" data-tf-gez-sekme="' + g.id + '" data-gez-git="' + g.hedef.slice(1) + '">' + g.ad + '</a>'
       ).join("");
     }
     nav.querySelectorAll("[data-tf-gez-sekme]").forEach(el => {
@@ -242,3 +243,4 @@ E99 için bir katkı gönderiyorum (`+e99OzetDuz(e.veri||{})+`). Dosya ekte.
   }
   setTimeout(gezinme4Ciz, 80);
 })();
+

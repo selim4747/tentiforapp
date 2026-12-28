@@ -357,7 +357,7 @@ html.fan-odak-acik [data-fan-form="hikaye"] textarea[data-fan-alan="metin"] {
 html.tf-klavye-odak .tf-en-not,
 html.fan-odak-acik .tf-en-not { display: none !important; }
 
-/* Tur 1 Düzeltmeleri (Claude QA) */
+/* Tur 1 Düzeltmeleri (QA) */
 /* #1: Yüzen Aa düğmesini Hızlı Erişim'in üstüne al */
 .tf-okuma-dugme {
   bottom: calc(136px + env(safe-area-inset-bottom, 0px)) !important;

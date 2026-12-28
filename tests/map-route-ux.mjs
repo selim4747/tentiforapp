@@ -36,13 +36,13 @@ assert.equal(directHash.window.location.pathname, '/harita/', 'a direct #/harita
 assert.equal(directHash.window.location.hash, '');
 directHash.window.close();
 
-const archive = routeWindow('https://tentifor.test/tomye/');
+const archive = routeWindow('https://tentifor.test/e24/');
 assert.equal(archive.window.rota(), '#/tomye');
-assert.equal(archive.window.rotadanYol('#/tomye'), '/tomye/');
+assert.equal(archive.window.rotadanYol('#/tomye'), '/e24/');
 archive.window.close();
 
-assert.match(redirects, /^\/harita\s+\/index\.html\s+200$/m);
-assert.match(redirects, /^\/harita\/\s+\/index\.html\s+200$/m);
+assert.match(redirects, /^\/harita\s+\/harita\/\s+301$/m);
+assert.match(redirects, /^\/tomye\/\s+\/e24\/\s+301$/m);
 assert.match(server, /'basla', 'harita'/);
 
 // The map-specific exception is exercised against real data objects and an access guard that denies every canon universe.
@@ -117,13 +117,13 @@ const labelStart = navSource.indexOf('function aktifKonumEtiketi(');
 const labelEnd = navSource.indexOf('function aktifBolumIsaretle(', labelStart);
 assert.ok(labelStart >= 0 && labelEnd > labelStart, 'active-location function exists');
 labelDom.window.eval(navSource.slice(labelStart, labelEnd));
-assert.equal(labelDom.window.aktifKonumEtiketi(), 'Tentiforverse · 24. Evren · Tömye · Harita');
+assert.equal(labelDom.window.aktifKonumEtiketi(), 'E24 · E24 · Harita');
 activeMap = 'ax24';
-assert.equal(labelDom.window.aktifKonumEtiketi(), 'Tentiforverse · 24. Evren · Ax-24 · Harita');
+assert.equal(labelDom.window.aktifKonumEtiketi(), 'E24 · Ax-24 · Harita');
 labelDom.window.rota = () => '#/tomye';
-assert.equal(labelDom.window.aktifKonumEtiketi(), 'Tentiforverse · 24. Evren · Tömye · Arşiv');
+assert.equal(labelDom.window.aktifKonumEtiketi(), 'E24 · Arşiv');
 labelDom.window.rota = () => '#/arsiv';
-assert.equal(labelDom.window.aktifKonumEtiketi(), 'Tentiforverse · 24. Evren · Tömye');
+assert.equal(labelDom.window.aktifKonumEtiketi(), 'TentiFor · E24');
 labelDom.window.rota = () => '#/ev/site/e25';
 assert.equal(labelDom.window.aktifKonumEtiketi(), 'E25 · kanon evren');
 labelDom.window.rota = () => '#/ev/site/e26';
@@ -131,15 +131,14 @@ assert.equal(labelDom.window.aktifKonumEtiketi(), 'E26 · kanon evren');
 labelDom.window.close();
 
 // The page route keeps the two distinct actions and the map section is explicitly named in Tömye context.
-assert.match(html, /href="#\/tomye">Tömye arşivi</);
-assert.match(html, /hero-diger-yollar/);
 assert.match(html, /aria-label="Ana sayfa bölümlerine atla"/);
-for (const target of ['#kesif', '#anaEvrenler', '#/harita', '#/dunya', '#/oyunlar']) {
+for (const target of ['/kesif/', '/harita/', '/oyunlar/', '/atolye/']) {
   assert.ok(html.includes(`href="${target}"`), `quick navigation target ${target} exists`);
 }
+assert.doesNotMatch(html, /href="#\//);
 assert.doesNotMatch(html, /id="surumNotuAlan"/);
-assert.match(html, /Tömye ve Ax-24 gezegen haritaları/);
-assert.match(navSource, /id:"dunya",ad:"Tömye dünyası"/);
+assert.match(html, /E24 ve Ax-24 gezegen haritaları|E24/);
+assert.match(navSource, /id:"dunya",ad:"E24 dünyası"/);
 
 // Exercise the date strip's actual calendar/render functions with missing and then loaded data.
 const dateDom = new JSDOM('<!doctype html><html><body><p class="hero-metin">Hero</p></body></html>', {

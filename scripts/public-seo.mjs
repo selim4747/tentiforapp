@@ -5,7 +5,7 @@ export const SEO_ORIGIN = 'https://tentifor.com';
 export const SEO_PAGE_LIMIT = 100;
 export const SEO_PAGE_CAP = 5000;
 const SOCIAL_IMAGE = `${SEO_ORIGIN}/paylasim.png`;
-const PUBLIC_SECTION_PATHS = new Set(['/tomye/', '/fan/', '/oyunlar/', '/atolye/', '/okuma/']);
+const PUBLIC_SECTION_PATHS = new Set(['/e24/', '/fan/', '/oyunlar/', '/atolye/', '/okuma/']);
 
 export function escapeHtml(value) {
   return String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
@@ -70,6 +70,7 @@ function publicRoute(item) {
   if (!item || typeof item !== 'object') return null;
   if (item.tur === 'sayfa') {
     const sectionPath = String(item.path || '');
+    if (sectionPath === '/tomye/') return '/e24/';
     return PUBLIC_SECTION_PATHS.has(sectionPath) ? sectionPath : null;
   }
   if (item.tur === 'profil') {
@@ -92,7 +93,7 @@ export function seoMetadata(item) {
   const route = publicRoute(item);
   if (!route) return null;
   if (item.tur === 'sayfa') {
-    return { route, title: short(item.title || 'TentiFor', 70), description: short(item.description || 'TentiFor — Tentiforverse arşivi, evrenler ve okuma alanı.', 155), type: 'website', author: 'TentiFor' };
+    return { route, title: short(item.title || 'TentiFor', 70), description: short(item.description || 'Kurgu evrenlerini keşfet, oku, oyna veya kendi evrenini kur. Evren seçilmeden gezinirken varsayılan evren E24’tür.', 155), type: 'website', author: 'TentiFor' };
   }
   if (item.tur === 'profil') {
     const username = cleanText(item.kullanici_adi, 20).toLowerCase();
@@ -102,7 +103,7 @@ export function seoMetadata(item) {
     if (item.icerik_gorunur === false) description = `${display} (@${username}) için TentiFor’te herkese açık profil.`;
     else if (!description) description = `${display} (@${username}) için TentiFor’teki herkese açık profil ve yayınlanmış evrenler.`;
     else description = `${display} (@${username}): ${description}`;
-    return { route, title: short(title, 70), description: short(description, 155), type: 'profile', author: display };
+    return { route, title: short(title, 70), description: short(description, 155), type: 'profile', author: display, indexable: false };
   }
   if (item.tur === 'evren') {
     const slug = safeWorldSlug(item.slug);
@@ -117,6 +118,16 @@ export function seoMetadata(item) {
   const author = cleanText(item.yazar_adi || item.yazar || 'TentiFor', 80);
   const description = cleanText(item.aciklama, 600) || `${name} — ${author} tarafından paylaşılan herkese açık okuma rotası.`;
   return { route, title: short(title, 70), description: short(description, 155), type: 'article', author };
+}
+
+function hashHrefToPath(route) {
+  const parts = String(route || '').replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+  if (!parts.length || (parts.length === 1 && parts[0] === 'arsiv')) return '/';
+  if (parts[0] === 'tomye' && parts.length === 1) return '/e24/';
+  if (parts[0] === 'ev' && parts[1] === 'site' && parts[2]) return `/evren/${parts[2]}/`;
+  if (parts[0] === 'ev' && parts[1] === 'fan' && parts[2]) return `/evren/${parts[2]}/`;
+  if (parts[0] === 'ev' && parts[1]) return `/evren/${parts[1]}/`;
+  return `/${parts.join('/')}/`;
 }
 
 function cardButton(meta) {
@@ -159,7 +170,7 @@ export function renderSeoBody(item) {
       (steps.length ? `<h2>Okuma sırası</h2><ol>${steps.map((step) => `<li>${escapeHtml(cleanText(step && step.baslik || 'Başlıksız adım', 160))}${step && step.tur ? ` <span>(${escapeHtml(cleanText(step.tur, 24))})</span>` : ''}</li>`).join('')}</ol>` : '<p>Bu rotada henüz adım yok.</p>');
   }
   const card = item.tur === 'sayfa' ? '' : cardButton(meta);
-  return `<article class="tf639-seo-fallback" id="tf639SeoFallback" data-seo-fallback aria-labelledby="tf639SeoTitle">${body.replace('<h1>', '<h1 id="tf639SeoTitle">')}<p class="tf639-seo-brand">TentiFor · Tentiforverse Arşivi</p>${card}<p><a href="${escapeHtml(meta.route)}">Uygulamada aç</a></p></article>`;
+  return `<article class="tf639-seo-fallback" id="tf639SeoFallback" data-seo-fallback aria-labelledby="tf639SeoTitle">${body.replace('<h1>', '<h1 id="tf639SeoTitle">')}<p class="tf639-seo-brand">TentiFor · kurgu evrenleri</p>${card}<p><a href="${escapeHtml(meta.route)}">Uygulamada aç</a></p></article>`;
 }
 
 function replaceMeta(html, keyType, key, content) {
@@ -188,7 +199,7 @@ export function renderSeoPage(indexHtml, item) {
   if (!/<base\b/i.test(html)) html = html.replace('<head>', '<head>\n<base href="/">');
   html = html.replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtml(meta.title)}</title>`);
   html = replaceMeta(html, 'name', 'description', meta.description);
-  html = replaceMeta(html, 'name', 'robots', 'index, follow');
+  html = replaceMeta(html, 'name', 'robots', meta.indexable === false ? 'noindex, follow' : 'index, follow');
   html = replaceMeta(html, 'property', 'og:type', meta.type);
   html = replaceMeta(html, 'property', 'og:title', meta.title);
   html = replaceMeta(html, 'property', 'og:description', meta.description);
@@ -206,6 +217,9 @@ export function renderSeoPage(indexHtml, item) {
   const jsonLd = `<script type="application/ld+json">${JSON.stringify(structured).replace(/</g, '\\u003c')}</script>`;
   html = html.replace('</head>', `${jsonLd}\n</head>`);
   html = html.replace(/<main\b(?=[^>]*\bid=["']tepe["'])[^>]*>/i, (tag) => tag.replace(/\s+hidden\b/i, '').replace(/\s+data-seo-route-background\b/i, '').replace(/>$/, ' hidden data-seo-route-background>'));
+  html = html.replace(/<h1(\s[^>]*)?>/gi, (_, attrs) => `<p${attrs || ' class="hero-baslik"'}>`).replace(/<\/h1>/gi, '</p>');
+  html = html.replace(/href="#\/([^"]*)"/g, (_, route) => `href="${hashHrefToPath(route)}"`);
+  html = html.replace(/href="#(kesif|harita|oyunlar|evrenAtolye)"/g, 'href="/$1/"');
   const body = renderSeoBody(item);
   html = html.replace(/<body([^>]*)>/i, `<body$1>\n${body}`);
   return html;
@@ -226,13 +240,14 @@ export function renderSeoNotFound(indexHtml) {
   return html.replace(/<body\b[^>]*>[\s\S]*?<\/body>/i, fallback);
 }
 
-export function buildSitemap(items, staticPaths = ['/', '/tomye/', '/fan/', '/oyunlar/', '/atolye/', '/okuma/', '/evren/e25/', '/evren/e99/']) {
-  const routes = new Set(staticPaths.map((item) => item.startsWith('http') ? new URL(item).pathname : item));
+export function buildSitemap(items, staticPaths = ['/', '/e24/', '/fan/', '/oyunlar/', '/atolye/', '/okuma/', '/evren/e24/', '/evren/ax24/', '/evren/e25/', '/evren/e99/'], lastmod = '') {
+  const routes = new Set(staticPaths.map((item) => item.startsWith('http') ? new URL(item).pathname : item).filter((route) => route && !route.startsWith('/u/')));
   for (const item of items || []) {
     const meta = seoMetadata(item);
-    if (meta) routes.add(meta.route);
+    if (meta && meta.indexable !== false && !String(meta.route).startsWith('/u/')) routes.add(meta.route);
   }
-  const urls = [...routes].sort((a, b) => a.localeCompare(b, 'tr')).map((route) => `  <url><loc>${escapeHtml(`${SEO_ORIGIN}${route}`)}</loc></url>`).join('\n');
+  const stamp = /^\d{4}-\d{2}-\d{2}$/.test(String(lastmod || '')) ? String(lastmod) : new Date().toISOString().slice(0, 10);
+  const urls = [...routes].sort((a, b) => a.localeCompare(b, 'tr')).map((route) => `  <url><loc>${escapeHtml(`${SEO_ORIGIN}${route}`)}</loc><lastmod>${stamp}</lastmod></url>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
@@ -371,6 +386,6 @@ export function writeSeoRoutes({ indexHtml, distDir, items = [], staticPages = [
       fs.writeFileSync(flatTarget, html, 'utf8');
     }
   }
-  fs.writeFileSync(path.join(distDir, 'sitemap.xml'), buildSitemap(allItems), 'utf8');
+  fs.writeFileSync(path.join(distDir, 'sitemap.xml'), buildSitemap(allItems.filter((item) => item && item.tur !== 'profil')), 'utf8');
   return written;
 }

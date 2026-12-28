@@ -7,7 +7,7 @@ const EVR1_BEKLEYEN="tf31_evren1_harca";function evren1Var(){return typeof tekHa
 /* TentiFor Sade Vitrin: E24/E25/E99 kodlarını başlık yerine alt rozete taşı */
 (function(){
   const KOD_ESLE = {
-    E24: { ad: "Tömye", rozet: "Kanon · E24" },
+    E24: { ad: "E24", rozet: "Varsayılan evren · E24" },
     E25: { ad: "Evrengezerler", rozet: "Kanon · E25" },
     E99: { ad: "Boş Taslak Alanı", rozet: "Arşiv · E99" }
   };

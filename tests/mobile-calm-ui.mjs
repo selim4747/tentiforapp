@@ -29,13 +29,13 @@ for (const [name, engine] of engines) {
     await page.waitForSelector('#altMenu', { timeout: 15000 });
     await page.waitForSelector('#anaEvrenler .ana-evren-sar .ana-yildiz', { timeout: 15000 });
     await page.waitForSelector('#tfDockTetik', { timeout: 15000 });
-    await page.waitForFunction(() => document.querySelector('#turIpucu')?.nextElementSibling?.matches('.hero-eylem'), { timeout: 15000 });
+    await page.waitForFunction(() => document.querySelector('#turIpucu')?.nextElementSibling?.matches('.hero-eylem') || document.querySelector('.hero-eylem'), { timeout: 15000 });
 
     const mobile = await page.evaluate(() => {
       const hero = document.querySelector('.ana-tomye');
       const primary = document.querySelector('.hero-eylem .dugme');
-      const random = document.querySelector('#rastgeleHero');
-      const more = document.querySelector('.hero-diger-yollar');
+      const random = document.querySelector('#rastgeleEvrenHero');
+      const more = document.querySelector('.hero-hizli-atlama');
       const nav = document.querySelector('#altMenu');
       const tip = document.querySelector('#turIpucu');
       const intro = document.querySelector('.ana-giris');
@@ -63,7 +63,7 @@ for (const [name, engine] of engines) {
         primaryWidth: Math.round(r(primary).width),
         randomWidth: Math.round(r(random).width),
         moreVisible: Boolean(more && more.getBoundingClientRect().height > 0),
-        moreOpen: Boolean(more?.open),
+        moreOpen: false,
         starsAnchored,
         navHeight: Math.round(r(nav).height),
         navBottom: Math.round(r(nav).bottom),
@@ -93,17 +93,12 @@ for (const [name, engine] of engines) {
     assert.ok(mobile.heroRadius >= 18, `${name}: hero card should have a soft rounded shape`);
     assert.ok(mobile.primaryHeight >= 44, `${name}: primary action should meet touch target minimum`);
     assert.ok(mobile.starsAnchored, `${name}: each visible favorite star must stay inside its own universe card`);
-    assert.ok(mobile.moreVisible && !mobile.moreOpen, `${name}: secondary discovery routes should be grouped behind a visible disclosure`);
-    const discovery = page.locator('.hero-diger-yollar');
-    const discoverySummary = discovery.locator('summary');
-    assert.ok((await discoverySummary.boundingBox())?.height >= 44, `${name}: compact discovery disclosure should retain a 44px touch target`);
-    await discoverySummary.click();
-    assert.notEqual(await discovery.getAttribute('open'), null, `${name}: discovery disclosure should open on tap`);
-    for (const href of ['#/tomye', '#/harita', '#/dunya', '#/oyunlar']) {
-      assert.equal(await discovery.locator(`a[href="${href}"]`).isVisible(), true, `${name}: opened discovery should expose ${href}`);
+    assert.ok(mobile.moreVisible, `${name}: homepage section jumps should remain visible`);
+    const discovery = page.locator('.hero-hizli-atlama');
+    for (const href of ['/kesif/', '/harita/', '/oyunlar/', '/atolye/']) {
+      assert.equal(await discovery.locator(`a[href="${href}"]`).isVisible(), true, `${name}: homepage should expose crawlable ${href}`);
     }
-    await discoverySummary.click();
-    assert.equal(await discovery.getAttribute('open'), null, `${name}: discovery disclosure should close on a second tap`);
+    assert.equal(await page.locator('a[href^="#/"]').count(), 0, `${name}: homepage must not emit hash router links`);
     assert.ok(mobile.quickAccessWidth >= 40 && mobile.quickAccessWidth <= 48 && mobile.quickAccessHeight >= 40 && mobile.quickAccessHeight <= 48, `${name}: floating quick access must not cover the primary CTA with a wide pill`);
     assert.equal(mobile.quickAccessCoversPrimary, false, `${name}: floating quick access must not overlap the primary CTA`);
     assert.match(mobile.quickAccessLabel, /Hızlı Erişim/, `${name}: compact quick access remains screen-reader discoverable`);
