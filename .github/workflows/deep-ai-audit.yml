@@ -13,10 +13,11 @@ on:
         required: false
         default: true
   schedule:
-    - cron: '0 1 * * 1' # Her Pazartesi TR 04:00 (gece tarayıcısıyla çakışmaz)
+    - cron: '0 1 * * 1'
 
 permissions:
   contents: read
+  models: read
 
 jobs:
   deep-ai-audit:
@@ -39,6 +40,7 @@ jobs:
       - name: Canlı + Kod + Görsel Yapay Zeka Denetimi
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GOOGLE_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TARGET_URL: ${{ inputs.target_url || 'https://tentifor.com' }}
           CHECK_EN: ${{ inputs.check_en != false && 'true' || 'false' }}
         run: node scripts/deep_ai_audit.mjs

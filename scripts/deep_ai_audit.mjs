@@ -4,15 +4,16 @@ import path from 'node:path';
 
 const BASE_URL = (process.env.TARGET_URL || 'https://tentifor.com').replace(/\/+$/, '');
 const CHECK_EN = process.env.CHECK_EN !== 'false';
-const API_KEY = (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '').trim();
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const GEMINI_KEY = (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '').trim();
+const GITHUB_TOKEN = (process.env.GITHUB_TOKEN || '').trim();
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 const OUT_DIR = './audit_output';
 const SHOT_DIR = path.join(OUT_DIR, 'screenshots');
 
 fs.mkdirSync(SHOT_DIR, { recursive: true });
 
-if (!API_KEY) {
-  console.error('HATA: GEMINI_API_KEY (veya GOOGLE_API_KEY) secret tanımlı değil.');
+if (!GEMINI_KEY && !GITHUB_TOKEN) {
+  console.error('HATA: Ne GEMINI_API_KEY ne de GITHUB_TOKEN bulundu.');
   process.exit(1);
 }
 
@@ -36,7 +37,7 @@ const VIEWPORTS = [
 const telemetry = {
   timestamp: new Date().toISOString(),
   baseUrl: BASE_URL,
-  model: MODEL,
+  activeEngine: 'pending',
   liveDataChecks: [],
   featureProbes: [],
   pages: [],
@@ -93,12 +94,8 @@ async function collectDeepDomDiagnostics(page) {
     const missingAltImages = [];
     for (const img of document.querySelectorAll('img')) {
       const src = img.getAttribute('src') || '';
-      if (img.complete && img.naturalWidth === 0 && src) {
-        brokenImages.push(src);
-      }
-      if (!img.hasAttribute('alt') && src) {
-        missingAltImages.push(src);
-      }
+      if (img.complete && img.naturalWidth === 0 && src) brokenImages.push(src);
+      if (!img.hasAttribute('alt') && src) missingAltImages.push(src);
     }
 
     const marka = document.querySelector('.ust .marka');
@@ -141,7 +138,6 @@ async function collectDeepDomDiagnostics(page) {
 }
 
 async function runInteractiveFeatureProbes(page, vpLabel) {
-  // Probe 1: Mobil menü açılışı ve görünümü
   if (vpLabel === 'mobile') {
     try {
       await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle', timeout: 30000 });
@@ -166,7 +162,6 @@ async function runInteractiveFeatureProbes(page, vpLabel) {
     }
   }
 
-  // Probe 2: Arama özelliği testi (#/arsiv üzerinde "Zafkı" araması)
   try {
     await page.goto(`${BASE_URL}/#/arsiv`, { waitUntil: 'networkidle', timeout: 30000 });
     await page.waitForTimeout(1000);
@@ -195,7 +190,6 @@ async function runInteractiveFeatureProbes(page, vpLabel) {
     telemetry.featureProbes.push({ viewport: vpLabel, probe: 'archive_search_zafki', ok: false, reason: err.message });
   }
 
-  // Probe 3: İngilizce (EN) dil geçişi ve Türkçe sızıntı kontrolü
   if (CHECK_EN) {
     try {
       await page.goto(`${BASE_URL}/#/arsiv`, { waitUntil: 'networkidle', timeout: 30000 });
@@ -367,85 +361,154 @@ function collectRepoContext() {
   };
 }
 
-function attachScreenshots(parts, filterFn) {
-  let totalBytes = 0;
+function collectScreenshotItems(filterFn) {
+  const highPriority = new Set(['home', 'arsiv', 'e24_detay', 'fan_studyo', 'mobile_menu_drawer', 'english_localization']);
+  const items = [];
   for (const item of [...telemetry.pages, ...telemetry.featureProbes]) {
     if (!item.screenshot || !filterFn(item)) continue;
     const fullPath = path.join(OUT_DIR, item.screenshot);
     if (!fs.existsSync(fullPath)) continue;
-    const buf = fs.readFileSync(fullPath);
-    if (totalBytes + buf.length > 13 * 1024 * 1024) continue; // API gövde sınırını koru
-    totalBytes += buf.length;
-    parts.push({ text: `\n--- Görsel: ${item.screenshot} (${item.viewport} / ${item.route || item.probe}) ---` });
-    parts.push({
-      inlineData: {
-        mimeType: 'image/png',
-        data: buf.toString('base64')
-      }
+    const key = item.route || item.probe || '';
+    items.push({
+      label: `${item.screenshot} (${item.viewport} / ${key})`,
+      base64: fs.readFileSync(fullPath).toString('base64'),
+      highDetail: highPriority.has(key)
     });
   }
+  return items;
 }
 
-async function callGemini(parts) {
-  const isVertexExpress = API_KEY.startsWith('AQ.');
+let geminiDisabled = false;
+
+async function callGeminiDirect(promptText, images) {
+  const isVertexExpress = GEMINI_KEY.startsWith('AQ.');
   const endpoint = isVertexExpress
-    ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(MODEL)}:generateContent?key=${encodeURIComponent(API_KEY)}`
-    : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent?key=${encodeURIComponent(API_KEY)}`;
+    ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`
+    : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`;
+
+  const parts = [{ text: promptText }];
+  for (const img of images) {
+    parts.push({ text: `\n--- Görsel: ${img.label} ---` });
+    parts.push({ inlineData: { mimeType: 'image/png', data: img.base64 } });
+  }
+
   const res = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       contents: [{ role: 'user', parts }],
-      generationConfig: {
-        temperature: 0.25,
-        maxOutputTokens: 8192
-      }
+      generationConfig: { temperature: 0.25, maxOutputTokens: 8192 }
     })
   });
 
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`Gemini API HTTP ${res.status}: ${errText.slice(0, 500)}`);
+    const err = new Error(`Gemini HTTP ${res.status}: ${errText.slice(0, 300)}`);
+    err.status = res.status;
+    throw err;
   }
 
   const data = await res.json();
   const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('\n').trim();
-  if (!text) {
-    throw new Error(`Gemini boş yanıt döndü: ${JSON.stringify(data).slice(0, 400)}`);
-  }
+  if (!text) throw new Error('Gemini boş yanıt döndü');
+  telemetry.activeEngine = `Gemini (${GEMINI_MODEL})`;
   return text;
+}
+
+async function callGitHubModels(promptText, images) {
+  const candidates = ['openai/gpt-4o', 'openai/gpt-4o-mini'];
+  let lastErr = null;
+
+  for (const modelName of candidates) {
+    const content = [{ type: 'text', text: promptText }];
+    for (const img of images) {
+      content.push({ type: 'text', text: `\n--- Görsel: ${img.label} ---` });
+      content.push({
+        type: 'image_url',
+        image_url: {
+          url: `data:image/png;base64,${img.base64}`,
+          detail: img.highDetail ? 'high' : 'low'
+        }
+      });
+    }
+
+    const res = await fetch('https://models.github.ai/inference/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${GITHUB_TOKEN}`
+      },
+      body: JSON.stringify({
+        model: modelName,
+        temperature: 0.25,
+        max_tokens: 4096,
+        messages: [{ role: 'user', content }]
+      })
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      const text = data.choices?.[0]?.message?.content?.trim();
+      if (text) {
+        telemetry.activeEngine = `GitHub Models (${modelName})`;
+        return text;
+      }
+    } else {
+      const errText = await res.text();
+      lastErr = new Error(`GitHub Models (${modelName}) HTTP ${res.status}: ${errText.slice(0, 300)}`);
+      console.warn(lastErr.message);
+    }
+  }
+
+  throw lastErr || new Error('GitHub Models yanıt vermedi');
+}
+
+async function callMultimodalAI(promptText, images = []) {
+  if (GEMINI_KEY && !geminiDisabled) {
+    try {
+      return await callGeminiDirect(promptText, images);
+    } catch (err) {
+      if (err.status === 401 || err.status === 403) {
+        geminiDisabled = true;
+        console.log('• Gemini anahtarı yetki/faturalandırma sınırına takıldı; ücretsiz GitHub Models Vision motoruna geçiliyor...');
+      } else {
+        console.warn('• Gemini çağrısı başarısız, GitHub Models yedek motoruna geçiliyor:', err.message);
+      }
+    }
+  }
+
+  if (!GITHUB_TOKEN) {
+    throw new Error('Yedek GITHUB_TOKEN bulunamadı.');
+  }
+  return callGitHubModels(promptText, images);
 }
 
 async function run() {
   console.log(`1/4 Canlı site, tüm rotalar ve etkileşimli özellikler taranıyor: ${BASE_URL}`);
   await crawlLiveSite();
-  fs.writeFileSync(path.join(OUT_DIR, 'audit_data.json'), JSON.stringify(telemetry, null, 2));
 
   console.log('2/4 Aşama 1A — Masaüstü Görünüm, Tipografi ve Arayüz analizi...');
-  const desktopParts = [
-    {
-      text: `Sen ödüllü bir Dijital Ürün Tasarımcısı ve Frontend UX Mimarı olarak TentiFor (tentifor.com) kurgu evren platformunun MASAÜSTÜ (1280x800) ekran görüntülerini ve DOM metriklerini didik didik inceliyorsun.
+  const desktopPrompt = `Sen ödüllü bir Dijital Ürün Tasarımcısı ve Frontend UX Mimarı olarak TentiFor (tentifor.com) kurgu evren platformunun MASAÜSTÜ (1280x800) ekran görüntülerini ve DOM metriklerini didik didik inceliyorsun.
 
 GÖREVİN:
 1. Görsel hiyerarşi, tipografi, kart yoğunluğu, boşluk (whitespace) dengesi, renk kontrastı ve bölüm geçişlerini tek tek incele.
 2. DOM metriklerindeki hataları (overflow, kırık görsel, eksik alt etiketi, çift H1) ekran görüntüleriyle doğrula.
 3. SADECE HATA BULMA — her bölüm için "Bunu 10/10 seviyeye çıkarmak için somut UI/UX iyileştirme önerisi" yaz (CSS/yerleşim önerisiyle birlikte).
-4. Küçük modellerin yaptığı gibi serif fontlardan hayali yazım hatası uydurma; metni telemetriden doğrula.
+4. Serif fontlardan hayali yazım hatası uydurma; metni telemetriden doğrula.
 
 MASAÜSTÜ TELEMETRİ:
 ${JSON.stringify({
   pages: telemetry.pages.filter((p) => p.viewport === 'desktop'),
   probes: telemetry.featureProbes.filter((p) => p.viewport === 'desktop')
-}, null, 2)}`
-    }
-  ];
-  attachScreenshots(desktopParts, (x) => x.viewport === 'desktop');
-  const desktopReport = await callGemini(desktopParts);
+}, null, 2)}`;
+
+  const desktopReport = await callMultimodalAI(
+    desktopPrompt,
+    collectScreenshotItems((x) => x.viewport === 'desktop')
+  );
 
   console.log('3/4 Aşama 1B — Mobil Görünüm, Başparmak Ergonomisi ve Çekmece Menü analizi...');
-  const mobileParts = [
-    {
-      text: `Sen Mobil UX Uzmanı olarak TentiFor (tentifor.com) platformunun MOBİL (Pixel 5) tam sayfa ve etkileşimli ekran görüntülerini inceliyorsun.
+  const mobilePrompt = `Sen Mobil UX Uzmanı olarak TentiFor (tentifor.com) platformunun MOBİL (Pixel 5) tam sayfa ve etkileşimli ekran görüntülerini inceliyorsun.
 
 GÖREVİN:
 1. Üst bar (TentiFor logosu kesiliyor mu, butonlar sıkışıyor mu?), alt gezinme çubuğu ve açılır çekmece menüyü incele.
@@ -456,17 +519,16 @@ MOBİL TELEMETRİ:
 ${JSON.stringify({
   pages: telemetry.pages.filter((p) => p.viewport === 'mobile'),
   probes: telemetry.featureProbes.filter((p) => p.viewport === 'mobile')
-}, null, 2)}`
-    }
-  ];
-  attachScreenshots(mobileParts, (x) => x.viewport === 'mobile');
-  const mobileReport = await callGemini(mobileParts);
+}, null, 2)}`;
+
+  const mobileReport = await callMultimodalAI(
+    mobilePrompt,
+    collectScreenshotItems((x) => x.viewport === 'mobile')
+  );
 
   console.log('4/4 Aşama 2 — Gezinme, Özellikler, Kod, Performans ve Nihai İyileştirme Raporu...');
   const repoContext = collectRepoContext();
-  const finalReport = await callGemini([
-    {
-      text: `Sen TentiFor (tentifor.com) projesinin Baş Ürün Mimarı ve Kalite Denetçisisin. Masaüstü görsel analizini, mobil UX analizini, özellik testlerini (arama, stüdyo kurulumu, evren okuyucu, 404 terminali, İngilizce modu) ve depo kaynak kodlarını birleştirerek KAPSAMLI, DİDİK DİDİK bir Türkçe rapor hazırla.
+  const finalPrompt = `Sen TentiFor (tentifor.com) projesinin Baş Ürün Mimarı ve Kalite Denetçisisin. Masaüstü görsel analizini, mobil UX analizini, özellik testlerini (arama, stüdyo kurulumu, evren okuyucu, 404 terminali, İngilizce modu) ve depo kaynak kodlarını birleştirerek KAPSAMLI, DİDİK DİDİK bir Türkçe rapor hazırla.
 
 RAPORDA MUTLAKA ŞU BAŞLIKLAR OLSUN:
 ## 1. Genel Sağlık Karnesi (100 Üzerinden Puanlama Tablosu)
@@ -503,13 +565,14 @@ ${JSON.stringify({
 }, null, 2)}
 
 DEPO KOD & VERİ BAĞLAMI:
-${JSON.stringify(repoContext, null, 2)}`
-    }
-  ]);
+${JSON.stringify(repoContext, null, 2)}`;
 
-  const header = `# TentiFor Kapsamlı UX, Arayüz, Gezinme ve Özellik Denetim Raporu\n- **Tarih:** ${telemetry.timestamp}\n- **Hedef:** ${BASE_URL}\n- **Model:** ${MODEL}\n\n---\n\n`;
+  const finalReport = await callMultimodalAI(finalPrompt, []);
+
+  fs.writeFileSync(path.join(OUT_DIR, 'audit_data.json'), JSON.stringify(telemetry, null, 2));
+  const header = `# TentiFor Kapsamlı UX, Arayüz, Gezinme ve Özellik Denetim Raporu\n- **Tarih:** ${telemetry.timestamp}\n- **Hedef:** ${BASE_URL}\n- **Analiz Motoru:** ${telemetry.activeEngine}\n\n---\n\n`;
   fs.writeFileSync(path.join(OUT_DIR, 'AI_DETAYLI_RAPOR.md'), header + finalReport + '\n');
-  console.log('✓ Didik didik denetim tamamlandı: audit_output/AI_DETAYLI_RAPOR.md');
+  console.log('✓ Didik didik denetim tamamlandı:', telemetry.activeEngine);
 }
 
 run().catch((err) => {
