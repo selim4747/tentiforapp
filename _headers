@@ -42,3 +42,18 @@
 
 /js/core/93-offline-queue.js
   Cache-Control: public, max-age=0, must-revalidate
+
+/yazitipi/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/ikon/*
+  Cache-Control: public, max-age=604800
+
+/veri.json
+  Cache-Control: public, max-age=60, stale-while-revalidate=600
+
+/veri.en.json
+  Cache-Control: public, max-age=60, stale-while-revalidate=600
+
+/surum.json
+  Cache-Control: public, max-age=30, stale-while-revalidate=300
