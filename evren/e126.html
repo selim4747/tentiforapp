@@ -6,13 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F4F9FD">
 <meta name="theme-color" content="#0B1017" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="css/v65.css?v=cb504a7a7984">
+<link rel="stylesheet" href="css/v65.css?v=b059485ff0e0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikon/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TentiFor">
 <title>E126 · e126 | TentiFor</title>
-<script src="js/core/125-live-site-bootstrap.js?v=cb504a7a7984"></script>
+<script src="js/core/125-live-site-bootstrap.js?v=b059485ff0e0"></script>
 <meta name="description" content="Fantastik · Bazı kişilerin bedenlerinin iki evren arasinda gezmesi">
 
 <meta property="og:type" content="article">
@@ -37,8 +37,8 @@
   "@context": "https://schema.org",
   "@type": "WebSite",
   "name": "TentiFor",
-  "alternateName": "Tentiforverse Arşivi",
-  "description": "Tömye'nin gökyüzünde ay yoktur, ama dokuz ayı 28, iki ayı 29 gün çeker. Tentiforverse evren arşivi: karakterler, kozmoloji, isim sistemi, takvim ve oyunlar.",
+  "alternateName": "Tentiforverse Arşivi & Evren Stüdyosu",
+  "description": "Kendi kurgu evrenini kur, haritanı çiz, karakterlerini bağla ve paylaş. Resmi örnek: Tentiforverse (Tömye) evren arşivi.",
   "inLanguage": "tr"
 }
 </script>
@@ -48,13 +48,13 @@
 <link rel="preload" href="css/style.css?v=a930ef987dab" as="style" id="anaCss">
 <script>(function(){var l=document.getElementById("anaCss");function t(){l.onload=null;l.rel="stylesheet";document.documentElement.classList.add("css-tam")}if(navigator.serviceWorker&&navigator.serviceWorker.controller){t()}else{l.onload=t;l.onerror=t}})();</script>
 <noscript><link rel="stylesheet" href="css/style.css?v=a930ef987dab"></noscript>
-<link rel="stylesheet" href="css/terminal.css?v=cb504a7a7984">
+<link rel="stylesheet" href="css/terminal.css?v=b059485ff0e0">
 
 <script>(function(){try{var t=localStorage.getItem("tentiforapp_tema")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"gece":"buz");document.documentElement.setAttribute("data-ayar-tema",t);}catch(e){}})();</script>
 <script>(function(){try{var p=(location.pathname.split("/")[1]||(location.hash.match(/^#\/?([^\/?]+)/)||[])[1]||"");document.documentElement.setAttribute("data-ilk-sayfa",/^(arsiv|basla|index\.html)?$/.test(p)?"arsiv":"baska");}catch(e){}})();</script>
 <style>#tfAppBootStatus{max-width:960px;margin:12px auto;padding:14px 16px;border:1px solid #b64343;border-radius:12px;background:#fff0f0;color:#571b1b;display:flex;align-items:center;justify-content:space-between;gap:12px}#tfAppBootStatus[hidden]{display:none}.tf639-seo-load-error{margin:14px 0;padding:14px;border:1px solid #b64343;border-radius:12px;background:#fff0f0;color:#571b1b}.tf639-seo-load-error p{margin:0 0 10px}@media(max-width:600px){#tfAppBootStatus{margin:10px 12px;align-items:flex-start;flex-direction:column}}</style>
 <script>(function(){var root=document.documentElement,timer=window.setTimeout(function(){if(window.__tf4AppBootState!=="pending")return;window.tf4AppBootResult("Sayfa içeriği başlatılamadı. Bağlantınızı kontrol edip yeniden deneyin.");},Number(window.__TF_APP_BOOT_TIMEOUT_MS)||12000);window.__tf4AppBootState="pending";window.__tf4AppBootMessage="";function paint(){var box=document.getElementById("tfAppBootStatus"),text=box&&box.querySelector("[data-app-boot-message]"),message=window.__tf4AppBootMessage;if(box&&text){text.textContent=message;box.hidden=!message;}}window.tf4AppBootResult=function(message){window.__tf4AppBootState=message?"error":"ready";window.__tf4AppBootMessage=message||"";window.clearTimeout(timer);root.classList.add("veri-hazir");paint();};document.addEventListener("DOMContentLoaded",paint,{once:true});document.addEventListener("click",function(event){if(event.target.closest&&event.target.closest("[data-app-boot-reload]"))location.reload();});})();</script>
-<meta name="tentifor-paket" content="cb504a7a7984">
+<meta name="tentifor-paket" content="b059485ff0e0">
 
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"E126","description":"Fantastik · Bazı kişilerin bedenlerinin iki evren arasinda gezmesi","url":"https://tentifor.com/evren/e126/"}</script>
 </head>
@@ -80,17 +80,6 @@
   </div>
   <button class="kod-btn" id="btnKod" aria-label="Gizli kod gir">Kod gir</button>
 </header>
-
-<section id="tfSadeHero" class="kutu-y" style="margin:16px auto;max-width:780px">
-  <span class="oyun-etiket">Evren kurma &amp; arşiv</span>
-  <h1 style="margin:6px 0 8px">Kendi kurgu evrenini kur.</h1>
-  <p class="oyun-giris" style="margin:0 0 14px">Haritanı çiz, karakterlerini bağla, hikâyeni yaz ve paylaş. İstersen önce resmi örnek evren olan <b>Tömye</b>’yi gez.</p>
-  <div class="oyun-sira">
-    <a class="dugme" href="#/fan">+ Yeni Evren Kur</a>
-    <a class="dugme dugme-sade" href="#/arsiv">Örnek Evrenleri Gez</a>
-  </div>
-</section>
-
 <nav class="gezinme" id="gezinme" aria-label="Bölümler"></nav>
 <div class="aktif-serit"><span id="aktifBolum"></span></div>
 <div id="tfAppBootStatus" role="alert" aria-live="assertive" hidden><span data-app-boot-message></span><button class="dugme dugme-sade" type="button" data-app-boot-reload>Sayfayı yeniden yükle</button></div>
@@ -107,35 +96,22 @@
       <p class="ana-giris">Evrenleri keşfet; oku, oyna ya da kendi evrenini kur.</p>
 
       <article class="ana-tomye">
-        <p class="ana-etiket">E24 · Tömye · kanon</p>
-        <h1 class="hero-baslik">Aysız bir gezegen,<br>dokuz ayı 28, iki ayı 29 gün çeken bir takvim.</h1>
-        <p class="hero-metin">
-          Tömye'nin gökyüzünde ay yoktur. Buna rağmen aylarını sayarlar — ve neden saydıklarını bilmezler.
-          Cevap, isyanda yakılmış bir dilde yazılıdır.
-        </p>
-        <div class="hero-eylem">
-          <a class="dugme hero-ana-eylem" id="rastgeleEvrenHero" href="#/ev/site/e24">Rastgele bir evreni keşfet</a>
-          <div class="hero-baslangic-yollari" role="group" aria-label="Başlangıç yolları">
-            <button type="button" class="hero-yol" data-sira="oku">Okumaya başla</button>
-            <a class="hero-yol" href="#/atolye">Kendi evrenini kur</a>
-          </div>
-          <details class="hero-diger-yollar">
-            <summary>Daha fazla keşfet</summary>
-            <div class="hero-diger-icerik">
-              <a class="hero-yol" href="#/tomye">Tömye arşivi</a>
-              <button type="button" class="hero-yol" data-sira="oyna">Oynamaya başla</button>
-              <button type="button" class="hero-yol" id="rastgeleHero">Rastgele keşfet</button>
-            </div>
-            <nav class="hero-hizli-atlama" aria-label="Ana sayfa bölümlerine atla">
-  <span>Bölüme atla:</span>
-  <a href="#kesif" data-tf-gez="kesif">Keşfet</a>
-  <a href="#harita" data-tf-gez="dunya">Dünya</a>
-  <a href="#oyunlar" data-tf-gez="oyna">Oyna</a>
-  <a href="#evrenAtolye" data-tf-gez="atolye">Atölye &amp; Sen</a>
-</nav>
-          </details>
-        </div>
-      </article>
+  <p class="ana-etiket">Resmi örnek · Tömye</p>
+  <h1 class="hero-baslik">Kendi kurgu evrenini kur.</h1>
+  <p class="hero-metin">Haritanı çiz, karakterlerini bağla, hikâyeni yaz ve paylaş. İstersen önce resmi örnek evren olan <strong>Tömye</strong>’yi gez; aysız gökyüzü, 25 saatlik gün ve 310 günlük takvimi incele.</p>
+  <div class="hero-eylem">
+    <a class="dugme hero-ana-eylem" href="#/fan">+ Yeni Evren Kur</a>
+    <a class="dugme dugme-sade" href="#/arsiv">Örnek Evrenleri Gez</a>
+    <a class="hero-yol" id="rastgeleEvrenHero" href="#/ev/site/e24">Rastgele bir evreni keşfet</a>
+  </div>
+  <nav class="hero-hizli-atlama" aria-label="Ana sayfa bölümlerine atla">
+    <span>Bölüme atla:</span>
+    <a href="#kesif" data-tf-gez="kesif">Keşfet</a>
+    <a href="#harita" data-tf-gez="dunya">Dünya</a>
+    <a href="#oyunlar" data-tf-gez="oyna">Oyna</a>
+    <a href="#evrenAtolye" data-tf-gez="atolye">Atölye &amp; Sen</a>
+  </nav>
+</article>
       <div class="ana-evrenler" id="anaEvrenler"></div>
     </div>
     <div class="hero-sayac" id="heroSayac"></div>
@@ -842,11 +818,11 @@
 
 <div class="perde" id="perde" hidden></div>
 
-<script src="js/paket-1.js?v=cb504a7a7984"></script>
-<script src="js/paket-2.js?v=cb504a7a7984"></script>
-<script src="js/paket-3.js?v=cb504a7a7984"></script>
-<script src="js/paket-4.js?v=cb504a7a7984"></script>
-<script src="js/paket-5.js?v=cb504a7a7984"></script>
+<script src="js/paket-1.js?v=b059485ff0e0"></script>
+<script src="js/paket-2.js?v=b059485ff0e0"></script>
+<script src="js/paket-3.js?v=b059485ff0e0"></script>
+<script src="js/paket-4.js?v=b059485ff0e0"></script>
+<script src="js/paket-5.js?v=b059485ff0e0"></script>
 
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "63eb58c2a26e4fdabe23d9766a0253bd"}'></script>
 

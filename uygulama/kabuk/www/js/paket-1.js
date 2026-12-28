@@ -336,7 +336,7 @@ function kilitAyarlariniHazirla(){if(typeof veri==="undefined"||!veri)return{gen
   ];
 
   function aktifGrupId(){
-    const h = String(location.hash || "").replace(/^#/?/, "").split(/[/?#]/)[0];
+    const h = String(location.hash || "").replace(/^#\/?/, "").split(/[/?#]/)[0];
     if (h) {
       const es = GRUPLAR.find(g => g.uyumlu.includes(h) || g.id === h);
       if (es) return es.id;
