@@ -17,6 +17,8 @@ The SPA metadata manager starts detail routes as `noindex, follow`, fetches the 
 
 Unknown static paths are served from `dist/404.html`, marked `noindex, follow`, with an HTTP 404 response on Cloudflare Pages. The root `robots.txt` continues to point to the generated `/sitemap.xml`; private/user-action routes are never added to the sitemap.
 
+Cloudflare Pages and Workers apply `_redirects` even when a matching static file exists, so `_redirects` must not contain splat `200` rewrites such as `/evren/* / 200` or `/u/* / 200`. Those rules would replace committed snapshot HTML with the homepage. Trailing-slash `301`s stay in `_redirects`. Dynamic routes that have no snapshot (`/evren/benim/<id>/`, a newly published `/evren/<slug>/`, `/u/<handle>/`, `/kesif/`) load the SPA shell through Pages middleware when the asset server returns 404, and through Workers `assets.not_found_handling = "single-page-application"`. Existing files under `/evren/*` and `/u/*` keep their own title, canonical URL, H1, and robots tags.
+
 ## Validation
 
 - `npm run build` creates the route documents, sitemap and 404 fallback in `dist/` and synchronizes web/PWA/Capacitor assets.

@@ -83,9 +83,15 @@ assert.match(redirects, /^\/yonetici\s+\/yonetici\/\s+301$/m, 'the extensionless
 assert.match(redirects, /^\/tomye\/\s+\/e24\/\s+301$/m, 'legacy Tömye URLs redirect to the E24 default-universe route');
 assert.match(redirects, /^\/evren\/:slug\s+\/evren\/:slug\/\s+301$/m, 'universe URLs keep a trailing slash');
 assert.match(redirects, /^\/u\/:user\s+\/u\/:user\/\s+301$/m, 'profile URLs keep a trailing slash');
-assert.match(redirects, /^\/evren\/\*\s+\/\s+200$/m, 'dynamic universe routes rewrite to the app shell without an index.html loop');
+assert.doesNotMatch(redirects, /^\/(?:evren|u)\/\*\s+\S+\s+200$/m, 'splat 200 rewrites must not override committed /evren/* or /u/* SEO snapshots');
+assert.doesNotMatch(redirects, /^\/\S*\*\s+\/(?:index\.html)?\s+200$/m, 'dynamic 200 rewrites must not replace existing static snapshot directories');
 assert.doesNotMatch(redirects, /\/index\.html\s+200$/m, 'Workers asset redirects must not rewrite to index.html');
 assert.doesNotMatch(redirects, /^\/yonetici\/\s+\/index\.html\s+200$/m, 'the admin URL must not rewrite to the home/Sen application');
+const pagesMiddleware = read('functions/_middleware.js');
+assert.match(pagesMiddleware, /nextWithSpaFallback/, 'Pages middleware must keep dynamic SPA routes reachable without splat rewrites');
+assert.match(pagesMiddleware, /ASSETS\.fetch\(new URL\("\/"/, 'missing SPA routes must load the app shell from /');
+const wranglerConfig = read('wrangler.jsonc');
+assert.match(wranglerConfig, /"not_found_handling":\s*"single-page-application"/, 'Workers static assets must SPA-fallback missing routes after splat rewrites are removed');
 
 const shell = '<!doctype html><html><head><title>Home</title><meta name="description" content="Home"><meta name="robots" content="index, follow"><meta property="og:url" content="https://example.test/"><link rel="canonical" href="https://example.test/"></head><body><main id="tepe"><h2>App</h2></main></body></html>';
 const hostile = { tur: 'evren', slug: 'safe-world', baslik: '<script>alert(1)</script> & "quote"', ozet: '<img src=x onerror=alert(1)>', yazar_adi: 'Yazar <svg onload=alert(1)>' };
