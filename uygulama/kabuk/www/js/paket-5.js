@@ -12514,6 +12514,20 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
         if (en.sozluk[s.terim]) s.tanim = en.sozluk[s.terim];
       });
     }
+    if (en.zamanCizelgesi && Array.isArray(hedef.zamanCizelgesi)) {
+      hedef.zamanCizelgesi.forEach(function (z) {
+        const cz = en.zamanCizelgesi[z.no];
+        if (cz) Object.assign(z, cz);
+      });
+    }
+    if (en.yapimlar && Array.isArray(hedef.yapimlar)) {
+      hedef.yapimlar.forEach(function (y, i) {
+        const cy = Array.isArray(en.yapimlar) ? en.yapimlar[i] : en.yapimlar[y.ad];
+        if (cy) Object.assign(y, cy);
+      });
+    }
+    if (Array.isArray(en.bosluklar)) hedef.bosluklar = en.bosluklar;
+    if (Array.isArray(en.bilinmeyenler)) hedef.bilinmeyenler = en.bilinmeyenler;
     if (en.haritalar && Array.isArray(hedef.haritalar)) {
       hedef.haritalar.forEach(function (h) {
         const mh = en.haritalar[h.id];

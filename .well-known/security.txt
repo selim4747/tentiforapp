@@ -1,0 +1,4 @@
+Contact: https://tentifor.com/#/proje
+Preferred-Languages: tr, en
+Canonical: https://tentifor.com/.well-known/security.txt
+Expires: 2027-12-28T23:59:59.000Z

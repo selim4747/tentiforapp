@@ -137,8 +137,8 @@ document.addEventListener('DOMContentLoaded', function () {
 /* Public route metadata: keeps title/canonical/OG in sync after SPA navigation. */
 (function () {
   const map = {
-    arsiv: ['Ana sayfa — TentiFor', 'Tentiforverse arşivi', true],
-    '': ['Ana sayfa — TentiFor', 'Tentiforverse arşivi', true],
+    arsiv: ['TentiFor — Kendi Kurgu Evrenini Kur & Tentiforverse Arşivi', 'Tentiforverse arşivi', true],
+    '': ['TentiFor — Kendi Kurgu Evrenini Kur & Tentiforverse Arşivi', 'Tentiforverse arşivi', true],
     tomye: ['E24 · Tömye — TentiFor', 'E24 evreni, Tömye gezegeni ve arşiv içerikleri', true],
     harita: ['Harita — TentiFor', 'Tömye ve Ax-24 gezegen haritaları', true],
     fan: ['Fan evrenleri — TentiFor', 'TentiFor fan evrenleri ve hikâyeleri', true],
@@ -200,6 +200,20 @@ document.addEventListener('DOMContentLoaded', function () {
   addEventListener('hashchange', window.tf4RouteHead);
   addEventListener('popstate', window.tf4RouteHead);
   setTimeout(window.tf4RouteHead, 0);
+})();
+
+;(function tfTemizUrl(){
+  function duzelt(){
+    var c = document.querySelector('link[rel="canonical"]');
+    if (c && c.href) c.href = c.href.replace(/([^:]\/)\/+/g, '$1');
+    ['meta[property="og:url"]','meta[name="twitter:url"]'].forEach(function(s){
+      var m = document.querySelector(s);
+      if (m && m.content) m.content = m.content.replace(/([^:]\/)\/+/g, '$1');
+    });
+  }
+  window.addEventListener('hashchange', duzelt);
+  window.addEventListener('DOMContentLoaded', duzelt);
+  setTimeout(duzelt, 300);
 })();
 
 (function(){var c={};function f(t,e,n){var r="";try{r=window.veri&&window.veri.surum||window.__VERI__&&window.__VERI__.surum||""}catch{}return t+": "+e+`
