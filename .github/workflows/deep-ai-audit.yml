@@ -1,0 +1,56 @@
+name: Deep AI UX & Code Audit
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: 'Taranacak canlı adres'
+        required: false
+        default: 'https://tentifor.com'
+      check_en:
+        description: 'İngilizce (EN) görünümünü de test et'
+        type: boolean
+        required: false
+        default: true
+  schedule:
+    - cron: '0 1 * * 1' # Her Pazartesi TR 04:00 (gece tarayıcısıyla çakışmaz)
+
+permissions:
+  contents: read
+
+jobs:
+  deep-ai-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Playwright ve Chromium kur
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium --with-deps
+
+      - name: Canlı + Kod + Görsel Yapay Zeka Denetimi
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GOOGLE_API_KEY }}
+          TARGET_URL: ${{ inputs.target_url || 'https://tentifor.com' }}
+          CHECK_EN: ${{ inputs.check_en != false && 'true' || 'false' }}
+        run: node scripts/deep_ai_audit.mjs
+
+      - name: Raporu GitHub Actions Özetine Yaz
+        if: always() && hashFiles('audit_output/AI_DETAYLI_RAPOR.md') != ''
+        run: cat audit_output/AI_DETAYLI_RAPOR.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Rapor ve Ekran Görüntülerini Yükle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tentifor-deep-ai-audit
+          path: audit_output/
+          retention-days: 14
