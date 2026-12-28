@@ -56,12 +56,13 @@
   }
 
   function okumayiAc() {
-    location.hash = "#/okuma";
+    if (typeof rotaGit === "function") rotaGit("/okuma/");
+    else location.assign("/okuma/");
     setTimeout(function () {
-      panel("siraOkuma", '<p class="oyun-etiket">İlk açık sayfa</p><h2>Gece Vardiyası</h2><p>Roman Delilik kilitli: spoiler içeren bölümler oyun ve kodla açılır. Bu kısa kayıt kilitsiz.</p><button type="button" class="dugme" data-sira-git="hikaye">Gece Vardiyasını aç</button>');
-      var hedef = document.getElementById("hikaye");
+      panel("siraOkuma", '<p class="oyun-etiket">Ücretsiz başlangıç</p><h2>Delilik — 1. bölüm</h2><p>İlk bölüm ücretsizdir ve giriş yapmadan açılır. Kısa bir deneme için Gece Vardiyası da kilitsizdir.</p><button type="button" class="dugme" data-roman="1">1. bölümü aç · Ücretsiz</button> <button type="button" class="dugme dugme-sade" data-sira-git="hikaye">Gece Vardiyasını aç</button>');
+      var hedef = document.getElementById("roman") || document.getElementById("hikaye");
       if (hedef) hedef.scrollIntoView({ behavior: "smooth", block: "start" });
-      kalaniYaz("#/okuma", "Gece Vardiyası");
+      kalaniYaz("/okuma/", "Delilik 1. bölüm");
     }, 250);
   }
 
@@ -167,9 +168,16 @@
     var oyna = e.target.closest && e.target.closest("[data-sira='oyna']");
     if (oyna || (e.target.closest && e.target.closest("button") && /Oynamaya başla/.test(e.target.closest("button").textContent || ""))) { e.preventDefault(); oyunuAc(); return; }
     var git = e.target.closest && e.target.closest("[data-sira-git]");
-    if (git) { location.hash = "#/" + git.getAttribute("data-sira-git"); return; }
+    if (git) {
+      var hedef = String(git.getAttribute("data-sira-git") || "");
+      if (/^\d+$/.test(hedef)) return;
+      var yol = hedef.charAt(0) === "/" ? hedef : ({ takvim: "/dunya/", zaman: "/dunya/", harita: "/harita/", roman: "/okuma/", hikaye: "/okuma/", oyunlar: "/oyunlar/", aile: "/baglar/", ag: "/baglar/", evren: "/e24/", arsiv: "/e24/", mektuplar: "/belgeler/", sozluk: "/e24/" }[hedef] || ("/" + hedef + "/"));
+      if (typeof rotaGit === "function") rotaGit(yol);
+      else location.assign(yol);
+      return;
+    }
     var kal = e.target.closest && e.target.closest("[data-sira-kal]");
-    if (kal) { var k = kalaniOku(); if (k && k.yer) location.hash = k.yer.indexOf("#") === 0 ? k.yer : "#/okuma"; return; }
+    if (kal) { var k = kalaniOku(); if (k && k.yer) { if (typeof rotaGit === "function") rotaGit(k.yer.indexOf("#") === 0 || k.yer.charAt(0) === "/" ? k.yer : "/okuma/"); else location.assign("/okuma/"); } return; }
     var gonder = e.target.closest && e.target.closest("[data-sira-gonder]");
     if (gonder) { if (!girisli()) { alert("Taslak duruyor. Göndermek için giriş yap."); var b = document.querySelector("#hesapBtn, .hesap-btn"); if (b) b.click(); return; } alert("Gönderim sırası açılınca bu taslak fan kuyruğuna düşer."); return; }
     if (e.target.closest && e.target.closest("[data-sira-kapat]")) { var s = document.getElementById("siraSozluk"); if (s) s.remove(); return; }
@@ -185,10 +193,19 @@
     if (sec && sec.length < 40) sozlukAc(sec.trim());
   });
 
-  function kur() { eckaYazi(); tarihSeridi(); kapiCiz(); e26Onizleme(); fanTaslak(); ipucu(); }
+  function kur() {
+    eckaYazi();
+    tarihSeridi();
+    var yol = (location.pathname || "/").replace(/\/+$/, "") || "/";
+    if (yol === "/" || yol === "/index.html") {
+      var tarih = document.getElementById("siraTarih");
+      if (tarih) tarih.hidden = true;
+    }
+    kapiCiz(); e26Onizleme(); fanTaslak(); ipucu();
+  }
   document.addEventListener("DOMContentLoaded", kur);
   window.addEventListener("hashchange", kur);
   window.addEventListener("popstate", kur);
-  new MutationObserver(function () { e26Onizleme(); eckaYazi(); tarihSeridi(); }).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(function () { e26Onizleme(); eckaYazi(); tarihSeridi(); var yol = (location.pathname || "/").replace(/\/+$/, "") || "/"; if (yol === "/" || yol === "/index.html") { var tarih = document.getElementById("siraTarih"); if (tarih) tarih.hidden = true; } }).observe(document.documentElement, { childList: true, subtree: true });
   setTimeout(kur, 600);
 })();

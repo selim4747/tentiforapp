@@ -83,6 +83,17 @@ const server = http.createServer((req, res) => {
     res.end();
     return;
   }
+  if (/^\/(?:evrenatolye|evrenAtolye|evren-atolye)(?:\/|\.html)?$/i.test(pathname)) {
+    res.writeHead(301, { Location: '/atolye/', 'Cache-Control': 'no-store' });
+    res.end();
+    return;
+  }
+  const bolumYonlendir = { '/takvim': '/dunya/', '/takvim/': '/dunya/', '/zaman': '/dunya/', '/zaman/': '/dunya/', '/aile': '/baglar/', '/aile/': '/baglar/', '/roman': '/okuma/', '/roman/': '/okuma/', '/evren': '/e24/', '/evren/': '/e24/' };
+  if (bolumYonlendir[pathname]) {
+    res.writeHead(301, { Location: bolumYonlendir[pathname], 'Cache-Control': 'no-store' });
+    res.end();
+    return;
+  }
   if (pathname !== '/' && !pathname.endsWith('/') && !path.extname(pathname)) {
     const slashless = pathname.replace(/^\/+/, '');
     if (/^(e24|fan|oyunlar|atolye|okuma|harita|kesif|sen|arsiv|moderasyon|baglar|dunya|belgeler|testler|araclar|proje|yonetici|yonetici\.html)$/.test(slashless)
@@ -138,7 +149,7 @@ const server = http.createServer((req, res) => {
     const knownRoutes = new Set([
       'sen', 'arsiv', 'moderasyon', 'tomye', 'e24', 'fan', 'oyunlar', 'atolye', 'okuma',
       'baglar', 'dunya', 'belgeler', 'testler', 'araclar', 'proje', 'yonetici',
-      'basla', 'harita', 'kesif'
+      'basla', 'harita', 'kesif', 'evrenatolye', 'evren-atolye'
     ]);
     const isSpaFallback = knownRoutes.has(cleanRoute)
       || /^(evren|u|okuma-yolu|yasal|ev|karakter|fan|kartpostal)\//.test(cleanRoute);

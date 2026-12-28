@@ -105,7 +105,7 @@
     if (!current && typeof window.simdikiEvren === 'function') current = window.simdikiEvren();
     if (!current) {
       var first = array(window.veri && window.veri.haritalar)[0];
-      current = { git: first ? 'harita:' + first.id : '#/arsiv', ad: first && (first.evrenAdi || first.ad) || 'Tentiforverse' };
+      current = { git: first ? 'harita:' + first.id : '#/arsiv', ad: first && (first.evrenAdi || first.ad) || 'E24' };
     }
     // Ana sayfa, başlangıç evreninin kısa yolu; alt menü ana sayfaya değil lore sayfasına gitmeli.
     if (current.git === '#/arsiv') {

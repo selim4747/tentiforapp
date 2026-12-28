@@ -7,6 +7,12 @@ const ROL_GECMIS_ANAHTAR="tentiforapp_rol_gecmis";function rolEksikleri(e){const
   }
 }
 function turCiz() {
+  const yol = (location.pathname || "/").replace(/\/+$/, "") || "/";
+  if (yol === "/" || yol === "/index.html") {
+    const mevcut = document.querySelector("#turIpucu");
+    if (mevcut) mevcut.remove();
+    return;
+  }
   const adimlar = veri.tur || [];
   if (!adimlar.length || turAdim >= adimlar.length) {
     turBitir();

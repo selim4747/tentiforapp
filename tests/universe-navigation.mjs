@@ -64,7 +64,7 @@ const currentResolverEnd = multiUniverseSource.indexOf('function baslangicEvrenA
 mapNavigation.window.eval(multiUniverseSource.slice(currentResolverStart, currentResolverEnd));
 assert.deepEqual(
   { ...mapNavigation.window.simdikiEvren() },
-  { ad: 'Tömye', git: 'harita:tomye' },
+  { ad: 'E24', git: 'harita:tomye' },
   'navigation from the 24th-universe hero must remain selected in the universe menu'
 );
 mapNavigation.window.close();
@@ -81,14 +81,14 @@ mapSelection.window.rota = () => '#/harita';
 mapSelection.window.eval(multiUniverseSource.slice(activeUniverseStart, activeUniverseEnd));
 assert.deepEqual(
   { ...mapSelection.window.simdikiEvren() },
-  { ad: 'Tömye', git: 'harita:tomye' },
-  'Tömye map route must be active in the universe selector'
+  { ad: 'E24', git: 'harita:tomye' },
+  'Tömye map route must keep E24 as the active universe'
 );
 mapSelection.window.history.replaceState(null, '', '/harita/?harita=ax24');
 assert.deepEqual(
   { ...mapSelection.window.simdikiEvren() },
-  { ad: 'Ax-24', git: 'harita:ax24' },
-  'Ax-24 map route must be active in the universe selector'
+  { ad: 'E24', git: 'harita:ax24' },
+  'Ax-24 map route must keep E24 as the active universe'
 );
 mapSelection.window.close();
 

@@ -66,7 +66,11 @@ oldBadge.replaceWith(newBadge);
 await new Promise((resolve) => setTimeout(resolve, 40));
 assert.equal(window.document.querySelector('.tf654-rozet-list-toggle').open, true, 'okuma ilerlemesi yenilenince açık liste durumu korunmalı');
 
-assert.match(index, /class="tf654-home-week"[\s\S]*?<summary>7 günlük okuma yolu<\/summary>/);
+assert.match(index, /href="\/okuma\/">Oku \(ücretsiz\)<\/a>/);
+assert.match(index, /href="\/oyunlar\/">Oyna<\/a>/);
+assert.match(index, /href="\/atolye\/">Kendi Evrenini Kur<\/a>/);
+assert.doesNotMatch(index, /class="tf654-home-week"/);
+assert.doesNotMatch(index, /İlk kez mi geldin\?/);
 assert.match(index, /class="ust-araclar-trigger"[\s\S]*?id="rastgeleBtn"[\s\S]*?id="btnTerminalUst"/);
 assert.match(tour, /host\.insertAdjacentElement\("beforebegin", dialog\)/, 'ilk tur ana CTA’dan önce yerleştirilmeli');
 assert.match(css, /\.tur-ipucu\{position:fixed;top:calc\(72px \+ env\(safe-area-inset-top, 0px\)\)/, 'mobil tur bottom nav üzerinde sabitlenmeli');

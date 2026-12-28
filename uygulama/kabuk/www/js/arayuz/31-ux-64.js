@@ -31,6 +31,8 @@
   function dashboard() {
     var host = document.querySelector("#kesif");
     if (!host || document.querySelector("#tf64Dashboard")) return;
+    var yol = (location.pathname || "/").replace(/\/+$/, "") || "/";
+    if (yol === "/" || yol === "/index.html") return;
     var progress = localProgress();
     var first = progress.find(function (item) { return !item.bitti; }) || progress[0];
     var greeting = loggedIn() ? "Bugün arşivde sana ait bir yol var." : "Arşive giriş için kısa bir yol seç.";

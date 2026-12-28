@@ -21,7 +21,7 @@ addEventListener('hashchange',okumaBaslangic);addEventListener('popstate',okumaB
     { id: "kesif", ad: "Keşfet", hedef: "#kesif", uyumlu: ["kesif","delilik","arsiv","evren","sira","olaylar","kisaHikayeler","alintilar","bilinmeyenler","yankilar","tomye","okuma"] },
     { id: "dunya", ad: "Dünya", hedef: "#harita", uyumlu: ["harita","takvim","zaman","ag","aile","isim","yazi","moodboard","kayip","hikaye","mektuplar","dunya","baglar","belgeler"] },
     { id: "oyna", ad: "Oyna", hedef: "#oyunlar", uyumlu: ["oyunlar","yarislar","liderlik","galeri","test","kimlik","sohbet","av","kartpostal","okurBulmaca","testler"] },
-    { id: "atolye", ad: "Atölye & Sen", hedef: "#evrenAtolye", uyumlu: ["evrenAtolye","fanHikaye","fanEvren","fanAc","hesap","arsivci","yilim","koleksiyon","defter","bag","ortakDefter","yazaraSor","kulup","basarim","dosyalar","yapimlar","basin","notlar","gizlilik","atolye","fan","sen","araclar","proje"] }
+    { id: "atolye", ad: "Atölye & Sen", hedef: "#atolye", uyumlu: ["evrenAtolye","fanHikaye","fanEvren","fanAc","hesap","arsivci","yilim","koleksiyon","defter","bag","ortakDefter","yazaraSor","kulup","basarim","dosyalar","yapimlar","basin","notlar","gizlilik","atolye","fan","sen","araclar","proje"] }
   ];
 
   function aktifGrupId(){

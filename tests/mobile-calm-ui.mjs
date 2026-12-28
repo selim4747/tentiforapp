@@ -105,14 +105,10 @@ for (const [name, engine] of engines) {
     assert.ok(mobile.navHeight >= 60, `${name}: bottom navigation should include safe-area space`);
     assert.equal(mobile.primaryOverlapsNav, false, `${name}: fixed bottom navigation must not cover the home primary CTA`);
     assert.equal(mobile.readingToolbarVisible, false, `${name}: reading-only toolbar should not crowd the home hero`);
-    if (mobile.tipBottom !== null) assert.ok(mobile.tipBottom <= mobile.navTop + 1, `${name}: onboarding tip must not cover bottom navigation`);
-    assert.equal(mobile.tourTag, 'DIALOG', `${name}: first-visit tour must use an accessible dialog`);
-    assert.ok(mobile.tourOpen && !mobile.tourModal, `${name}: first-visit tour must remain a non-modal accessible dialog`);
-    assert.equal(mobile.tourCoversPrimary, false, `${name}: first-visit tour must not cover the primary CTA`);
-    assert.ok(mobile.tourHeight <= 240, `${name}: first-visit tour should stay compact, got ${mobile.tourHeight}px`);
-    assert.ok(mobile.tourTitle, `${name}: tour must have a labelled heading`);
-    assert.equal(mobile.tourSkipText, 'Atla', `${name}: tour skip action must be visible and explicit`);
-    assert.equal(mobile.tourSkipLabel, 'Turu atla', `${name}: tour skip action must have an accessible label`);
+    assert.equal(mobile.tourTag, null, `${name}: homepage should not open a competing first-visit tour`);
+    assert.equal(await page.locator('.hero-eylem a[href="/okuma/"]').innerText(), 'Oku (ücretsiz)', `${name}: homepage primary action should open free reading`);
+    assert.equal(await page.locator('.hero-eylem a[href="/oyunlar/"]').innerText(), 'Oyna', `${name}: homepage should offer play without login`);
+    assert.equal(await page.locator('.hero-eylem a[href="/atolye/"]').innerText(), 'Kendi Evrenini Kur', `${name}: homepage should offer universe creation`);
     assert.equal(mobile.codeButtonText, 'Kod gir', `${name}: header code action should state what it does`);
     assert.equal(mobile.introText, 'Evrenleri keşfet; oku, oyna ya da kendi evrenini kur.', `${name}: home intro should avoid unexplained jargon`);
 
@@ -131,9 +127,7 @@ for (const [name, engine] of engines) {
     await page.waitForFunction(() => document.querySelector('#harita')?.classList.contains('gizli') === false);
 
     await page.keyboard.press('Escape');
-    await page.waitForFunction(() => !document.querySelector('#turIpucu'));
-    const tourDismissed = await page.evaluate(() => localStorage.getItem('tentiforapp_tur'));
-    assert.equal(tourDismissed, 'bitti', `${name}: Escape should dismiss and remember the tour`);
+    assert.equal(await page.locator('#turIpucu').count(), 0, `${name}: homepage should stay free of the competing tour`);
 
     await page.evaluate(() => document.documentElement.setAttribute('data-ayar-tema', 'gece'));
     const darkBackground = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--kar').trim().toLowerCase());
