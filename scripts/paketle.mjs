@@ -417,7 +417,8 @@ const POST_PAKET_SCRIPTS = [
   "js/core/129-ilk-rota-ve-gorsel-iskelet.js",
   "js/core/130-bildirim-tercih-ve-okunabilirlik.js",
   "js/core/131-kanon-harita-ve-atolye.js",
-  "js/core/132-dil-destegi.js"
+  "js/core/132-dil-destegi.js",
+  "js/arayuz/ux-audit-215.js"
 ];
 const bundleScriptsPath = path.join(ROOT_DIR, 'js/paket-5.js');
 const indexPathForScripts = path.join(ROOT_DIR, 'index.html');
@@ -432,6 +433,135 @@ const bundleBody = POST_PAKET_SCRIPTS.map((relative, index) => {
   return `${index ? ';\n' : ''}/* === ${relative} === */\n${source}`;
 }).join('') + '\n;\n';
 fs.writeFileSync(bundleScriptsPath, bundleBody, 'utf8');
+
+function syncNamedFunction(bundleText, sourceText, signature, label) {
+  const sourceRange = functionRange(sourceText, signature, `${label} source`);
+  const bundleRange = functionRange(bundleText, signature, `${label} bundle`);
+  const sourceFunction = sourceText.slice(sourceRange.start, sourceRange.end);
+  if (bundleText.slice(bundleRange.start, bundleRange.end) === sourceFunction) return bundleText;
+  return bundleText.slice(0, bundleRange.start) + sourceFunction + bundleText.slice(bundleRange.end);
+}
+function replaceOnce(bundleText, current, replacement, label) {
+  if (bundleText.includes(replacement)) return bundleText;
+  const first = bundleText.indexOf(current);
+  if (first < 0 || bundleText.indexOf(current, first + current.length) >= 0) {
+    throw new Error(`${label} paket parçası tekil değil; paket üretimi durduruldu.`);
+  }
+  return bundleText.slice(0, first) + replacement + bundleText.slice(first + current.length);
+}
+
+const paket1Path = path.join(ROOT_DIR, 'js/paket-1.js');
+let paket1 = fs.readFileSync(paket1Path, 'utf8');
+const tanilamaSource = fs.readFileSync(path.join(ROOT_DIR, 'js/core/01-tanilama.js'), 'utf8').trim();
+const tanilamaStart = paket1.indexOf('(function(){var c={};function f(t,e,n)');
+const tanilamaEnd = paket1.indexOf('window.addEventListener("unhandledrejection"', tanilamaStart);
+if (tanilamaStart < 0 || tanilamaEnd < 0) throw new Error('paket-1.js tanılama bloğu bulunamadı; paket üretimi durduruldu.');
+const tanilamaClose = paket1.indexOf('})();', tanilamaEnd);
+if (tanilamaClose < 0) throw new Error('paket-1.js tanılama bloğu kapanmıyor; paket üretimi durduruldu.');
+paket1 = paket1.slice(0, tanilamaStart) + tanilamaSource + paket1.slice(tanilamaClose + 5);
+const mapSourceNow = fs.readFileSync(path.join(ROOT_DIR, 'js/arsiv/09-medya-harita.js'), 'utf8');
+paket1 = syncNamedFunction(paket1, mapSourceNow, 'function katmanAcik(t)', 'katmanAcik');
+paket1 = syncNamedFunction(paket1, mapSourceNow, 'function romanCiz()', 'romanCiz');
+const arsivciSource = fs.readFileSync(path.join(ROOT_DIR, 'js/arsiv/13-arsivci-karti-hikaye.js'), 'utf8');
+paket1 = syncNamedFunction(paket1, arsivciSource, 'function arsivciOlculeri()', 'arsivciOlculeri');
+paket1 = syncNamedFunction(paket1, arsivciSource, 'function arsivciKisilik()', 'arsivciKisilik');
+paket1 = syncNamedFunction(paket1, arsivciSource, 'function arsivciCiz()', 'arsivciCiz');
+const galeriSource = fs.readFileSync(path.join(ROOT_DIR, 'js/arsiv/07-kisilik-ag-galeri.js'), 'utf8');
+paket1 = syncNamedFunction(paket1, galeriSource, 'function galeriCiz()', 'galeriCiz');
+const yoneticiSource = fs.readFileSync(path.join(ROOT_DIR, 'js/admin/22-yonetici.js'), 'utf8');
+paket1 = syncNamedFunction(paket1, yoneticiSource, 'function katmanListesi()', 'katmanListesi');
+const gezinmeSourceNow = fs.readFileSync(path.join(ROOT_DIR, 'js/arayuz/18-gezinme.js'), 'utf8');
+paket1 = syncNamedFunction(paket1, gezinmeSourceNow, 'function aktifKonumEtiketi(e)', 'aktifKonumEtiketi');
+paket1 = replaceOnce(
+  paket1,
+  '{ id: "atolye", ad: "Atölye & Sen", hedef: "#evrenAtolye"',
+  '{ id: "atolye", ad: "Atölye & Sen", hedef: "#atolye"',
+  'paket-1 Atölye hedefi'
+);
+fs.writeFileSync(paket1Path, paket1, 'utf8');
+
+const paket2Path = path.join(ROOT_DIR, 'js/paket-2.js');
+let paket2 = fs.readFileSync(paket2Path, 'utf8');
+const evrenSourceNow = fs.readFileSync(path.join(ROOT_DIR, 'js/engine/44-evrenler.js'), 'utf8');
+paket2 = syncNamedFunction(paket2, evrenSourceNow, 'function evrendeMi(e,n)', 'evrendeMi');
+paket2 = syncNamedFunction(paket2, evrenSourceNow, 'function kanonEvrenIcerigi(e)', 'kanonEvrenIcerigi');
+paket2 = syncNamedFunction(paket2, evrenSourceNow, 'function e99EpostaHtml(e)', 'e99EpostaHtml');
+paket2 = syncNamedFunction(paket2, evrenSourceNow, 'function evrenBilgiIcerik(e)', 'evrenBilgiIcerik');
+const fanSourceNow = fs.readFileSync(path.join(ROOT_DIR, 'js/studio/40-fan-atolye.js'), 'utf8');
+paket2 = syncNamedFunction(paket2, fanSourceNow, 'function fanGonderBilgi(a)', 'fanGonderBilgi');
+const fanGonderStart = fanSourceNow.indexOf("return'<div class=\"kutu-y fan-gonder\">");
+const fanGonderEnd = fanSourceNow.indexOf("let fanKayitZaman=null", fanGonderStart);
+if (fanGonderStart < 0 || fanGonderEnd <= fanGonderStart) throw new Error('Fan gönderim kaynağı bulunamadı; paket üretimi durduruldu.');
+const fanGonderSource = fanSourceNow.slice(fanGonderStart, fanGonderEnd);
+const paket2FanStart = paket2.indexOf("return'<div class=\"kutu-y fan-gonder\">");
+const paket2FanEnd = paket2.indexOf("let fanKayitZaman=null", paket2FanStart);
+if (paket2FanStart < 0 || paket2FanEnd <= paket2FanStart) throw new Error('paket-2.js fan gönderim bloğu bulunamadı; paket üretimi durduruldu.');
+paket2 = paket2.slice(0, paket2FanStart) + fanGonderSource + paket2.slice(paket2FanEnd);
+const ortamSource = fs.readFileSync(path.join(ROOT_DIR, 'js/arsiv/37-okuma-toplulugu.js'), 'utf8');
+paket2 = syncNamedFunction(paket2, ortamSource, 'function ortamSesDugmesiKur()', 'ortamSesDugmesiKur');
+paket2 = replaceOnce(
+  paket2,
+  '{ id: "atolye", ad: "Atölye & Sen", hedef: "#evrenAtolye"',
+  '{ id: "atolye", ad: "Atölye & Sen", hedef: "#atolye"',
+  'paket-2 Atölye hedefi'
+);
+paket2 = paket2.replaceAll('Yazara gönder', 'Uygulamadan gönder');
+paket2 = paket2.replaceAll('yaz, dosyayı indir ve yazara gönder.', 'yaz. Taslağını Atölye’de saklayıp uygulamadan gönderebilirsin.');
+paket2 = paket2.replaceAll('yazara gönder', 'uygulamadan gönder');
+fs.writeFileSync(paket2Path, paket2, 'utf8');
+
+const paket3Path = path.join(ROOT_DIR, 'js/paket-3.js');
+let paket3 = fs.readFileSync(paket3Path, 'utf8');
+const siraSource = fs.readFileSync(path.join(ROOT_DIR, 'js/arsiv/62-ilk-deneyim.js'), 'utf8');
+if (!paket3.includes('function siraYolu(e)')) {
+  const siraYoluRange = functionRange(siraSource, 'function siraYolu(e)', 'siraYolu source');
+  const siraHedefiAt = paket3.indexOf('function siraHedefi(e)');
+  if (siraHedefiAt < 0) throw new Error('paket-3.js siraHedefi bulunamadı; paket üretimi durduruldu.');
+  paket3 = paket3.slice(0, siraHedefiAt) + siraSource.slice(siraYoluRange.start, siraYoluRange.end) + paket3.slice(siraHedefiAt);
+}
+paket3 = syncNamedFunction(paket3, siraSource, 'function siraHedefi(e)', 'siraHedefi');
+paket3 = syncNamedFunction(paket3, siraSource, 'function siraKilitleriIsaretle(e,t)', 'siraKilitleriIsaretle');
+paket3 = syncNamedFunction(paket3, siraSource, 'function siraYolu(e)', 'siraYolu');
+paket3 = syncNamedFunction(paket3, siraSource, 'function siraAdimaGit(e)', 'siraAdimaGit');
+const cokluSource = fs.readFileSync(path.join(ROOT_DIR, 'js/engine/68-coklu-evren.js'), 'utf8');
+paket3 = syncNamedFunction(paket3, cokluSource, 'function simdikiEvren()', 'simdikiEvren');
+paket3 = syncNamedFunction(paket3, cokluSource, 'function baslangicEvrenAdi()', 'baslangicEvrenAdi');
+const siraClickNew = 'if(t){const g=String(t.dataset.siraGit||"");if(/^\\d+$/.test(g))siraAdimaGit(Number(g));else if(g){const yol=g.charAt(0)==="/"?g:(typeof siraYolu==="function"?siraYolu({bolum:g}):("/"+g+"/"));typeof rotaGit==="function"?rotaGit(yol):location.assign(yol)};return}';
+if (!paket3.includes(siraClickNew)) {
+  const siraClickOld = [
+    'if(t){siraAdimaGit(Number(t.dataset.siraGit));return}',
+    'if(t){const g=String(t.dataset.siraGit||"");if(/^\\d+$/.test(g))siraAdimaGit(Number(g));else if(g){typeof rotaGit==="function"?rotaGit("#/"+g):location.assign("/"+g+"/")};return}'
+  ].find((candidate) => paket3.includes(candidate));
+  if (!siraClickOld) throw new Error('paket-3 okuma sırası tıklaması paket parçası tekil değil; paket üretimi durduruldu.');
+  paket3 = paket3.replace(siraClickOld, siraClickNew);
+}
+fs.writeFileSync(paket3Path, paket3, 'utf8');
+
+const paket4Path = path.join(ROOT_DIR, 'js/paket-4.js');
+let paket4 = fs.readFileSync(paket4Path, 'utf8');
+const evaSource = fs.readFileSync(path.join(ROOT_DIR, 'js/studio/83-evren-atolyesi.js'), 'utf8');
+if (evaSource.includes('Bu evrene karakter getirmek yalnızca senin ve izin verdiğin kişilerin işidir')) {
+  paket4 = paket4.replace(
+    'Kendi kurallarınla ayrı bir evren. Evrengezerleri buraya <b>yalnızca sen ve yetkililerin</b> (evren yönetici kodunu verdiklerin) getirir; istersen başkalarının hikâye yazmasını da kapatırsın.',
+    'Kendi kurallarınla ayrı bir evren. Bu evrene karakter getirmek yalnızca senin ve izin verdiğin kişilerin işidir; istersen başkalarının hikâye yazmasını da kapatırsın.'
+  );
+  paket4 = paket4.replace(
+    'Kurucu → Paylaş’ta “Kanona katılsın”ı seç ve yazara gönder. Onaylanırsa evrenin kanona girer.',
+    'Evren düzenleyicide Paylaş adımında “Kanona katılsın”ı seç ve uygulamadan gönder. Onaylanırsa evrenin kanona girer.'
+  );
+}
+paket4 = paket4.replaceAll('Yazara gönder', 'Uygulamadan gönder');
+paket4 = syncNamedFunction(paket4, evaSource, 'function evaEvrengezerIzni(n)', 'evaEvrengezerIzni');
+paket4 = syncNamedFunction(paket4, evaSource, 'function evaStatuNotu(n)', 'evaStatuNotu');
+paket4 = syncNamedFunction(paket4, evaSource, 'function evaEylemHtml(n)', 'evaEylemHtml');
+paket4 = syncNamedFunction(paket4, evaSource, 'function evaYolHtml(n)', 'evaYolHtml');
+paket4 = syncNamedFunction(paket4, evaSource, 'function evrenAtolyeCiz()', 'evrenAtolyeCiz');
+const homepageSourceNow = fs.readFileSync(path.join(ROOT_DIR, 'js/engine/85-e25-ana-sayfa-evrenler.js'), 'utf8');
+paket4 = syncNamedFunction(paket4, homepageSourceNow, 'function anaSayfaRastgeleEvrenCiz()', 'anaSayfaRastgeleEvrenCiz');
+paket4 = syncNamedFunction(paket4, homepageSourceNow, 'function anaEvrenlerCiz()', 'anaEvrenlerCiz');
+
+fs.writeFileSync(paket4Path, paket4, 'utf8');
+
 const package4Tag = /<script(?:\s+defer)?\s+src=["']js\/paket-4\.js[^"']*["'](?:\s+defer)?><\/script>/;
 const bundledNames = new Set(POST_PAKET_SCRIPTS);
 function addStaticPackageReference(html, label) {
@@ -701,6 +831,9 @@ const distDosyalarVeDizinler = [
   'ikon',
   'yazitipi',
   'evrenler',
+  'evrenatolye',
+  'evrenAtolye',
+  'evren-atolye',
 ];
 
 // Web-only release, sürümü farklı veya hash'i uyuşmayan eski APK'yı production

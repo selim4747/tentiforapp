@@ -12,6 +12,7 @@ function yoldanRota(yol) {
   if (ilk === 'kesfet' || ilk === 'keşfet') return '#/arsiv';
   if (ilk === 'oyna') return '#/oyunlar';
   if (ilk === 'tomye' || ilk === 'e24') return parcalar.length === 1 ? '#/tomye' : '#/' + parcalar.join('/');
+  if (ilk === 'evrenatolye' || ilk === 'evren-atolye') return '#/atolye';
   if (parcalar[0] === 'evren' && parcalar[1]) {
     if (['benim', 'acilan', 'fan', 'site', 'onizle'].includes(parcalar[1])) return '#/ev/' + parcalar.slice(1).join('/');
     if (parcalar[1] === 'e126') return '#/evren/e126';
@@ -30,6 +31,7 @@ function rotadanYol(rotaMetni) {
   if (!parcalar.length || (parcalar.length === 1 && parcalar[0] === 'arsiv')) return '/';
   const yol = (bolumler) => '/' + bolumler.map(encodeURIComponent).join('/') + '/';
   if (parcalar[0] === 'tomye' && parcalar.length === 1) return '/e24/';
+  if (parcalar[0] === 'evrenatolye' || parcalar[0] === 'evrenAtolye') return '/atolye/';
   if (parcalar[0] === 'evren' && parcalar[1] === 'e126' && parcalar.length === 2) return yol(['evren', 'e126']);
   if (parcalar[0] === 'yonetici' || parcalar[0] === 'yönetici') return '/yonetici/';
   if (parcalar[0] === 'ev') {

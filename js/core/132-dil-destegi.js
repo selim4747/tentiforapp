@@ -427,8 +427,8 @@
         document.body.appendChild(btn);
       }
     }
-    btn.textContent = aktifDil === "en" ? "TR" : "EN";
-    btn.title = aktifDil === "en" ? "Türkçeye geç" : "Switch to English";
+    btn.innerHTML = '<span aria-hidden="true">' + (aktifDil === "en" ? "TR" : "EN") + '</span><span class="tf-ikon-yazi">Dil</span>';
+    btn.title = aktifDil === "en" ? "Türkçeye geç" : "Dili değiştir · Switch to English";
     btn.setAttribute("aria-label", btn.title);
   }
 

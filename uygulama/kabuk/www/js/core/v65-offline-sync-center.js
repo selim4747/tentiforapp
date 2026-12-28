@@ -52,7 +52,7 @@
     button.id = 'tf65SyncButton';
     button.className = 'ust-ikon tf65-sync-button';
     button.setAttribute('data-tf65-sync-open', '1');
-    button.innerHTML = '<span aria-hidden="true">⇅</span><span class="tf65-sync-badge" data-tf65-sync-count hidden></span>';
+    button.innerHTML = '<span aria-hidden="true">⇅</span><span class="tf-ikon-yazi">Eşitle</span><span class="tf65-sync-badge" data-tf65-sync-count hidden></span>';
     wallet.insertAdjacentElement('afterend', button);
     return button;
   }

@@ -2240,7 +2240,7 @@
       "tur": "Çizim",
       "baslik": "Buz okyanusu",
       "aciklama": "Donmuş denizin üstünden geçen yol.",
-      "gorsel": "gorseller/galeri1.png",
+      "gorsel": "",
       "fiyat": 0
     },
     {
@@ -7155,7 +7155,7 @@
         "no": 1,
         "baslik": "Kütüphane",
         "ozet": "Dış dünya hâlâ var. Müşteriler, diyaloglar, sıradan bir gün.",
-        "metin": "",
+        "metin": "Kütüphane o sabah her zamanki gibi açıldı. Kapıdaki zil kısa bir ses çıkardı; içeri giren ilk kişi paltosunun yakasını silkeledi ve polisiye rafına yürüdü.\n\nTarı masanın arkasında duruyordu. Önünde iade edilmiş üç kitap, yanında yarım kalmış bir liste vardı. Dışarıda Blero’nun sokakları henüz uyanmamıştı. İçeride ise raflar, masalar ve konuşmalar yerli yerindeydi.\n\n“Bu kitabı dün bıraktım,” dedi müşteri. “Sonunu bilmiyorum. Siz okudunuz mu?”\n\nTarı gülümsedi. “Okudum. Ama sonunu söylemem. Kendin bul.”\n\nO gün sıradan göründü. Biri geç kaldı, biri yanlış rafı sordu, biri yalnızca ısınmak için içeri girdi. Tarı herkese aynı sakinlikle cevap verdi. Yine de arada bir, rafların arasındaki boşluğa bakıp durdu. Orada kimse yoktu. Yalnızca kitaplar vardı.\n\nAkşama doğru Egir geldi. Elinde iki bardak çay vardı.\n\n“Bugün nasılsın?” diye sordu.\n\n“İyiyim,” dedi Tarı. “Kütüphane açık. İnsanlar geliyor. Bu yeter.”\n\nBu, Delilik romanının ücretsiz giriş bölümüdür. İlk bölüm giriş yapmadan okunur. Sonraki bölümler hikâyenin devamıdır; onları açmak için oyunlardan biriken eçka kullanılır. Önce bu sayfayı bitir, sonra istersen Gece Vardiyası adlı kısa kayda geç.",
         "fiyat": 0
       },
       {
@@ -7184,7 +7184,7 @@
   "haritalar": [
     {
       "id": "tomye",
-      "evrenAdi": "Tentiforverse",
+      "evrenAdi": "E24",
       "ad": "Tömye",
       "yerler": [
         {
