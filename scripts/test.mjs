@@ -73,7 +73,8 @@ const tests = [
   'tests/tentifor-terminal.mjs',
   'tests/terminal-integration-regression.mjs',
   'tests/test-runner-exit-code.mjs',
-  'tests/domain-brand-regression.mjs'
+  'tests/domain-brand-regression.mjs',
+  'tests/ux-return-routing.mjs'
 ];
 
 const server = spawn(process.execPath, ['server.js'], { stdio: ['ignore', 'pipe', 'pipe'] });
