@@ -15,10 +15,6 @@ if (!API_KEY) {
   console.error('HATA: GEMINI_API_KEY (veya GOOGLE_API_KEY) secret tanımlı değil.');
   process.exit(1);
 }
-if (!API_KEY.startsWith('AIza')) {
-  console.error(`HATA: GEMINI_API_KEY 'AIza...' ile başlamıyor (önek: ${API_KEY.slice(0, 4)}...). Google AI Studio anahtarını girin.`);
-  process.exit(1);
-}
 
 const ROUTES = [
   { name: 'home', path: '/' },
@@ -391,7 +387,10 @@ function attachScreenshots(parts, filterFn) {
 }
 
 async function callGemini(parts) {
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent?key=${encodeURIComponent(API_KEY)}`;
+  const isVertexExpress = API_KEY.startsWith('AQ.');
+  const endpoint = isVertexExpress
+    ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(MODEL)}:generateContent?key=${encodeURIComponent(API_KEY)}`
+    : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent?key=${encodeURIComponent(API_KEY)}`;
   const res = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
