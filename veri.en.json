@@ -5,36 +5,103 @@
     "metin": "By day, you sell books. By night, something moves between the shelves.\n\nMadness begins as a novel: the story of the seventh keeper of the Great Tömye Library. It is a psychological descent with no supernatural element. Across four chapters, the form itself mirrors the illness — opening with dialogue (the outside world exists) and ending in pure narration (the outside world is gone).\n\nThen it becomes a game: you play as the eighth keeper. The core loop remains — daytime book sales, nighttime wave defense. The mobile release is heading to Google Play Early Access."
   },
   "baslangic": [
-    { "baslik": "Meet the planet", "hedef": "#evren", "metin": "All of Tömye's oceans are frozen and its sky has no moon — yet its months still run 28 days. Find out why in the Universe section." },
-    { "baslik": "Read Tarı", "hedef": "#arsiv", "metin": "The protagonist of the Madness novel. His name means 'mad' — a fact never spoken aloud in the book." },
-    { "baslik": "Survive a night", "hedef": "#oyunlar", "metin": "Play as the eighth keeper in Night Shift: sell books by day, hold the library by night." },
-    { "baslik": "Forge your name", "hedef": "#isim", "metin": "The naming system runs on Turkish consonant-vowel pairs. Type your name to get its Tentiforverse counterpart." },
-    { "baslik": "Break the ice", "hedef": "#arsiv", "metin": "Records beneath the ice unlock with codes and game rewards." }
+    {
+      "baslik": "Meet the planet",
+      "hedef": "#evren",
+      "metin": "All of Tömye's oceans are frozen and its sky has no moon — yet its months still run 28 days. Find out why in the Universe section."
+    },
+    {
+      "baslik": "Read Tarı",
+      "hedef": "#arsiv",
+      "metin": "The protagonist of the Madness novel. His name means 'mad' — a fact never spoken aloud in the book."
+    },
+    {
+      "baslik": "Survive a night",
+      "hedef": "#oyunlar",
+      "metin": "Play as the eighth keeper in Night Shift: sell books by day, hold the library by night."
+    },
+    {
+      "baslik": "Forge your name",
+      "hedef": "#isim",
+      "metin": "The naming system runs on Turkish consonant-vowel pairs. Type your name to get its Tentiforverse counterpart."
+    },
+    {
+      "baslik": "Break the ice",
+      "hedef": "#arsiv",
+      "metin": "Records beneath the ice unlock with codes and game rewards."
+    }
   ],
   "tur": [
-    { "baslik": "Easy to begin", "hedef": "#/", "metin": "The Tömye archive holds characters, maps, and the calendar. Start with the map or pick a section from the menu." },
-    { "baslik": "Spoilers under your control", "hedef": "#/tomye", "metin": "Some records contain spoilers; you can explore the archive without unlocking every layer." },
-    { "baslik": "Return to games anytime", "hedef": "#/oyunlar", "metin": "Games earn eçka (the archive's internal currency). Jump back in whenever you like." }
+    {
+      "baslik": "Easy to begin",
+      "hedef": "#/",
+      "metin": "The Tömye archive holds characters, maps, and the calendar. Start with the map or pick a section from the menu."
+    },
+    {
+      "baslik": "Spoilers under your control",
+      "hedef": "#/tomye",
+      "metin": "Some records contain spoilers; you can explore the archive without unlocking every layer."
+    },
+    {
+      "baslik": "Return to games anytime",
+      "hedef": "#/oyunlar",
+      "metin": "Games earn eçka (the archive's internal currency). Jump back in whenever you like."
+    }
   ],
   "siniflar": {
-    "UH": { "ad": "Alien Stories (UH)", "aciklama": "Canon works set in real universes. Events here are part of Tentiforverse history and affect other works." },
-    "UD": { "ad": "Alien Experiments (UD)", "aciklama": "Works set in Life's bubble universes. Each has a random rule and a foreign object from another universe — its inhabitants have no souls or heaven." }
+    "UH": {
+      "ad": "Alien Stories (UH)",
+      "aciklama": "Canon works set in real universes. Events here are part of Tentiforverse history and affect other works."
+    },
+    "UD": {
+      "ad": "Alien Experiments (UD)",
+      "aciklama": "Works set in Life's bubble universes. Each has a random rule and a foreign object from another universe — its inhabitants have no souls or heaven."
+    }
   },
   "okumaSirasi": {
     "kronolojik": {
       "ad": "Chronological",
       "aciklama": "The order in which events unfold in-universe.",
-      "adimlar": ["Creation & Lebga", "History of Species", "Founding of the Library", "Tarı's Era", "The Experiments", "Publication & Colors", "Project L", "The Finale"]
+      "adimlar": [
+        "Creation & Lebga",
+        "History of Species",
+        "Founding of the Library",
+        "Tarı's Era",
+        "The Experiments",
+        "Publication & Colors",
+        "Project L",
+        "The Finale"
+      ]
     },
     "uretim": {
       "ad": "Release Order",
       "aciklama": "Planned publication and production roadmap.",
-      "adimlar": ["Madness (Novel)", "Madness (Mobile Game)", "Soundtrack & Concept Albums", "Saek Luyot's First Day (Comic)", "Zafkı (Novel)", "Star Run", "Madness 2 (Book + Game)", "Universe Wanderers & Meteor Series", "Finale (War of the Gods)"]
+      "adimlar": [
+        "Madness (Novel)",
+        "Madness (Mobile Game)",
+        "Soundtrack & Concept Albums",
+        "Saek Luyot's First Day (Comic)",
+        "Zafkı (Novel)",
+        "Star Run",
+        "Madness 2 (Book + Game)",
+        "Universe Wanderers & Meteor Series",
+        "Finale (War of the Gods)"
+      ]
     },
     "onerilen": {
       "ad": "Recommended",
       "aciklama": "Best path for newcomers with minimal spoilers.",
-      "adimlar": ["Tömye & Calendar", "Tarı's Card", "Madness Novel", "Madness Game", "Library Lineage", "The Luyot Family", "White Stones", "Timeline", "Finale"]
+      "adimlar": [
+        "Tömye & Calendar",
+        "Tarı's Card",
+        "Madness Novel",
+        "Madness Game",
+        "Library Lineage",
+        "The Luyot Family",
+        "White Stones",
+        "Timeline",
+        "Finale"
+      ]
     }
   },
   "karakterler": {
@@ -159,17 +226,61 @@
       "ozet": "Afor's younger sister. Asks for a share of Afor's scholarship to buy books — and gets refused.",
       "detay": "Afor's younger sister in the 17–20 vocational prep tier of Tömye's education system."
     },
-    "izdag": { "unvan": "Mother", "grup": "Blero", "ozet": "Tarı's mother." },
-    "tamis": { "unvan": "Father · Ice-Sea Worker", "grup": "Blero", "ozet": "Works beneath the frozen ocean." },
-    "faralt": { "unvan": "Senior Sailor", "grup": "Blero", "ozet": "Tamıs's senior sailor colleague — never call him a fisherman." },
-    "huj": { "unvan": "L25's Wife", "grup": "Outside", "ozet": "Her name translates to 'pleasant'. Left not science, but what obsession did to L25." },
-    "zal": { "unvan": "Son", "grup": "Outside", "ozet": "Son of L25 and Huj." },
-    "danpar": { "unvan": "VIP Regular", "grup": "Blero", "ozet": "A spoiled aristocrat genuinely trying to become a decent person." },
-    "egir": { "unvan": "Regular", "grup": "Blero", "ozet": "Analytical book-lover and Tarı's bridge to the outside world." },
-    "zafki": { "unvan": "Unspoken Love", "grup": "Blero", "ozet": "Studied culinary arts. Tarı's unconfessed love." },
-    "rolde": { "unvan": "Species · Oldest", "grup": "Species", "ozet": "Hide, wait, survive — and outlast the conquerors." },
-    "giri": { "unvan": "Species · First Thinkers", "grup": "Species", "ozet": "Name means 'first'. Roamed the galaxy, then fell back into the forest." },
-    "kyldo": { "unvan": "Species · Engineered", "grup": "Species", "ozet": "Not a natural species, but an engineered slave race that won its freedom." }
+    "izdag": {
+      "unvan": "Mother",
+      "grup": "Blero",
+      "ozet": "Tarı's mother."
+    },
+    "tamis": {
+      "unvan": "Father · Ice-Sea Worker",
+      "grup": "Blero",
+      "ozet": "Works beneath the frozen ocean."
+    },
+    "faralt": {
+      "unvan": "Senior Sailor",
+      "grup": "Blero",
+      "ozet": "Tamıs's senior sailor colleague — never call him a fisherman."
+    },
+    "huj": {
+      "unvan": "L25's Wife",
+      "grup": "Outside",
+      "ozet": "Her name translates to 'pleasant'. Left not science, but what obsession did to L25."
+    },
+    "zal": {
+      "unvan": "Son",
+      "grup": "Outside",
+      "ozet": "Son of L25 and Huj."
+    },
+    "danpar": {
+      "unvan": "VIP Regular",
+      "grup": "Blero",
+      "ozet": "A spoiled aristocrat genuinely trying to become a decent person."
+    },
+    "egir": {
+      "unvan": "Regular",
+      "grup": "Blero",
+      "ozet": "Analytical book-lover and Tarı's bridge to the outside world."
+    },
+    "zafki": {
+      "unvan": "Unspoken Love",
+      "grup": "Blero",
+      "ozet": "Studied culinary arts. Tarı's unconfessed love."
+    },
+    "rolde": {
+      "unvan": "Species · Oldest",
+      "grup": "Species",
+      "ozet": "Hide, wait, survive — and outlast the conquerors."
+    },
+    "giri": {
+      "unvan": "Species · First Thinkers",
+      "grup": "Species",
+      "ozet": "Name means 'first'. Roamed the galaxy, then fell back into the forest."
+    },
+    "kyldo": {
+      "unvan": "Species · Engineered",
+      "grup": "Species",
+      "ozet": "Not a natural species, but an engineered slave race that won its freedom."
+    }
   },
   "evren": {
     "tomye": {
@@ -182,7 +293,7 @@
       "bolum": "Planet",
       "baslik": "Months of a Moonless World",
       "ozet": "25-hour days, 6-day weeks, 11 months, and 310 days per year.",
-      "metin": "Nine months last 28 days and two (Gerdec and Giji) last 29. The six weekdays are Neo, Vot, Rit, Rof, Yaf, and Ilat. Because 310 is not divisible by 6, the rest day Ilat shifts each year — accepted as natural.\n\nThough Tömye has no moon, the Gırı copied Earth's lunar month so human-derived Kyldo clones would feel at home. Year zero marks the Kyldo liberation from Gırı rule."
+      "metin": "Nine nine months last 28 days and two months last 29 days and two (Gerdec and Giji) last 29. The six weekdays are Neo, Vot, Rit, Rof, Yaf, and Ilat. Because 310 is not divisible by 6, the rest day Ilat shifts each year — accepted as natural.\n\nThough Tömye has no moon, the Gırı copied Earth's lunar month so human-derived Kyldo clones would feel at home. Year zero marks the Kyldo liberation from Gırı rule."
     },
     "mevsim": {
       "bolum": "Planet",
