@@ -544,3 +544,13 @@ html.tf-fan-sade #fanAlan [data-tf-fan-kapi] {
   .ust .marka-ad { white-space: nowrap; font-size: 18px; }
   .ust .evren-sec-btn, .ust [data-evren-sec] { max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+/* #/fan stüdyo ekranında okuma araçları ve çift yüzen Aa kalabalığını gizle */
+body.tf-rota-fan .okuma-araclari,
+body.tf-rota-fan #okumaAraclari,
+body.tf-rota-fan [data-okuma-araclari],
+body.tf-rota-fan .yuzen-aa,
+body.tf-rota-fan #okurAyarFab,
+body.tf-rota-fan .okur-ayar-fab {
+  display: none !important;
+}

@@ -70,3 +70,30 @@ addEventListener('hashchange',okumaBaslangic);addEventListener('popstate',okumaB
   }
   setTimeout(gezinme4Ciz, 80);
 })();
+
+(function tfFanSadelestir() {
+  function uygula() {
+    const h = String(location.hash || '').replace(/^#\/?/, '').split(/[/?#]/)[0];
+    const fanMi = h === 'fan' || location.pathname.startsWith('/fan');
+    document.body.classList.toggle('tf-rota-fan', fanMi);
+    // Metin/etiket üzerinden okuma çubuğu ve üst bar dışındaki çift Aa butonunu kontrol et
+    document.querySelectorAll('button, a, div, aside, section').forEach((el) => {
+      if (el.closest('.ust')) return;
+      const txt = (el.textContent || '').trim();
+      const ciftAa = el.tagName === 'BUTTON' && txt === 'Aa';
+      const okumaCubugu = /^Okuma araçları/i.test(txt) && txt.length < 60;
+      if (ciftAa || okumaCubugu) {
+        if (fanMi) {
+          el.dataset.tfFanGizli = '1';
+          el.style.display = 'none';
+        } else if (el.dataset.tfFanGizli === '1') {
+          el.style.display = '';
+          delete el.dataset.tfFanGizli;
+        }
+      }
+    });
+  }
+  window.addEventListener('hashchange', uygula);
+  window.addEventListener('DOMContentLoaded', uygula);
+  setTimeout(uygula, 400);
+})();
