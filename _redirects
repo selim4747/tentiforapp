@@ -11,12 +11,14 @@
 /atolye          /atolye/      301
 /okuma           /okuma/       301
 /harita          /harita/      301
+/kesif           /kesif/       301
 /arsiv           /             301
 /arsiv/          /             301
 /evren/:slug     /evren/:slug/ 301
 /u/:user         /u/:user/     301
 /okuma-yolu/:id  /okuma-yolu/:id/ 301
-/evren/*         /             200
-/u/*             /             200
-/okuma-yolu/*    /             200
-/yasal/*         /             200
+# Cloudflare Pages and Workers follow _redirects even when a matching static
+# file exists. Do not add splat 200 rewrites such as /evren/* or /u/* to /;
+# those would replace committed SEO snapshots with the homepage HTML.
+# Dynamic SPA routes without a static file are served by Pages middleware
+# and by Workers assets.not_found_handling.

@@ -164,11 +164,38 @@ self.addEventListener("activate", (e) => {
   });
 }
 
+const SPA_FALLBACK_PATH = /^\/(?:evren|u|okuma-yolu|yasal|ev|karakter|fan|kartpostal|kesif|basla)(?:\/|$)/i;
+const STATIC_FILE_PATH = /\.(?:js|mjs|css|json|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|apk|xml|txt|webmanifest|map)$/i;
+
+function isSpaFallbackPath(pathname) {
+  if (STATIC_FILE_PATH.test(pathname)) return false;
+  return SPA_FALLBACK_PATH.test(pathname);
+}
+
+async function serveAppShell(context) {
+  const shell = await context.env.ASSETS.fetch(new URL("/", context.request.url));
+  const headers = new Headers(shell.headers);
+  headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+  return new Response(context.request.method === "HEAD" ? null : shell.body, {
+    status: 200,
+    headers,
+  });
+}
+
+async function nextWithSpaFallback(context) {
+  const response = await context.next();
+  if (response.status !== 404) return response;
+  if (context.request.method !== "GET" && context.request.method !== "HEAD") return response;
+  const pathname = new URL(context.request.url).pathname;
+  if (!isSpaFallbackPath(pathname)) return response;
+  return serveAppShell(context);
+}
+
 export async function onRequest(context) {
-  const { request, env, next } = context;
+  const { request, env } = context;
 
   if (String(env.BAKIM_MODU || "") !== "1" || !env.BAKIM_KODU) {
-    return next();
+    return nextWithSpaFallback(context);
   }
 
   const url = new URL(request.url);
@@ -176,7 +203,7 @@ export async function onRequest(context) {
   const secure = url.protocol === "https:" ? "; Secure" : "";
 
   if (yol === "/favicon.ico" || yol.startsWith("/ikon/") || yol.startsWith("/.well-known/")) {
-    return next();
+    return nextWithSpaFallback(context);
   }
 
   const beklenenImza = await imzaUret(env.BAKIM_KODU);
@@ -228,7 +255,7 @@ export async function onRequest(context) {
 
   const mevcutImza = cerezOku(request, CEREZ);
   if (mevcutImza && esitMi(mevcutImza, beklenenImza)) {
-    return next();
+    return nextWithSpaFallback(context);
   }
 
   if (yol === "/sw.js") {
