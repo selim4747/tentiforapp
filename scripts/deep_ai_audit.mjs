@@ -13,17 +13,19 @@ fs.mkdirSync(SHOT_DIR, { recursive: true });
 
 if (!API_KEY) {
   console.error('HATA: GEMINI_API_KEY (veya GOOGLE_API_KEY) secret tanımlı değil.');
-  console.error('GitHub Repo -> Settings -> Secrets and variables -> Actions altına GEMINI_API_KEY ekleyin.');
   process.exit(1);
 }
 
 const ROUTES = [
   { name: 'home', path: '/' },
-  { name: 'fan_hub', path: '/#/fan' },
   { name: 'arsiv', path: '/#/arsiv' },
+  { name: 'e24_detay', path: '/#/ev/site/e24' },
   { name: 'dunya', path: '/#/dunya' },
   { name: 'oyunlar', path: '/#/oyunlar' },
-  { name: 'atolye', path: '/#/atolye' }
+  { name: 'atolye', path: '/#/atolye' },
+  { name: 'fan_studyo', path: '/#/fan' },
+  { name: 'sen_profil', path: '/#/sen' },
+  { name: 'terminal_404', path: '/#/olmayan-rota-testi' }
 ];
 
 const VIEWPORTS = [
@@ -36,44 +38,85 @@ const telemetry = {
   baseUrl: BASE_URL,
   model: MODEL,
   liveDataChecks: [],
+  featureProbes: [],
   pages: [],
   consoleErrors: [],
   pageErrors: [],
   failedRequests: []
 };
 
-async function collectDomDiagnostics(page) {
+async function collectDeepDomDiagnostics(page) {
   return page.evaluate(() => {
     const docW = document.documentElement.clientWidth;
     const scrollW = document.documentElement.scrollWidth;
+
     const overflowEls = [];
+    const tinyTouchTargets = [];
+    const tinyTexts = [];
+
     for (const el of document.querySelectorAll('body *')) {
+      const style = window.getComputedStyle(el);
+      if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) continue;
       const rect = el.getBoundingClientRect();
-      if (rect.width > 0 && (rect.right > docW + 2 || rect.left < -2)) {
-        const id = el.id ? `#${el.id}` : '';
-        const cls = typeof el.className === 'string' && el.className.trim()
-          ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.')
-          : '';
-        overflowEls.push(`${el.tagName.toLowerCase()}${id}${cls} (right:${Math.round(rect.right)}/${docW})`);
-        if (overflowEls.length >= 8) break;
+      if (rect.width <= 0 || rect.height <= 0) continue;
+
+      const id = el.id ? `#${el.id}` : '';
+      const cls = typeof el.className === 'string' && el.className.trim()
+        ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.')
+        : '';
+      const label = `${el.tagName.toLowerCase()}${id}${cls}`;
+
+      if (rect.right > docW + 2 || rect.left < -2) {
+        if (overflowEls.length < 10) {
+          overflowEls.push(`${label} (right:${Math.round(rect.right)}/${docW})`);
+        }
+      }
+
+      if (['A', 'BUTTON', 'INPUT', 'SELECT'].includes(el.tagName)) {
+        if ((rect.width < 34 || rect.height < 34) && tinyTouchTargets.length < 10) {
+          const txt = (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 24);
+          tinyTouchTargets.push(`${label} "${txt}" (${Math.round(rect.width)}x${Math.round(rect.height)}px)`);
+        }
+      }
+
+      const fontSize = parseFloat(style.fontSize || '16');
+      const directText = Array.from(el.childNodes)
+        .filter((n) => n.nodeType === 3)
+        .map((n) => n.textContent.trim())
+        .join('');
+      if (directText.length > 2 && fontSize < 11.5 && tinyTexts.length < 8) {
+        tinyTexts.push(`${label} (${fontSize}px): "${directText.slice(0, 28)}"`);
       }
     }
 
     const brokenImages = [];
+    const missingAltImages = [];
     for (const img of document.querySelectorAll('img')) {
-      if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) {
-        brokenImages.push(img.getAttribute('src'));
+      const src = img.getAttribute('src') || '';
+      if (img.complete && img.naturalWidth === 0 && src) {
+        brokenImages.push(src);
+      }
+      if (!img.hasAttribute('alt') && src) {
+        missingAltImages.push(src);
       }
     }
 
     const marka = document.querySelector('.ust .marka');
-    const markaRect = marka ? marka.getBoundingClientRect() : null;
     const brandClipped = marka ? marka.scrollWidth > marka.clientWidth + 1 : false;
 
-    const deferredScripts = Array.from(document.querySelectorAll('script[src*="js/paket-"]')).map((s) => ({
-      src: s.getAttribute('src'),
-      defer: s.defer
-    }));
+    const navEntries = performance.getEntriesByType('navigation');
+    const nav = navEntries && navEntries[0] ? navEntries[0] : null;
+    const fcpEntry = performance.getEntriesByName('first-contentful-paint')[0];
+    const resources = performance.getEntriesByType('resource');
+    const totalTransferKB = Math.round(
+      resources.reduce((acc, r) => acc + (r.transferSize || r.encodedBodySize || 0), 0) / 1024
+    );
+    const heavyResources = resources
+      .filter((r) => (r.transferSize || r.encodedBodySize || 0) > 180 * 1024)
+      .map((r) => ({
+        name: r.name.split('/').pop().split('?')[0],
+        kb: Math.round((r.transferSize || r.encodedBodySize || 0) / 1024)
+      }));
 
     return {
       title: document.title,
@@ -81,13 +124,115 @@ async function collectDomDiagnostics(page) {
       h1Texts: Array.from(document.querySelectorAll('h1')).map((h) => h.textContent.trim()).filter(Boolean),
       hasOverflow: scrollW > docW + 1,
       overflowElements: overflowEls,
+      tinyTouchTargets,
+      tinyTexts,
       brokenImages,
+      missingAltCount: missingAltImages.length,
       brandClipped,
-      brandWidth: markaRect ? Math.round(markaRect.width) : null,
-      deferredScripts,
-      visibleTextSample: (document.body.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 900)
+      perf: {
+        fcpMs: fcpEntry ? Math.round(fcpEntry.startTime) : null,
+        domReadyMs: nav ? Math.round(nav.domContentLoadedEventEnd) : null,
+        totalTransferKB,
+        heavyResources
+      },
+      visibleTextSample: (document.body.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 800)
     };
   });
+}
+
+async function runInteractiveFeatureProbes(page, vpLabel) {
+  // Probe 1: Mobil menü açılışı ve görünümü
+  if (vpLabel === 'mobile') {
+    try {
+      await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle', timeout: 30000 });
+      await page.waitForTimeout(800);
+      const menuBtn = page.locator('button:has-text("Menü"), [aria-label*="Menü"], .alt-menu button').last();
+      if (await menuBtn.isVisible()) {
+        await menuBtn.click();
+        await page.waitForTimeout(700);
+        const shotName = 'mobile_nav_drawer_open.png';
+        await page.screenshot({ path: path.join(SHOT_DIR, shotName), fullPage: false });
+        telemetry.featureProbes.push({
+          viewport: vpLabel,
+          probe: 'mobile_menu_drawer',
+          ok: true,
+          screenshot: `screenshots/${shotName}`
+        });
+      } else {
+        telemetry.featureProbes.push({ viewport: vpLabel, probe: 'mobile_menu_drawer', ok: false, reason: 'Menü butonu görünmedi' });
+      }
+    } catch (err) {
+      telemetry.featureProbes.push({ viewport: vpLabel, probe: 'mobile_menu_drawer', ok: false, reason: err.message });
+    }
+  }
+
+  // Probe 2: Arama özelliği testi (#/arsiv üzerinde "Zafkı" araması)
+  try {
+    await page.goto(`${BASE_URL}/#/arsiv`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForTimeout(1000);
+    const searchInput = page.locator('input[type="search"], input[placeholder*="Ara"], input[placeholder*="ara"], #aramaGirdi').first();
+    if (await searchInput.isVisible()) {
+      await searchInput.fill('Zafkı');
+      await page.waitForTimeout(800);
+      const hasMatch = await page.evaluate(() => (document.body.innerText || '').includes('Zafkı'));
+      const shotName = `${vpLabel}_search_probe.png`;
+      await page.screenshot({ path: path.join(SHOT_DIR, shotName), fullPage: false });
+      telemetry.featureProbes.push({
+        viewport: vpLabel,
+        probe: 'archive_search_zafki',
+        ok: hasMatch,
+        screenshot: `screenshots/${shotName}`
+      });
+    } else {
+      telemetry.featureProbes.push({
+        viewport: vpLabel,
+        probe: 'archive_search_zafki',
+        ok: false,
+        reason: 'Arama kutusu ilk görünümde kapalı/bulunamadı'
+      });
+    }
+  } catch (err) {
+    telemetry.featureProbes.push({ viewport: vpLabel, probe: 'archive_search_zafki', ok: false, reason: err.message });
+  }
+
+  // Probe 3: İngilizce (EN) dil geçişi ve Türkçe sızıntı kontrolü
+  if (CHECK_EN) {
+    try {
+      await page.goto(`${BASE_URL}/#/arsiv`, { waitUntil: 'networkidle', timeout: 30000 });
+      await page.evaluate(() => {
+        try {
+          localStorage.setItem('tentifor_dil', 'en');
+          localStorage.setItem('tf_lang', 'en');
+        } catch (_err) {
+          /* ignore */
+        }
+      });
+      const langBtn = page.locator('button:has-text("EN"), [data-dil="en"]').first();
+      if (await langBtn.isVisible()) {
+        await langBtn.click();
+        await page.waitForTimeout(1100);
+      } else {
+        await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+        await page.waitForTimeout(1100);
+      }
+      const turkishLeaks = await page.evaluate(() => {
+        const txt = document.body.innerText || '';
+        const trWords = ['Keşfet', 'Dünya', 'Atölye', 'Karakterler', 'Zaman çizelgesi', 'Yeni Evren Kur', 'Örnek Evrenleri Gez'];
+        return trWords.filter((w) => txt.includes(w));
+      });
+      const shotName = `${vpLabel}_en_mode.png`;
+      await page.screenshot({ path: path.join(SHOT_DIR, shotName), fullPage: false });
+      telemetry.featureProbes.push({
+        viewport: vpLabel,
+        probe: 'english_localization',
+        ok: turkishLeaks.length === 0,
+        turkishLeaksDetected: turkishLeaks,
+        screenshot: `screenshots/${shotName}`
+      });
+    } catch (err) {
+      telemetry.featureProbes.push({ viewport: vpLabel, probe: 'english_localization', ok: false, reason: err.message });
+    }
+  }
 }
 
 async function crawlLiveSite() {
@@ -99,7 +244,7 @@ async function crawlLiveSite() {
         try {
           localStorage.setItem('tentiforapp_tur', 'bitti');
         } catch (_err) {
-          /* storage kapalıysa yoksay */
+          /* ignore */
         }
       });
 
@@ -135,7 +280,7 @@ async function crawlLiveSite() {
               byteLength: txt.length
             });
           } catch (_err) {
-            /* gövde okunamazsa geç */
+            /* ignore */
           }
         }
       });
@@ -144,9 +289,9 @@ async function crawlLiveSite() {
         const target = `${BASE_URL}${route.path}`;
         try {
           await page.goto(target, { waitUntil: 'networkidle', timeout: 30000 });
-          await page.waitForTimeout(1400);
+          await page.waitForTimeout(1300);
 
-          if (route.name === 'fan_hub') {
+          if (route.name === 'fan_studyo') {
             const createBtn = page.locator('text=Yeni Evren Kur').first();
             if (await createBtn.isVisible()) {
               await createBtn.click();
@@ -154,10 +299,9 @@ async function crawlLiveSite() {
             }
           }
 
-          const diag = await collectDomDiagnostics(page);
+          const diag = await collectDeepDomDiagnostics(page);
           const shotName = `${vp.label}_${route.name}.png`;
-          const shotPath = path.join(SHOT_DIR, shotName);
-          await page.screenshot({ path: shotPath, fullPage: true });
+          await page.screenshot({ path: path.join(SHOT_DIR, shotName), fullPage: true });
 
           telemetry.pages.push({
             viewport: vp.label,
@@ -176,45 +320,7 @@ async function crawlLiveSite() {
         }
       }
 
-      if (CHECK_EN) {
-        try {
-          await page.goto(`${BASE_URL}/#/arsiv`, { waitUntil: 'networkidle', timeout: 30000 });
-          await page.evaluate(() => {
-            try {
-              localStorage.setItem('tentifor_dil', 'en');
-              localStorage.setItem('tf_lang', 'en');
-            } catch (_err) {
-              /* ignore */
-            }
-          });
-          const langBtn = page.locator('button:has-text("EN"), [data-dil="en"]').first();
-          if (await langBtn.isVisible()) {
-            await langBtn.click();
-            await page.waitForTimeout(1200);
-          } else {
-            await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
-            await page.waitForTimeout(1200);
-          }
-          const enDiag = await collectDomDiagnostics(page);
-          const shotName = `${vp.label}_en_arsiv.png`;
-          await page.screenshot({ path: path.join(SHOT_DIR, shotName), fullPage: true });
-          telemetry.pages.push({
-            viewport: vp.label,
-            route: 'en_arsiv',
-            url: page.url(),
-            screenshot: `screenshots/${shotName}`,
-            ...enDiag
-          });
-        } catch (err) {
-          telemetry.pages.push({
-            viewport: vp.label,
-            route: 'en_arsiv',
-            url: `${BASE_URL}/#/arsiv`,
-            error: err.message
-          });
-        }
-      }
-
+      await runInteractiveFeatureProbes(page, vp.label);
       await context.close();
     }
   } finally {
@@ -222,7 +328,7 @@ async function crawlLiveSite() {
   }
 }
 
-function readSnippet(relPath, maxChars = 7000) {
+function readSnippet(relPath, maxChars = 6500) {
   if (!fs.existsSync(relPath)) return `[YOK: ${relPath}]`;
   const txt = fs.readFileSync(relPath, 'utf8');
   return txt.length <= maxChars ? txt : `${txt.slice(0, maxChars)}\n... [KESİLDİ: toplam ${txt.length} karakter]`;
@@ -239,36 +345,45 @@ function collectRepoContext() {
       packageJson: pkg.version || null,
       surumJson: surum.surum || null,
       veriJson: veri.surum || null,
-      veriJsonLegacy: veri.version || null,
       veriEnJson: veriEn.surum || null
     },
     counts: {
-      trKarakterSayisi: Array.isArray(veri.karakterler) ? veri.karakterler.length : 0,
-      enKarakterSayisi: veriEn.karakterler ? Object.keys(veriEn.karakterler).length : 0,
-      trEvrenSayisi: Array.isArray(veri.evren) ? veri.evren.length : 0,
-      enEvrenSayisi: veriEn.evren ? Object.keys(veriEn.evren).length : 0,
-      trZamanAdimi: Array.isArray(veri.zamanCizelgesi) ? veri.zamanCizelgesi.length : 0,
-      enZamanAdimi: veriEn.zamanCizelgesi ? Object.keys(veriEn.zamanCizelgesi).length : 0
+      trKarakter: Array.isArray(veri.karakterler) ? veri.karakterler.length : 0,
+      enKarakter: veriEn.karakterler ? Object.keys(veriEn.karakterler).length : 0,
+      trEvren: Array.isArray(veri.evren) ? veri.evren.length : 0,
+      enEvren: veriEn.evren ? Object.keys(veriEn.evren).length : 0,
+      trZaman: Array.isArray(veri.zamanCizelgesi) ? veri.zamanCizelgesi.length : 0,
+      enZaman: veriEn.zamanCizelgesi ? Object.keys(veriEn.zamanCizelgesi).length : 0
     },
     files: {
-      '_headers': readSnippet('_headers', 3000),
-      'server.js': readSnippet('server.js', 5500),
-      'functions/_middleware.js': readSnippet('functions/_middleware.js', 4500),
-      'worker/index.js': readSnippet('worker/index.js', 6500),
-      'scripts/paketle.mjs_tail': fs.existsSync('scripts/paketle.mjs')
-        ? fs.readFileSync('scripts/paketle.mjs', 'utf8').slice(-3500)
-        : '[YOK]',
-      'index.html_head_and_bottom': fs.existsSync('index.html')
-        ? (() => {
-            const h = fs.readFileSync('index.html', 'utf8');
-            return `${h.slice(0, 4500)}\n...\n${h.slice(-3500)}`;
-          })()
-        : '[YOK]',
-      'css/v65.css_tail': fs.existsSync('css/v65.css')
-        ? fs.readFileSync('css/v65.css', 'utf8').slice(-5000)
-        : '[YOK]'
+      '_headers': readSnippet('_headers', 2800),
+      'server.js': readSnippet('server.js', 5000),
+      'functions/_middleware.js': readSnippet('functions/_middleware.js', 4000),
+      'worker/index.js': readSnippet('worker/index.js', 5500),
+      'js/core/00-rota.js': readSnippet('js/core/00-rota.js', 4500),
+      'js/arayuz/18-gezinme.js': readSnippet('js/arayuz/18-gezinme.js', 5500),
+      'css/v65.css_tail': fs.existsSync('css/v65.css') ? fs.readFileSync('css/v65.css', 'utf8').slice(-5500) : '[YOK]'
     }
   };
+}
+
+function attachScreenshots(parts, filterFn) {
+  let totalBytes = 0;
+  for (const item of [...telemetry.pages, ...telemetry.featureProbes]) {
+    if (!item.screenshot || !filterFn(item)) continue;
+    const fullPath = path.join(OUT_DIR, item.screenshot);
+    if (!fs.existsSync(fullPath)) continue;
+    const buf = fs.readFileSync(fullPath);
+    if (totalBytes + buf.length > 13 * 1024 * 1024) continue; // API gövde sınırını koru
+    totalBytes += buf.length;
+    parts.push({ text: `\n--- Görsel: ${item.screenshot} (${item.viewport} / ${item.route || item.probe}) ---` });
+    parts.push({
+      inlineData: {
+        mimeType: 'image/png',
+        data: buf.toString('base64')
+      }
+    });
+  }
 }
 
 async function callGemini(parts) {
@@ -279,7 +394,7 @@ async function callGemini(parts) {
     body: JSON.stringify({
       contents: [{ role: 'user', parts }],
       generationConfig: {
-        temperature: 0.2,
+        temperature: 0.25,
         maxOutputTokens: 8192
       }
     })
@@ -299,65 +414,99 @@ async function callGemini(parts) {
 }
 
 async function run() {
-  console.log(`1/3 Canlı site taranıyor: ${BASE_URL}`);
+  console.log(`1/4 Canlı site, tüm rotalar ve etkileşimli özellikler taranıyor: ${BASE_URL}`);
   await crawlLiveSite();
   fs.writeFileSync(path.join(OUT_DIR, 'audit_data.json'), JSON.stringify(telemetry, null, 2));
 
-  console.log('2/3 Görsel & UX multimodal analizi çalışıyor...');
-  const visualParts = [
+  console.log('2/4 Aşama 1A — Masaüstü Görünüm, Tipografi ve Arayüz analizi...');
+  const desktopParts = [
     {
-      text: `Sen kıdemli bir Frontend UX/UI ve Erişilebilirlik denetçisisin. TentiFor (tentifor.com) kurgu evren platformunun canlı masaüstü ve mobil tam sayfa ekran görüntülerini ve DOM telemetrisini inceliyorsun.
+      text: `Sen ödüllü bir Dijital Ürün Tasarımcısı ve Frontend UX Mimarı olarak TentiFor (tentifor.com) kurgu evren platformunun MASAÜSTÜ (1280x800) ekran görüntülerini ve DOM metriklerini didik didik inceliyorsun.
 
-ÖNEMLİ KURALLAR:
-- Küçük görsel modellerin yaptığı gibi serif font yüzünden hayali yazım hatası uydurma; metni DOM telemetrisinden doğrula.
-- Kasıtlı sola yaslı editoryal tipografiyi hata olarak yazma.
-- Gerçek sorunlara odaklan: üst bar kırpılması (TentiFor logosu kesiliyor mu?), mobilde yatay taşma (overflowElements), üst üste binen öğeler, yanlış/404 ekranına düşen rotalar, çift buton kalabalığı, İngilizce modda Türkçe kalan veya bozulan kartlar, kontrast/okunabilirlik sorunları.
-- Yanıtını Türkçe, maddeler hâlinde ve ekran görüntüsü dosya adlarıyla birlikte ver.
+GÖREVİN:
+1. Görsel hiyerarşi, tipografi, kart yoğunluğu, boşluk (whitespace) dengesi, renk kontrastı ve bölüm geçişlerini tek tek incele.
+2. DOM metriklerindeki hataları (overflow, kırık görsel, eksik alt etiketi, çift H1) ekran görüntüleriyle doğrula.
+3. SADECE HATA BULMA — her bölüm için "Bunu 10/10 seviyeye çıkarmak için somut UI/UX iyileştirme önerisi" yaz (CSS/yerleşim önerisiyle birlikte).
+4. Küçük modellerin yaptığı gibi serif fontlardan hayali yazım hatası uydurma; metni telemetriden doğrula.
 
-CANLI TELEMETRİ ÖZETİ:
-${JSON.stringify(telemetry, null, 2)}`
+MASAÜSTÜ TELEMETRİ:
+${JSON.stringify({
+  pages: telemetry.pages.filter((p) => p.viewport === 'desktop'),
+  probes: telemetry.featureProbes.filter((p) => p.viewport === 'desktop')
+}, null, 2)}`
     }
   ];
+  attachScreenshots(desktopParts, (x) => x.viewport === 'desktop');
+  const desktopReport = await callGemini(desktopParts);
 
-  for (const pageInfo of telemetry.pages) {
-    if (!pageInfo.screenshot) continue;
-    const fullShot = path.join(OUT_DIR, pageInfo.screenshot);
-    if (!fs.existsSync(fullShot)) continue;
-    visualParts.push({ text: `\n--- Ekran Görüntüsü: ${pageInfo.screenshot} (${pageInfo.viewport} / ${pageInfo.route}) ---` });
-    visualParts.push({
-      inlineData: {
-        mimeType: 'image/png',
-        data: fs.readFileSync(fullShot).toString('base64')
-      }
-    });
-  }
+  console.log('3/4 Aşama 1B — Mobil Görünüm, Başparmak Ergonomisi ve Çekmece Menü analizi...');
+  const mobileParts = [
+    {
+      text: `Sen Mobil UX Uzmanı olarak TentiFor (tentifor.com) platformunun MOBİL (Pixel 5) tam sayfa ve etkileşimli ekran görüntülerini inceliyorsun.
 
-  const visualFindings = await callGemini(visualParts);
+GÖREVİN:
+1. Üst bar (TentiFor logosu kesiliyor mu, butonlar sıkışıyor mu?), alt gezinme çubuğu ve açılır çekmece menüyü incele.
+2. Telemetrideki tinyTouchTargets (<34px dokunma hedefleri), tinyTexts (<11.5px yazılar) ve overflowElements listesini yorumla.
+3. Tek elle mobil kullanımda (başparmak bölgesi) kullanıcıyı yoran yerleri bul ve somut mobil arayüz iyileştirme önerileri ver.
 
-  console.log('3/3 Kod, güvenlik, SEO ve kanon veri çapraz denetimi çalışıyor...');
+MOBİL TELEMETRİ:
+${JSON.stringify({
+  pages: telemetry.pages.filter((p) => p.viewport === 'mobile'),
+  probes: telemetry.featureProbes.filter((p) => p.viewport === 'mobile')
+}, null, 2)}`
+    }
+  ];
+  attachScreenshots(mobileParts, (x) => x.viewport === 'mobile');
+  const mobileReport = await callGemini(mobileParts);
+
+  console.log('4/4 Aşama 2 — Gezinme, Özellikler, Kod, Performans ve Nihai İyileştirme Raporu...');
   const repoContext = collectRepoContext();
   const finalReport = await callGemini([
     {
-      text: `Sen TentiFor (tentifor.com) projesinin baş mimarı ve güvenlik/kalite denetçisisin. Az önce canlı siteden alınan görsel UX bulguları ile depo kaynak kodlarını ve veri dosyalarını çapraz denetleyerek nihai Türkçe teknik raporu hazırla.
+      text: `Sen TentiFor (tentifor.com) projesinin Baş Ürün Mimarı ve Kalite Denetçisisin. Masaüstü görsel analizini, mobil UX analizini, özellik testlerini (arama, stüdyo kurulumu, evren okuyucu, 404 terminali, İngilizce modu) ve depo kaynak kodlarını birleştirerek KAPSAMLI, DİDİK DİDİK bir Türkçe rapor hazırla.
 
-RAPOR FORMATI:
-1. **Genel Sağlık Özeti** (Sürüm tutarlılığı, canlı hata sayısı, TR/EN veri dengesi)
-2. **P0 — Kritik Güvenlik / Kırılma Bulguları** (Varsa; yoksa "Temiz" yaz)
-3. **P1 — Önemli UX, Görsel, SEO veya Kanon Veri Bulguları** (Dosya adı + satır/bölüm + somut çözüm)
-4. **P2 — Performans & Kod Hijyeni İyileştirmeleri**
-5. **Doğrulanan İyileştirmeler** (Hangi kontrollerin temiz geçtiği)
+RAPORDA MUTLAKA ŞU BAŞLIKLAR OLSUN:
+## 1. Genel Sağlık Karnesi (100 Üzerinden Puanlama Tablosu)
+- Görünüm & Estetik, Mobil Arayüz & Ergonomi, Gezinme & Bilgi Mimarisi, Özellik Derinliği, Performans & Hız, Güvenlik & Kanon Veri Tutarlılığı başlıklarını 100 üzerinden puanla ve 1 cümle gerekçe yaz.
 
-GÖRSEL VE CANLI TARAMA BULGULARI:
-${visualFindings}
+## 2. Görünüm & Arayüz Bulguları ve Tasarım İyileştirme Önerileri
+- Masaüstü ve mobilde tespit edilen somut arayüz sorunları + her biri için CSS/HTML seviyesinde net iyileştirme önerisi.
 
-DEPO KOD VE VERİ BAĞLAMI:
+## 3. Gezinme & Bilgi Mimarisi İncelemesi
+- 4 ana grup (Keşfet, Dünya, Oyna, Atölye & Sen), alt rotalar (#/arsiv, #/ev/site/e24, #/dunya, #/oyunlar, #/atolye, #/fan, #/sen), mobil çekmece menü ve 404 Kurtarma Terminali akışlarının değerlendirmesi ve iyileştirme fikirleri.
+
+## 4. Özellik Bazlı İnceleme & Yeni Özellik/UX Önerileri
+- Arama deneyimi, Yeni Evren Kurma Stüdyosu (#/fan), Örnek Evren Okuyucu (#/ev/site/e24), Oyunlar ve İngilizce (EN) dil desteği. Mevcut özelliklerin eksikleri + kullanıcıyı içeride tutacak yüksek etkili 5 somut ürün iyileştirme önerisi.
+
+## 5. Teknik, Performans, SEO ve Güvenlik Denetimi (P0 / P1 / P2)
+- FCP/KB boyutları, paket-1..5.js yükü, CSP/headers, Worker ve veri tutarlılığı kontrolleri.
+
+## 6. Öncelikli Uygulama Yol Haritası (Hemen / Kısa Vade / Orta Vade)
+
+---
+MASAÜSTÜ ANALİZİ:
+${desktopReport}
+
+MOBİL ANALİZİ:
+${mobileReport}
+
+ÖZELLİK PROBLARI & HATA TELEMETRİSİ:
+${JSON.stringify({
+  liveDataChecks: telemetry.liveDataChecks,
+  featureProbes: telemetry.featureProbes,
+  consoleErrors: telemetry.consoleErrors,
+  pageErrors: telemetry.pageErrors,
+  failedRequests: telemetry.failedRequests
+}, null, 2)}
+
+DEPO KOD & VERİ BAĞLAMI:
 ${JSON.stringify(repoContext, null, 2)}`
     }
   ]);
 
-  const header = `# TentiFor Derin Yapay Zeka Denetim Raporu\n- **Tarih:** ${telemetry.timestamp}\n- **Hedef:** ${BASE_URL}\n- **Model:** ${MODEL}\n\n---\n\n`;
+  const header = `# TentiFor Kapsamlı UX, Arayüz, Gezinme ve Özellik Denetim Raporu\n- **Tarih:** ${telemetry.timestamp}\n- **Hedef:** ${BASE_URL}\n- **Model:** ${MODEL}\n\n---\n\n`;
   fs.writeFileSync(path.join(OUT_DIR, 'AI_DETAYLI_RAPOR.md'), header + finalReport + '\n');
-  console.log('✓ Derin AI denetimi tamamlandı: audit_output/AI_DETAYLI_RAPOR.md');
+  console.log('✓ Didik didik denetim tamamlandı: audit_output/AI_DETAYLI_RAPOR.md');
 }
 
 run().catch((err) => {
