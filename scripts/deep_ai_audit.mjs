@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const BASE_URL = (process.env.TARGET_URL || 'https://tentifor.com').replace(/\/+$/, '');
 const CHECK_EN = process.env.CHECK_EN !== 'false';
-const API_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '';
+const API_KEY = (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '').trim();
 const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 const OUT_DIR = './audit_output';
 const SHOT_DIR = path.join(OUT_DIR, 'screenshots');
@@ -13,6 +13,10 @@ fs.mkdirSync(SHOT_DIR, { recursive: true });
 
 if (!API_KEY) {
   console.error('HATA: GEMINI_API_KEY (veya GOOGLE_API_KEY) secret tanımlı değil.');
+  process.exit(1);
+}
+if (!API_KEY.startsWith('AIza')) {
+  console.error(`HATA: GEMINI_API_KEY 'AIza...' ile başlamıyor (önek: ${API_KEY.slice(0, 4)}...). Google AI Studio anahtarını girin.`);
   process.exit(1);
 }
 
