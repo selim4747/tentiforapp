@@ -24,6 +24,5 @@ function collect(relative) {
 
 roots.forEach(collect);
 files.sort();
-for (const file of files) execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
-execFileSync(process.execPath, [path.join(root, 'node_modules/eslint/bin/eslint.js'), ...files], { stdio: 'inherit' });
+execFileSync(process.execPath, [path.join(root, 'node_modules/eslint/bin/eslint.js'), '--cache', '--cache-location', path.join(root, '.eslintcache'), ...files], { stdio: 'inherit' });
 console.log(`Lint passed: ${files.length} JavaScript dosyası syntax ve ESLint kontrolünden geçti.`);
