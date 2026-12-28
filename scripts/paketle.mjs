@@ -834,6 +834,7 @@ const distDosyalarVeDizinler = [
   'evrenatolye',
   'evrenAtolye',
   'evren-atolye',
+  'u',
 ];
 
 // Web-only release, sürümü farklı veya hash'i uyuşmayan eski APK'yı production

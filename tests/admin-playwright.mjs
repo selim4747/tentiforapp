@@ -101,6 +101,9 @@ try {
   // Custom item/building records and all images use a fresh, disposable browser profile.
   // Only the explicitly out-of-scope Cloudflare RUM script is isolated; application errors remain visible.
   const visualContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await visualContext.addInitScript(() => {
+    try { localStorage.setItem('tentiforapp_hickirik_gun', new Date().toISOString().slice(0, 10)); } catch {}
+  });
   await visualContext.route('https://static.cloudflareinsights.com/beacon.min.js*', (route) => route.fulfill({
     status: 200, contentType: 'application/javascript; charset=utf-8', body: ''
   }));
@@ -118,7 +121,7 @@ try {
   visualPage.on('console', (message) => { if (message.type() === 'error') visualConsoleErrors.push(message.text()); });
   visualPage.on('request', (request) => visualRequests.push({ url: request.url(), method: request.method() }));
   await visualPage.goto(`${baseURL}/yonetici/`, { waitUntil: 'domcontentloaded' });
-  await visualPage.waitForFunction(() => typeof veri !== 'undefined' && typeof dogrulamaOzeti === 'function');
+  await visualPage.waitForFunction(() => typeof veri !== 'undefined' && !!veri && typeof dogrulamaOzeti === 'function');
   assert.equal(await visualPage.evaluate(() => typeof gh !== 'undefined' && !!(gh.kullanici && gh.depo && gh.jeton)), false, 'visual tests must never have GitHub write credentials');
   await visualPage.evaluate((digest) => {
     veri.yoneticiOzet = dogrulamaOzeti(digest);

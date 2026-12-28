@@ -8,7 +8,7 @@
   async function load(box) {
     var r=await c().rpc('arsivci_istatistikleri',{p_kullanici_adi:null}),t=box.querySelector('[data-tf635-stats]');
     if(r.error||!r.data||r.data.durum!=='tamam'){t.innerHTML='<p class="oyun-not">Analitik verisi yüklenemedi.</p>';return;}
-    var x=r.data;t.innerHTML='<div class="tf635-olcu"><b>'+Number(x.public_evren)+'</b><span>public evren</span></div><div class="tf635-olcu"><b>'+Number(x.takipci)+'</b><span>takipçi</span></div><div class="tf635-olcu"><b>'+Number(x.takip)+'</b><span>takip</span></div><div class="tf635-olcu"><b>'+Number(x.ziyaret_30)+'</b><span>30 günlük keşif</span></div>';
+    var x=r.data;t.innerHTML='<div class="tf635-olcu"><b>'+Number(x.public_evren)+'</b><span>herkese açık evren</span></div><div class="tf635-olcu"><b>'+Number(x.takipci)+'</b><span>takipçi</span></div><div class="tf635-olcu"><b>'+Number(x.takip)+'</b><span>takip</span></div><div class="tf635-olcu"><b>'+Number(x.ziyaret_30)+'</b><span>30 günlük keşif</span></div>';
   }
   async function exportData(box) {
     var b=box.querySelector('[data-tf635-export]');b.disabled=true;msg(box,'Verilerin hazırlanıyor…',true);

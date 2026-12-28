@@ -17,7 +17,7 @@
     if (!root || mounted || typeof hesapKullanici === 'undefined' || !hesapKullanici || !c()) return;
     mounted = true;
     var box = document.createElement('section'); box.className = 'hesap-kutu tf632-topluluk';
-    box.innerHTML = '<span class="oyun-etiket">Topluluk · 6.3.2</span><h3>Takip akışın</h3><p class="oyun-not">Takip ettiğin arşivcilerin public evrenleri, teorileri ve defter cümleleri burada görünür.</p><div data-tf632-feed><p class="oyun-not">Akış yükleniyor…</p></div><p data-tf632-status class="pencere-durum"></p>';
+    box.innerHTML = '<span class="oyun-etiket">Topluluk · 6.3.2</span><h3>Takip akışın</h3><p class="oyun-not">Takip ettiğin arşivcilerin herkese açık evrenleri, teorileri ve defter cümleleri burada görünür.</p><div data-tf632-feed><p class="oyun-not">Akış yükleniyor…</p></div><p data-tf632-status class="pencere-durum"></p>';
     root.appendChild(box); loadFeed(box);
   }
   async function report(button) {

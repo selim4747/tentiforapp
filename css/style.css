@@ -1619,3 +1619,5 @@ textarea:focus,
 .tf-oyun-grup{margin:8px 0 18px}
 #heroSayac[hidden],#siraTarih[hidden]{display:none!important}
 @media(max-width:760px){.tf-ikon-yazi{display:none}}
+
+html.evren-acik .ust{z-index:80}html.evren-acik .gezinme{z-index:79}html.evren-acik .evren-sayfa{top:calc(var(--ust-h) + 52px);z-index:35;padding-top:12px}@media(max-width:760px){html.evren-acik .evren-sayfa{top:var(--ust-h);bottom:calc(var(--alt-h) + env(safe-area-inset-bottom,0px))}}

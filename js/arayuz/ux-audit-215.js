@@ -170,12 +170,40 @@
   }
 
   var oyunGrup = 'oyunlar';
+  function irklarCiz() {
+    if (yol() !== '/oyunlar') return;
+    var alan = document.querySelector('#irklarAlan');
+    if (!alan || !veriHazir()) return;
+    var maddeler = (veri.evren || []).filter(function (madde) {
+      return madde && String(madde.bolum || '') === 'Türler';
+    });
+    if (!maddeler.length) {
+      alan.innerHTML = '<p class="oyun-not">Bu evrende henüz ırk kaydı yok.</p>';
+      return;
+    }
+    alan.innerHTML = maddeler.map(function (madde) {
+      return '<article class="madde"><div class="madde-bas"><span class="madde-bolum">' +
+        String(madde.bolum || 'Türler').replace(/[&<>"]/g, '') +
+        '</span><span class="madde-baslik">' + String(madde.baslik || madde.ad || 'Adsız ırk').replace(/[&<>"]/g, '') +
+        '</span></div><div class="madde-ozet">' + String(madde.ozet || '').replace(/[&<>"]/g, '') +
+        '</div></article>';
+    }).join('');
+  }
+
+  function anaSayfayiZorla() {
+    if (!anaSayfaMi()) return;
+    var hero = document.querySelector('.hero');
+    if (hero && hero.hidden && typeof sayfaGoster === 'function') sayfaGoster('arsiv', false);
+    else if (hero) hero.hidden = false;
+  }
+
   function oyunGrupUygula() {
     if (yol() !== '/oyunlar') return;
+    irklarCiz();
     var gruplar = {
       oyunlar: ['oyunlar', 'yarislar'],
       liderlik: ['liderlik'],
-      galeri: ['galeri', 'test', 'kimlik'],
+      galeri: ['irklar', 'galeri', 'test', 'kimlik'],
       kulup: ['kulup']
     };
     document.querySelectorAll('#oyunGrupSekme [data-oyun-grup]').forEach(function (btn) {
@@ -221,6 +249,7 @@
     uygulaniyor = true;
     try {
       atolyeYonlendir();
+      anaSayfayiZorla();
       turuKapat();
       jargonGizle();
       ikonEtiketle();

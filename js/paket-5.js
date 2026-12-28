@@ -2172,7 +2172,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
   async function load(box) {
     var r=await c().rpc('arsivci_istatistikleri',{p_kullanici_adi:null}),t=box.querySelector('[data-tf635-stats]');
     if(r.error||!r.data||r.data.durum!=='tamam'){t.innerHTML='<p class="oyun-not">Analitik verisi yüklenemedi.</p>';return;}
-    var x=r.data;t.innerHTML='<div class="tf635-olcu"><b>'+Number(x.public_evren)+'</b><span>public evren</span></div><div class="tf635-olcu"><b>'+Number(x.takipci)+'</b><span>takipçi</span></div><div class="tf635-olcu"><b>'+Number(x.takip)+'</b><span>takip</span></div><div class="tf635-olcu"><b>'+Number(x.ziyaret_30)+'</b><span>30 günlük keşif</span></div>';
+    var x=r.data;t.innerHTML='<div class="tf635-olcu"><b>'+Number(x.public_evren)+'</b><span>herkese açık evren</span></div><div class="tf635-olcu"><b>'+Number(x.takipci)+'</b><span>takipçi</span></div><div class="tf635-olcu"><b>'+Number(x.takip)+'</b><span>takip</span></div><div class="tf635-olcu"><b>'+Number(x.ziyaret_30)+'</b><span>30 günlük keşif</span></div>';
   }
   async function exportData(box) {
     var b=box.querySelector('[data-tf635-export]');b.disabled=true;msg(box,'Verilerin hazırlanıyor…',true);
@@ -2198,7 +2198,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
   }
   async function featured(box) {
     var api=await client(); if(!api)return; var r=await api.rpc('kesif_one_cikanlar',{p_limit:8}),t=box.querySelector('[data-tf634-featured]'); if(r.error)return;
-    var rows=Array.isArray(r.data)?r.data:[]; t.innerHTML=rows.length?'<h3>Öne çıkan arşivciler</h3>'+rows.map(function(x){return '<a class="tf634-yazar" href="#/u/'+esc(x.kullanici_adi)+'"><b>@'+esc(x.kullanici_adi)+'</b><span class="oyun-not">'+Number(x.evren_sayisi)+' public evren · '+Number(x.takipci)+' takipçi</span></a>';}).join(''):'<p class="oyun-not">Henüz öne çıkan arşivci yok.</p>';
+    var rows=Array.isArray(r.data)?r.data:[]; t.innerHTML=rows.length?'<h3>Öne çıkan arşivciler</h3>'+rows.map(function(x){return '<a class="tf634-yazar" href="#/u/'+esc(x.kullanici_adi)+'"><b>@'+esc(x.kullanici_adi)+'</b><span class="oyun-not">'+Number(x.evren_sayisi)+' herkese açık evren · '+Number(x.takipci)+' takipçi</span></a>';}).join(''):'<p class="oyun-not">Henüz öne çıkan arşivci yok.</p>';
   }
   function mount(){var root=document.querySelector('#kesif');if(!root||mounted)return;mounted=true;var box=document.createElement('section');box.className='tf634-kesif kutu-y';box.innerHTML='<div class="tf634-ust"><div><span class="oyun-etiket">Keşfet · 6.3.4</span><h2>Senin için keşfet</h2></div><div class="oyun-sira"><label class="oyun-not">Tür <select class="kod-giris" name="tf634-tur"><option value="hepsi">Hepsi</option><option value="evren">Evrenler</option><option value="arsivci">Arşivciler</option></select></label><label class="oyun-not">Sıralama <select class="kod-giris" name="tf634-siralama"><option value="onerilen">Önerilen</option><option value="yeni">En yeni</option><option value="populer">Popüler</option></select></label></div></div><div data-tf634-feed><p class="oyun-not">Keşif akışı yükleniyor…</p></div><div data-tf634-featured></div>';
     root.insertBefore(box,root.querySelector('#surumNotuAlan'));box.addEventListener('change',function(){load(box);});load(box);featured(box);}
@@ -3074,7 +3074,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
     if (!root || mounted || typeof hesapKullanici === 'undefined' || !hesapKullanici || !c()) return;
     mounted = true;
     var box = document.createElement('section'); box.className = 'hesap-kutu tf632-topluluk';
-    box.innerHTML = '<span class="oyun-etiket">Topluluk · 6.3.2</span><h3>Takip akışın</h3><p class="oyun-not">Takip ettiğin arşivcilerin public evrenleri, teorileri ve defter cümleleri burada görünür.</p><div data-tf632-feed><p class="oyun-not">Akış yükleniyor…</p></div><p data-tf632-status class="pencere-durum"></p>';
+    box.innerHTML = '<span class="oyun-etiket">Topluluk · 6.3.2</span><h3>Takip akışın</h3><p class="oyun-not">Takip ettiğin arşivcilerin herkese açık evrenleri, teorileri ve defter cümleleri burada görünür.</p><div data-tf632-feed><p class="oyun-not">Akış yükleniyor…</p></div><p data-tf632-status class="pencere-durum"></p>';
     root.appendChild(box); loadFeed(box);
   }
   async function report(button) {
@@ -4281,7 +4281,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
   function downloaded() { return read('tentiforapp_indirilen_evrenler', {}); }
   function downloadableRows() { var d = downloaded(), list = typeof window.fanSiteListesi === 'function' ? window.fanSiteListesi('evren') : []; return list.filter(function (x) { return x && d[x.id]; }); }
   function offlineHtml() { var rows = downloadableRows(); if (!rows.length) return '<div class="tf51-indirilen"><div class="oyun-etiket">İndirilenlerim</div><p class="oyun-not">Henüz çevrimdışı evren indirmedin. Bir evreni açıp “Telefona indir” seçeneğini kullanabilirsin.</p></div>'; return '<div class="tf51-indirilen"><div class="oyun-etiket">İndirilenlerim</div>' + rows.map(function (x) { return '<div class="tf51-indirilen-satir"><a href="#/ev/fan/' + encodeURIComponent(x.id) + '"><b>' + esc(x.ad || 'Adsız evren') + '</b></a><span class="oyun-not">cihazda kayıtlı · ilerleme korunuyor</span><button class="ic-bag" data-tf51-offline="' + esc(x.id) + '">Paketi güncelle</button></div>'; }).join('') + '</div>'; }
-  function filterUniversePanel() { var panel = document.querySelector('#evrenSecici .es-panel'); if (!panel || panel.querySelector('#tf51-evren-ara')) return; var toolbar = document.createElement('div'); toolbar.className = 'tf51-evren-arac'; toolbar.innerHTML = '<label class="oyun-etiket" for="tf51-evren-ara">Evren merkezi</label><input class="kod-giris" id="tf51-evren-ara" type="search" placeholder="Evren veya yazar ara…" aria-label="Evren ara"><select class="kod-giris" id="tf51-evren-filtre" aria-label="Evren filtresi"><option value="hepsi">Tümü</option><option value="site">Sitedeki evrenler</option><option value="fan">Fanmade evrenler</option><option value="benim">Benim evrenlerim</option><option value="indirilen">İndirilenlerim</option></select>'; var first = panel.querySelector('.es-grup'); panel.insertBefore(toolbar, first || panel.firstChild); var below = document.createElement('div'); below.innerHTML = offlineHtml(); panel.appendChild(below.firstChild); var apply = function () { var q = String((document.querySelector('#tf51-evren-ara') || {}).value || '').toLocaleLowerCase('tr').trim(); var f = (document.querySelector('#tf51-evren-filtre') || {}).value || 'hepsi'; panel.querySelectorAll('.es-grup').forEach(function (group) { var title = (group.querySelector('.oyun-etiket') || {}).textContent || ''; var type = title.indexOf('Senin') >= 0 ? 'benim' : title.indexOf('Fan') >= 0 ? 'fan' : 'site'; var visible = 0; group.querySelectorAll('.es-oge').forEach(function (row) { var ok = (!q || row.textContent.toLocaleLowerCase('tr').indexOf(q) >= 0) && (f === 'hepsi' || f === type || f === 'indirilen' && row.getAttribute('data-evren-git') && downloaded()[row.getAttribute('data-evren-git').split('/').pop()]); row.hidden = !ok; if (ok) visible++; }); group.hidden = visible === 0; }); }; toolbar.addEventListener('input', apply); toolbar.addEventListener('change', apply); }
+  function filterUniversePanel() { var panel = document.querySelector('#evrenSecici .es-panel'); if (!panel || panel.querySelector('#tf51-evren-ara')) return; var toolbar = document.createElement('div'); toolbar.className = 'tf51-evren-arac'; toolbar.innerHTML = '<label class="oyun-etiket" for="tf51-evren-ara">Evren merkezi</label><input class="kod-giris" id="tf51-evren-ara" type="search" placeholder="Evren veya yazar ara…" aria-label="Evren ara"><select class="kod-giris" id="tf51-evren-filtre" aria-label="Evren filtresi"><option value="hepsi">Tümü</option><option value="site">Sitedeki evrenler</option><option value="fan">Topluluk yapımı evrenler</option><option value="benim">Benim evrenlerim</option><option value="indirilen">İndirilenlerim</option></select>'; var first = panel.querySelector('.es-grup'); panel.insertBefore(toolbar, first || panel.firstChild); var below = document.createElement('div'); below.innerHTML = offlineHtml(); panel.appendChild(below.firstChild); var apply = function () { var q = String((document.querySelector('#tf51-evren-ara') || {}).value || '').toLocaleLowerCase('tr').trim(); var f = (document.querySelector('#tf51-evren-filtre') || {}).value || 'hepsi'; panel.querySelectorAll('.es-grup').forEach(function (group) { var title = (group.querySelector('.oyun-etiket') || {}).textContent || ''; var type = title.indexOf('Senin') >= 0 ? 'benim' : title.indexOf('Fan') >= 0 ? 'fan' : 'site'; var visible = 0; group.querySelectorAll('.es-oge').forEach(function (row) { var ok = (!q || row.textContent.toLocaleLowerCase('tr').indexOf(q) >= 0) && (f === 'hepsi' || f === type || f === 'indirilen' && row.getAttribute('data-evren-git') && downloaded()[row.getAttribute('data-evren-git').split('/').pop()]); row.hidden = !ok; if (ok) visible++; }); group.hidden = visible === 0; }); }; toolbar.addEventListener('input', apply); toolbar.addEventListener('change', apply); }
   function wizard() { var p = document.querySelector('#perde'); if (!p) return; p.innerHTML = '<div class="pencere" role="dialog" aria-modal="true" aria-label="Evren oluşturma sihirbazı"><button class="pencere-kapat" data-kapat="1" aria-label="Kapat">✕</button><h3>Evren oluşturma sihirbazı</h3><p class="pencere-alt">Önce temelini kur; harita, karakter ve hikâye bölümlerini sonra ekleyebilirsin.</p><form id="tf51-wizard-form"><label class="hesap-etiket" for="tf51-wizard-ad">1. Evrenin adı</label><input class="kod-giris" id="tf51-wizard-ad" maxlength="80" placeholder="Örn. Kayıp Yörünge" aria-describedby="tf51-wizard-status"><label class="hesap-etiket" for="tf51-wizard-tur">2. Tür ve atmosfer</label><input class="kod-giris" id="tf51-wizard-tur" maxlength="80" placeholder="Fantastik, bilimkurgu…"><label class="hesap-etiket" for="tf51-wizard-ozet">3. Temel fikir</label><textarea class="kod-giris" id="tf51-wizard-ozet" rows="4" maxlength="800" placeholder="Bu evreni özel yapan şey…"></textarea><div class="oyun-sira"><button class="dugme" type="submit">Evreni oluştur</button><button class="dugme dugme-sade" type="button" data-kapat="1">Vazgeç</button></div><p class="pencere-durum" id="tf51-wizard-status" role="status"></p></form></div>'; p.hidden = false; var input = document.querySelector('#tf51-wizard-ad'); if (input) { input.addEventListener('invalid', function () { input.setCustomValidity('Evrenin bir adı olmalı.'); }); input.addEventListener('input', function () { input.setCustomValidity(''); }); input.focus(); } }
   function createWizard(e) { e.preventDefault(); var status = document.querySelector('#tf51-wizard-status'), ad = (document.querySelector('#tf51-wizard-ad') || {}).value.trim(), tur = (document.querySelector('#tf51-wizard-tur') || {}).value.trim(), ozet = (document.querySelector('#tf51-wizard-ozet') || {}).value.trim(); if (!ad) { status.textContent = 'Evrenin bir adı olmalı.'; return; } if (typeof window.fanYeni !== 'function') { status.textContent = 'Evren oluşturma modülü hazır değil.'; return; } var n = window.fanYeni('evren'); if (!n) { status.textContent = 'Bu planın evren sınırına ulaştın veya cihaz depolaması kapalı.'; return; } var list = window.fanEserlerim(); var id = n.id || n, item = list.find(function (x) { return x.id === id; }); if (!item) { status.textContent = 'Evren taslağı oluşturulamadı.'; return; } item.ad = ad; item.yazar = (window.hesapProfil && window.hesapProfil.kullanici_adi) || ''; item.ozet = (tur ? tur + ' · ' : '') + ozet; item.guncelleme = new Date().toISOString(); window.fanEserlerimYaz(list); typeof window.hesapEsitle === 'function' && setTimeout(window.hesapEsitle, 300); if (typeof window.perdeKapat === 'function') window.perdeKapat(); window.location.hash = '#/ev/benim/' + encodeURIComponent(id); }
   function addMenuActions() { var menuRoot = document.querySelector('#mobilMenu'); if (!menuRoot) return; menuRoot.querySelectorAll('.mm-sayfalar a.mm-sayfa').forEach(function (a) { var href = a.getAttribute('href') || ''; if (href === '#/tomye' || href === '#/legacy-universe' || href === '#/legacy-universe') a.remove(); }); var actions = menuRoot.querySelector('.mm-eylemler'); if (!actions) return; var ev = menuRoot.querySelector('[data-evren-sec]'); if (!ev) { ev = document.createElement('button'); ev.className = 'mm-eylem'; ev.setAttribute('data-evren-sec', '1'); ev.setAttribute('aria-haspopup', 'dialog'); ev.innerHTML = '<span aria-hidden="true">◎</span>Evrenler'; actions.insertBefore(ev, actions.firstChild); } var plan = menuRoot.querySelector('[data-uyelik-ac]'); if (!plan) { plan = document.createElement('button'); plan.className = 'mm-eylem'; plan.setAttribute('data-uyelik-ac', '1'); plan.innerHTML = '<span aria-hidden="true">◇</span>Planlar'; actions.insertBefore(plan, actions.children[1] || null); } if (!actions.querySelector('[data-tf51-bildirimler]')) { var b = document.createElement('button'); b.className = 'mm-eylem'; b.setAttribute('data-tf51-bildirimler', '1'); b.innerHTML = '<span aria-hidden="true">♢</span>Bildirim merkezi'; actions.insertBefore(b, actions.firstChild); } var search = menuRoot.querySelector('.mm-ara'); var top = menuRoot.querySelector('.tf51-ust-eylemler'); if (!top) { top = document.createElement('div'); top.className = 'tf51-ust-eylemler'; top.setAttribute('aria-label', 'Hızlı erişim'); top.innerHTML = '<div class="tf51-ust-baslik">Hızlı erişim</div>'; if (search) search.insertAdjacentElement('afterend', top); else menuRoot.insertBefore(top, menuRoot.firstChild); } if (ev.parentNode !== top) top.appendChild(ev); if (plan.parentNode !== top) top.appendChild(plan); }
@@ -12312,9 +12312,9 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
     "Buz altı kayıt": "Beneath the Ice",
 
     // Atölye & Fan
-    "Fanmade hikâyeler": "Fan Stories",
+    "Topluluk yapımı hikâyeler": "Fan Stories",
     "Hikâye yaz": "Write Story",
-    "Fanmade evrenler": "Fan Universes",
+    "Topluluk yapımı evrenler": "Fan Universes",
     "Taslakların": "Your Drafts",
     "+ Yeni hikâye": "+ New story",
     "+ Yeni evren": "+ New universe",
@@ -12831,12 +12831,40 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
   }
 
   var oyunGrup = 'oyunlar';
+  function irklarCiz() {
+    if (yol() !== '/oyunlar') return;
+    var alan = document.querySelector('#irklarAlan');
+    if (!alan || !veriHazir()) return;
+    var maddeler = (veri.evren || []).filter(function (madde) {
+      return madde && String(madde.bolum || '') === 'Türler';
+    });
+    if (!maddeler.length) {
+      alan.innerHTML = '<p class="oyun-not">Bu evrende henüz ırk kaydı yok.</p>';
+      return;
+    }
+    alan.innerHTML = maddeler.map(function (madde) {
+      return '<article class="madde"><div class="madde-bas"><span class="madde-bolum">' +
+        String(madde.bolum || 'Türler').replace(/[&<>"]/g, '') +
+        '</span><span class="madde-baslik">' + String(madde.baslik || madde.ad || 'Adsız ırk').replace(/[&<>"]/g, '') +
+        '</span></div><div class="madde-ozet">' + String(madde.ozet || '').replace(/[&<>"]/g, '') +
+        '</div></article>';
+    }).join('');
+  }
+
+  function anaSayfayiZorla() {
+    if (!anaSayfaMi()) return;
+    var hero = document.querySelector('.hero');
+    if (hero && hero.hidden && typeof sayfaGoster === 'function') sayfaGoster('arsiv', false);
+    else if (hero) hero.hidden = false;
+  }
+
   function oyunGrupUygula() {
     if (yol() !== '/oyunlar') return;
+    irklarCiz();
     var gruplar = {
       oyunlar: ['oyunlar', 'yarislar'],
       liderlik: ['liderlik'],
-      galeri: ['galeri', 'test', 'kimlik'],
+      galeri: ['irklar', 'galeri', 'test', 'kimlik'],
       kulup: ['kulup']
     };
     document.querySelectorAll('#oyunGrupSekme [data-oyun-grup]').forEach(function (btn) {
@@ -12882,6 +12910,7 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
     uygulaniyor = true;
     try {
       atolyeYonlendir();
+      anaSayfayiZorla();
       turuKapat();
       jargonGizle();
       ikonEtiketle();

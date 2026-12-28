@@ -134,9 +134,9 @@
     "Buz altı kayıt": "Beneath the Ice",
 
     // Atölye & Fan
-    "Fanmade hikâyeler": "Fan Stories",
+    "Topluluk yapımı hikâyeler": "Fan Stories",
     "Hikâye yaz": "Write Story",
-    "Fanmade evrenler": "Fan Universes",
+    "Topluluk yapımı evrenler": "Fan Universes",
     "Taslakların": "Your Drafts",
     "+ Yeni hikâye": "+ New story",
     "+ Yeni evren": "+ New universe",
