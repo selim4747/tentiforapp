@@ -4,18 +4,11 @@ import path from 'node:path';
 
 const BASE_URL = (process.env.TARGET_URL || 'https://tentifor.com').replace(/\/+$/, '');
 const CHECK_EN = process.env.CHECK_EN !== 'false';
-const GEMINI_KEY = (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '').trim();
-const GITHUB_TOKEN = (process.env.GITHUB_TOKEN || '').trim();
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const OLLAMA_URL = (process.env.OLLAMA_URL || 'http://127.0.0.1:11434').replace(/\/+$/, '');
 const OUT_DIR = './audit_output';
 const SHOT_DIR = path.join(OUT_DIR, 'screenshots');
 
 fs.mkdirSync(SHOT_DIR, { recursive: true });
-
-if (!GEMINI_KEY && !GITHUB_TOKEN) {
-  console.error('HATA: Ne GEMINI_API_KEY ne de GITHUB_TOKEN bulundu.');
-  process.exit(1);
-}
 
 const ROUTES = [
   { name: 'home', path: '/' },
@@ -37,7 +30,7 @@ const VIEWPORTS = [
 const telemetry = {
   timestamp: new Date().toISOString(),
   baseUrl: BASE_URL,
-  activeEngine: 'pending',
+  localModel: 'pending',
   liveDataChecks: [],
   featureProbes: [],
   pages: [],
@@ -45,6 +38,55 @@ const telemetry = {
   pageErrors: [],
   failedRequests: []
 };
+
+async function detectLocalOllamaModel() {
+  const res = await fetch(`${OLLAMA_URL}/api/tags`);
+  if (!res.ok) {
+    throw new Error(`Yerel Ollama sunucusuna erişilemedi (${OLLAMA_URL}): HTTP ${res.status}`);
+  }
+  const data = await res.json();
+  const models = (data.models || []).map((m) => m.name);
+  if (models.length === 0) {
+    throw new Error('Ollama içinde yüklü model bulunamadı.');
+  }
+  const preferred = models.find((m) => m.includes('qwen2.5vl'))
+    || models.find((m) => m.includes('moondream'))
+    || models[0];
+  telemetry.localModel = preferred;
+  return preferred;
+}
+
+async function askLocalOllama(model, prompt, imagePaths = [], maxTokens = 1100) {
+  const images = imagePaths
+    .filter((p) => fs.existsSync(p))
+    .map((p) => fs.readFileSync(p).toString('base64'));
+
+  const userMsg = { role: 'user', content: prompt };
+  if (images.length > 0) userMsg.images = images;
+
+  const res = await fetch(`${OLLAMA_URL}/api/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model,
+      stream: false,
+      messages: [userMsg],
+      options: {
+        temperature: 0.2,
+        num_ctx: images.length > 0 ? 4096 : 8192,
+        num_predict: maxTokens
+      }
+    })
+  });
+
+  if (!res.ok) {
+    const errTxt = await res.text();
+    throw new Error(`Yerel Ollama hatası HTTP ${res.status}: ${errTxt.slice(0, 300)}`);
+  }
+
+  const data = await res.json();
+  return (data.message?.content || '').trim();
+}
 
 async function collectDeepDomDiagnostics(page) {
   return page.evaluate(() => {
@@ -132,7 +174,7 @@ async function collectDeepDomDiagnostics(page) {
         totalTransferKB,
         heavyResources
       },
-      visibleTextSample: (document.body.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 800)
+      visibleTextSample: (document.body.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 750)
     };
   });
 }
@@ -197,7 +239,7 @@ async function runInteractiveFeatureProbes(page, vpLabel) {
         try {
           localStorage.setItem('tentifor_dil', 'en');
           localStorage.setItem('tf_lang', 'en');
-        } catch (_err) {
+        } catch {
           /* ignore */
         }
       });
@@ -237,7 +279,7 @@ async function crawlLiveSite() {
       await context.addInitScript(() => {
         try {
           localStorage.setItem('tentiforapp_tur', 'bitti');
-        } catch (_err) {
+        } catch {
           /* ignore */
         }
       });
@@ -273,7 +315,7 @@ async function crawlLiveSite() {
               status: res.status(),
               byteLength: txt.length
             });
-          } catch (_err) {
+          } catch {
             /* ignore */
           }
         }
@@ -283,7 +325,7 @@ async function crawlLiveSite() {
         const target = `${BASE_URL}${route.path}`;
         try {
           await page.goto(target, { waitUntil: 'networkidle', timeout: 30000 });
-          await page.waitForTimeout(1300);
+          await page.waitForTimeout(1200);
 
           if (route.name === 'fan_studyo') {
             const createBtn = page.locator('text=Yeni Evren Kur').first();
@@ -295,7 +337,8 @@ async function crawlLiveSite() {
 
           const diag = await collectDeepDomDiagnostics(page);
           const shotName = `${vp.label}_${route.name}.png`;
-          await page.screenshot({ path: path.join(SHOT_DIR, shotName), fullPage: true });
+          // Yerel CPU VLM için net ve hızlı viewport görüntüsü al (DOM analizi tam sayfa çalışır)
+          await page.screenshot({ path: path.join(SHOT_DIR, shotName), fullPage: false });
 
           telemetry.pages.push({
             viewport: vp.label,
@@ -322,10 +365,10 @@ async function crawlLiveSite() {
   }
 }
 
-function readSnippet(relPath, maxChars = 6500) {
+function readSnippet(relPath, maxChars = 4500) {
   if (!fs.existsSync(relPath)) return `[YOK: ${relPath}]`;
   const txt = fs.readFileSync(relPath, 'utf8');
-  return txt.length <= maxChars ? txt : `${txt.slice(0, maxChars)}\n... [KESİLDİ: toplam ${txt.length} karakter]`;
+  return txt.length <= maxChars ? txt : `${txt.slice(0, maxChars)}\n... [KESİLDİ]`;
 }
 
 function collectRepoContext() {
@@ -350,229 +393,122 @@ function collectRepoContext() {
       enZaman: veriEn.zamanCizelgesi ? Object.keys(veriEn.zamanCizelgesi).length : 0
     },
     files: {
-      '_headers': readSnippet('_headers', 2800),
-      'server.js': readSnippet('server.js', 5000),
-      'functions/_middleware.js': readSnippet('functions/_middleware.js', 4000),
-      'worker/index.js': readSnippet('worker/index.js', 5500),
-      'js/core/00-rota.js': readSnippet('js/core/00-rota.js', 4500),
-      'js/arayuz/18-gezinme.js': readSnippet('js/arayuz/18-gezinme.js', 5500),
-      'css/v65.css_tail': fs.existsSync('css/v65.css') ? fs.readFileSync('css/v65.css', 'utf8').slice(-5500) : '[YOK]'
+      '_headers': readSnippet('_headers', 2400),
+      'server.js': readSnippet('server.js', 3800),
+      'functions/_middleware.js': readSnippet('functions/_middleware.js', 3200),
+      'worker/index.js': readSnippet('worker/index.js', 4200),
+      'js/core/00-rota.js': readSnippet('js/core/00-rota.js', 3500),
+      'js/arayuz/18-gezinme.js': readSnippet('js/arayuz/18-gezinme.js', 4000),
+      'css/v65.css_tail': fs.existsSync('css/v65.css') ? fs.readFileSync('css/v65.css', 'utf8').slice(-4000) : '[YOK]'
     }
   };
 }
 
-function collectScreenshotItems(filterFn) {
-  const highPriority = new Set(['home', 'arsiv', 'e24_detay', 'fan_studyo', 'mobile_menu_drawer', 'english_localization']);
-  const items = [];
-  for (const item of [...telemetry.pages, ...telemetry.featureProbes]) {
-    if (!item.screenshot || !filterFn(item)) continue;
-    const fullPath = path.join(OUT_DIR, item.screenshot);
-    if (!fs.existsSync(fullPath)) continue;
-    const key = item.route || item.probe || '';
-    items.push({
-      label: `${item.screenshot} (${item.viewport} / ${key})`,
-      base64: fs.readFileSync(fullPath).toString('base64'),
-      highDetail: highPriority.has(key)
-    });
-  }
-  return items;
-}
-
-let geminiDisabled = false;
-
-async function callGeminiDirect(promptText, images) {
-  const isVertexExpress = GEMINI_KEY.startsWith('AQ.');
-  const endpoint = isVertexExpress
-    ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`
-    : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`;
-
-  const parts = [{ text: promptText }];
-  for (const img of images) {
-    parts.push({ text: `\n--- Görsel: ${img.label} ---` });
-    parts.push({ inlineData: { mimeType: 'image/png', data: img.base64 } });
-  }
-
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts }],
-      generationConfig: { temperature: 0.25, maxOutputTokens: 8192 }
-    })
-  });
-
-  if (!res.ok) {
-    const errText = await res.text();
-    const err = new Error(`Gemini HTTP ${res.status}: ${errText.slice(0, 300)}`);
-    err.status = res.status;
-    throw err;
-  }
-
-  const data = await res.json();
-  const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('\n').trim();
-  if (!text) throw new Error('Gemini boş yanıt döndü');
-  telemetry.activeEngine = `Gemini (${GEMINI_MODEL})`;
-  return text;
-}
-
-async function callGitHubModels(promptText, images) {
-  const candidates = ['openai/gpt-4o', 'openai/gpt-4o-mini'];
-  let lastErr = null;
-
-  for (const modelName of candidates) {
-    const content = [{ type: 'text', text: promptText }];
-    for (const img of images) {
-      content.push({ type: 'text', text: `\n--- Görsel: ${img.label} ---` });
-      content.push({
-        type: 'image_url',
-        image_url: {
-          url: `data:image/png;base64,${img.base64}`,
-          detail: img.highDetail ? 'high' : 'low'
-        }
-      });
-    }
-
-    const res = await fetch('https://models.github.ai/inference/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${GITHUB_TOKEN}`
-      },
-      body: JSON.stringify({
-        model: modelName,
-        temperature: 0.25,
-        max_tokens: 4096,
-        messages: [{ role: 'user', content }]
-      })
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      const text = data.choices?.[0]?.message?.content?.trim();
-      if (text) {
-        telemetry.activeEngine = `GitHub Models (${modelName})`;
-        return text;
-      }
-    } else {
-      const errText = await res.text();
-      lastErr = new Error(`GitHub Models (${modelName}) HTTP ${res.status}: ${errText.slice(0, 300)}`);
-      console.warn(lastErr.message);
-    }
-  }
-
-  throw lastErr || new Error('GitHub Models yanıt vermedi');
-}
-
-async function callMultimodalAI(promptText, images = []) {
-  if (GEMINI_KEY && !geminiDisabled) {
-    try {
-      return await callGeminiDirect(promptText, images);
-    } catch (err) {
-      if (err.status === 401 || err.status === 403) {
-        geminiDisabled = true;
-        console.log('• Gemini anahtarı yetki/faturalandırma sınırına takıldı; ücretsiz GitHub Models Vision motoruna geçiliyor...');
-      } else {
-        console.warn('• Gemini çağrısı başarısız, GitHub Models yedek motoruna geçiliyor:', err.message);
-      }
-    }
-  }
-
-  if (!GITHUB_TOKEN) {
-    throw new Error('Yedek GITHUB_TOKEN bulunamadı.');
-  }
-  return callGitHubModels(promptText, images);
-}
-
 async function run() {
-  console.log(`1/4 Canlı site, tüm rotalar ve etkileşimli özellikler taranıyor: ${BASE_URL}`);
+  const model = await detectLocalOllamaModel();
+  console.log(`1/3 Yerel GitHub VLM modeli hazır: ${model} | Taranıyor: ${BASE_URL}`);
   await crawlLiveSite();
 
-  console.log('2/4 Aşama 1A — Masaüstü Görünüm, Tipografi ve Arayüz analizi...');
-  const desktopPrompt = `Sen ödüllü bir Dijital Ürün Tasarımcısı ve Frontend UX Mimarı olarak TentiFor (tentifor.com) kurgu evren platformunun MASAÜSTÜ (1280x800) ekran görüntülerini ve DOM metriklerini didik didik inceliyorsun.
+  console.log('2/3 Yerel VLM ile ekran görüntüleri tek tek inceleniyor...');
+  const keyShots = [
+    { file: 'screenshots/desktop_home.png', desc: 'Masaüstü Ana Sayfa (Hero, 4 sekme gezinme, vitrin)' },
+    { file: 'screenshots/desktop_arsiv.png', desc: 'Masaüstü Keşfet / Evren Arşivi' },
+    { file: 'screenshots/desktop_e24_detay.png', desc: 'Masaüstü Tömye (E24) Evren Okuyucu & Karakter Kartları' },
+    { file: 'screenshots/desktop_fan_studyo.png', desc: 'Masaüstü Yeni Evren Kurma Stüdyosu (#/fan)' },
+    { file: 'screenshots/mobile_home.png', desc: 'Mobil Ana Sayfa (Üst bar TentiFor logosu ve alt gezinme)' },
+    { file: 'screenshots/mobile_nav_drawer_open.png', desc: 'Mobil Açılır Çekmece Menü' },
+    { file: 'screenshots/mobile_dunya.png', desc: 'Mobil Dünya (Takvim ve harita)' },
+    { file: 'screenshots/mobile_en_mode.png', desc: 'Mobil İngilizce (EN) Dil Görünümü' }
+  ];
 
-GÖREVİN:
-1. Görsel hiyerarşi, tipografi, kart yoğunluğu, boşluk (whitespace) dengesi, renk kontrastı ve bölüm geçişlerini tek tek incele.
-2. DOM metriklerindeki hataları (overflow, kırık görsel, eksik alt etiketi, çift H1) ekran görüntüleriyle doğrula.
-3. SADECE HATA BULMA — her bölüm için "Bunu 10/10 seviyeye çıkarmak için somut UI/UX iyileştirme önerisi" yaz (CSS/yerleşim önerisiyle birlikte).
-4. Serif fontlardan hayali yazım hatası uydurma; metni telemetriden doğrula.
+  const visualNotes = [];
+  for (const item of keyShots) {
+    const fullPath = path.join(OUT_DIR, item.file);
+    if (!fs.existsSync(fullPath)) continue;
+    console.log(`   -> İnceleniyor: ${item.file}`);
+    const pageMetric = telemetry.pages.find((p) => p.screenshot === item.file)
+      || telemetry.featureProbes.find((p) => p.screenshot === item.file)
+      || {};
 
-MASAÜSTÜ TELEMETRİ:
-${JSON.stringify({
-  pages: telemetry.pages.filter((p) => p.viewport === 'desktop'),
-  probes: telemetry.featureProbes.filter((p) => p.viewport === 'desktop')
-}, null, 2)}`;
+    const prompt = `Sen kıdemli bir UI/UX Tasarımcısısın. TentiFor (tentifor.com) kurgu evren platformunun "${item.desc}" ekran görüntüsünü inceliyorsun.
+DOM Metrikleri: ${JSON.stringify({
+  hasOverflow: pageMetric.hasOverflow,
+  overflowElements: pageMetric.overflowElements,
+  brandClipped: pageMetric.brandClipped,
+  tinyTouchTargets: pageMetric.tinyTouchTargets,
+  turkishLeaksDetected: pageMetric.turkishLeaksDetected
+})}
 
-  const desktopReport = await callMultimodalAI(
-    desktopPrompt,
-    collectScreenshotItems((x) => x.viewport === 'desktop')
-  );
+Kısa ve net Türkçe maddelerle yaz:
+1. Gördüğün yerleşim, hizalama, kırpılma veya kontrast sorunları (varsa).
+2. Bu ekranı çok daha iyi hâle getirecek 2 somut UI/UX iyileştirme önerisi.`;
 
-  console.log('3/4 Aşama 1B — Mobil Görünüm, Başparmak Ergonomisi ve Çekmece Menü analizi...');
-  const mobilePrompt = `Sen Mobil UX Uzmanı olarak TentiFor (tentifor.com) platformunun MOBİL (Pixel 5) tam sayfa ve etkileşimli ekran görüntülerini inceliyorsun.
+    const note = await askLocalOllama(model, prompt, [fullPath], 650);
+    visualNotes.push(`### ${item.file} — ${item.desc}\n${note}`);
+  }
 
-GÖREVİN:
-1. Üst bar (TentiFor logosu kesiliyor mu, butonlar sıkışıyor mu?), alt gezinme çubuğu ve açılır çekmece menüyü incele.
-2. Telemetrideki tinyTouchTargets (<34px dokunma hedefleri), tinyTexts (<11.5px yazılar) ve overflowElements listesini yorumla.
-3. Tek elle mobil kullanımda (başparmak bölgesi) kullanıcıyı yoran yerleri bul ve somut mobil arayüz iyileştirme önerileri ver.
-
-MOBİL TELEMETRİ:
-${JSON.stringify({
-  pages: telemetry.pages.filter((p) => p.viewport === 'mobile'),
-  probes: telemetry.featureProbes.filter((p) => p.viewport === 'mobile')
-}, null, 2)}`;
-
-  const mobileReport = await callMultimodalAI(
-    mobilePrompt,
-    collectScreenshotItems((x) => x.viewport === 'mobile')
-  );
-
-  console.log('4/4 Aşama 2 — Gezinme, Özellikler, Kod, Performans ve Nihai İyileştirme Raporu...');
+  console.log('3/3 Yerel model tüm telemetri, kod ve görsel bulguları birleştiriyor...');
   const repoContext = collectRepoContext();
-  const finalPrompt = `Sen TentiFor (tentifor.com) projesinin Baş Ürün Mimarı ve Kalite Denetçisisin. Masaüstü görsel analizini, mobil UX analizini, özellik testlerini (arama, stüdyo kurulumu, evren okuyucu, 404 terminali, İngilizce modu) ve depo kaynak kodlarını birleştirerek KAPSAMLI, DİDİK DİDİK bir Türkçe rapor hazırla.
+  const compactTelemetry = {
+    versions: repoContext.versions,
+    counts: repoContext.counts,
+    consoleErrors: telemetry.consoleErrors,
+    pageErrors: telemetry.pageErrors,
+    failedRequests: telemetry.failedRequests,
+    featureProbes: telemetry.featureProbes,
+    pagesSummary: telemetry.pages.map((p) => ({
+      viewport: p.viewport,
+      route: p.route,
+      title: p.title,
+      h1Count: p.h1Count,
+      hasOverflow: p.hasOverflow,
+      overflowElements: p.overflowElements,
+      brandClipped: p.brandClipped,
+      tinyTouchTargetsCount: p.tinyTouchTargets?.length || 0,
+      tinyTouchTargetsSample: p.tinyTouchTargets?.slice(0, 4) || [],
+      tinyTextsCount: p.tinyTexts?.length || 0,
+      brokenImages: p.brokenImages,
+      missingAltCount: p.missingAltCount,
+      perf: p.perf,
+      error: p.error || null
+    }))
+  };
 
-RAPORDA MUTLAKA ŞU BAŞLIKLAR OLSUN:
-## 1. Genel Sağlık Karnesi (100 Üzerinden Puanlama Tablosu)
-- Görünüm & Estetik, Mobil Arayüz & Ergonomi, Gezinme & Bilgi Mimarisi, Özellik Derinliği, Performans & Hız, Güvenlik & Kanon Veri Tutarlılığı başlıklarını 100 üzerinden puanla ve 1 cümle gerekçe yaz.
+  const finalPrompt = `Sen TentiFor (tentifor.com) kurgu evren oluşturma ve arşiv platformunun Baş Ürün Mimarı ve Kalite Denetçisisin. Yerel VLM görsel incelemelerini, canlı DOM/performans telemetrisini ve depo kodlarını birleştirerek DİDİK DİDİK, somut önerilerle dolu Türkçe bir denetim raporu yaz.
+
+RAPOR BAŞLIKLARI:
+## 1. Genel Sağlık Karnesi (100 Üzerinden Puan Tablosu)
+- Görünüm & Estetik, Mobil Arayüz & Başparmak Ergonomisi, Gezinme & Bilgi Mimarisi, Özellik Derinliği, Performans & Hız, Güvenlik & Kanon Veri Tutarlılığı başlıklarını puanla ve gerekçesini yaz.
 
 ## 2. Görünüm & Arayüz Bulguları ve Tasarım İyileştirme Önerileri
-- Masaüstü ve mobilde tespit edilen somut arayüz sorunları + her biri için CSS/HTML seviyesinde net iyileştirme önerisi.
+- Masaüstü ve mobil ekranlarda tespit edilen sorunlar + her biri için somut CSS/HTML iyileştirmesi.
 
 ## 3. Gezinme & Bilgi Mimarisi İncelemesi
-- 4 ana grup (Keşfet, Dünya, Oyna, Atölye & Sen), alt rotalar (#/arsiv, #/ev/site/e24, #/dunya, #/oyunlar, #/atolye, #/fan, #/sen), mobil çekmece menü ve 404 Kurtarma Terminali akışlarının değerlendirmesi ve iyileştirme fikirleri.
+- 4 ana grup (Keşfet, Dünya, Oyna, Atölye & Sen), alt rotalar, mobil çekmece menü ve 404 Kurtarma Terminali değerlendirmesi + iyileştirme önerileri.
 
-## 4. Özellik Bazlı İnceleme & Yeni Özellik/UX Önerileri
-- Arama deneyimi, Yeni Evren Kurma Stüdyosu (#/fan), Örnek Evren Okuyucu (#/ev/site/e24), Oyunlar ve İngilizce (EN) dil desteği. Mevcut özelliklerin eksikleri + kullanıcıyı içeride tutacak yüksek etkili 5 somut ürün iyileştirme önerisi.
+## 4. Özellik Bazlı İnceleme & Yeni Ürün/UX Önerileri
+- Arama, Yeni Evren Kurma Stüdyosu (#/fan), Örnek Evren Okuyucu (#/ev/site/e24), Oyunlar ve İngilizce (EN) modu incelemesi + kullanıcı deneyimini zirveye taşıyacak 5 somut iyileştirme önerisi.
 
 ## 5. Teknik, Performans, SEO ve Güvenlik Denetimi (P0 / P1 / P2)
-- FCP/KB boyutları, paket-1..5.js yükü, CSP/headers, Worker ve veri tutarlılığı kontrolleri.
 
 ## 6. Öncelikli Uygulama Yol Haritası (Hemen / Kısa Vade / Orta Vade)
 
 ---
-MASAÜSTÜ ANALİZİ:
-${desktopReport}
+YEREL GÖRSEL MODEL NOTLARI:
+${visualNotes.join('\n\n')}
 
-MOBİL ANALİZİ:
-${mobileReport}
+CANLI DOM, PERFORMANS VE ÖZELLİK TELEMETRİSİ:
+${JSON.stringify(compactTelemetry, null, 2)}
 
-ÖZELLİK PROBLARI & HATA TELEMETRİSİ:
-${JSON.stringify({
-  liveDataChecks: telemetry.liveDataChecks,
-  featureProbes: telemetry.featureProbes,
-  consoleErrors: telemetry.consoleErrors,
-  pageErrors: telemetry.pageErrors,
-  failedRequests: telemetry.failedRequests
-}, null, 2)}
+DEPO KOD BAĞLAMI:
+${JSON.stringify(repoContext.files, null, 2)}`;
 
-DEPO KOD & VERİ BAĞLAMI:
-${JSON.stringify(repoContext, null, 2)}`;
-
-  const finalReport = await callMultimodalAI(finalPrompt, []);
+  const finalReport = await askLocalOllama(model, finalPrompt, [], 3200);
 
   fs.writeFileSync(path.join(OUT_DIR, 'audit_data.json'), JSON.stringify(telemetry, null, 2));
-  const header = `# TentiFor Kapsamlı UX, Arayüz, Gezinme ve Özellik Denetim Raporu\n- **Tarih:** ${telemetry.timestamp}\n- **Hedef:** ${BASE_URL}\n- **Analiz Motoru:** ${telemetry.activeEngine}\n\n---\n\n`;
+  const header = `# TentiFor Yerel GitHub AI Kapsamlı Denetim Raporu\n- **Tarih:** ${telemetry.timestamp}\n- **Hedef:** ${BASE_URL}\n- **Yerel Model:** \`${model}\` (GitHub Runner İçi — Harici API Yok)\n\n---\n\n`;
   fs.writeFileSync(path.join(OUT_DIR, 'AI_DETAYLI_RAPOR.md'), header + finalReport + '\n');
-  console.log('✓ Didik didik denetim tamamlandı:', telemetry.activeEngine);
+  console.log('✓ Yerel GitHub AI denetimi tamamlandı: audit_output/AI_DETAYLI_RAPOR.md');
 }
 
 run().catch((err) => {

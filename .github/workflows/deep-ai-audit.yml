@@ -17,12 +17,11 @@ on:
 
 permissions:
   contents: read
-  models: read
 
 jobs:
   deep-ai-audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - name: Depoyu al
         uses: actions/checkout@v4
@@ -32,15 +31,31 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Yerel Ollama model önbelleği
+        uses: actions/cache@v4
+        with:
+          path: ~/.ollama
+          key: ollama-vlm-qwen25vl-v1
+
+      - name: GitHub içinde yerel Ollama + Vision modeli kur
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          ollama serve > /tmp/ollama.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break
+            sleep 1
+          done
+          ollama pull qwen2.5vl:3b || ollama pull moondream
+          ollama list
+
       - name: Playwright ve Chromium kur
         run: |
           npm install --no-save playwright
           npx playwright install chromium --with-deps
 
-      - name: Canlı + Kod + Görsel Yapay Zeka Denetimi
+      - name: Canlı + Kod + Yerel VLM Denetimi
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GOOGLE_API_KEY }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OLLAMA_URL: http://127.0.0.1:11434
           TARGET_URL: ${{ inputs.target_url || 'https://tentifor.com' }}
           CHECK_EN: ${{ inputs.check_en != false && 'true' || 'false' }}
         run: node scripts/deep_ai_audit.mjs
