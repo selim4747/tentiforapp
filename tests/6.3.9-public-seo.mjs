@@ -83,6 +83,8 @@ assert.match(redirects, /^\/yonetici\s+\/yonetici\/\s+301$/m, 'the extensionless
 assert.match(redirects, /^\/tomye\/\s+\/e24\/\s+301$/m, 'legacy Tömye URLs redirect to the E24 default-universe route');
 assert.match(redirects, /^\/evren\/:slug\s+\/evren\/:slug\/\s+301$/m, 'universe URLs keep a trailing slash');
 assert.match(redirects, /^\/u\/:user\s+\/u\/:user\/\s+301$/m, 'profile URLs keep a trailing slash');
+assert.match(redirects, /^\/evren\/\*\s+\/\s+200$/m, 'dynamic universe routes rewrite to the app shell without an index.html loop');
+assert.doesNotMatch(redirects, /\/index\.html\s+200$/m, 'Workers asset redirects must not rewrite to index.html');
 assert.doesNotMatch(redirects, /^\/yonetici\/\s+\/index\.html\s+200$/m, 'the admin URL must not rewrite to the home/Sen application');
 
 const shell = '<!doctype html><html><head><title>Home</title><meta name="description" content="Home"><meta name="robots" content="index, follow"><meta property="og:url" content="https://example.test/"><link rel="canonical" href="https://example.test/"></head><body><main id="tepe"><h2>App</h2></main></body></html>';
