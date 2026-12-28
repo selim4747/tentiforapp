@@ -427,7 +427,7 @@ function addStaticPackageReference(html, label) {
     return bundledNames.has(clean) || clean === 'js/paket-5.js' ? '' : tag;
   });
   if (!/src=["']js\/paket-5\.js(?:\?|["'])/.test(result)) {
-    result = result.replace(package4Tag, (tag) => `${tag}\n<script src="js/paket-5.js?v=build"></script>`);
+    result = result.replace(package4Tag, (tag) => `${tag}\n<script defer src="js/paket-5.js?v=build"></script>`);
   }
   return result.replace(/\n{3,}/g, '\n\n');
 }
