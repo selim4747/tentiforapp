@@ -32,6 +32,9 @@ const browser = await chromium.launch();
 try {
   for (const vp of VIEWPORTS) {
     const context = await browser.newContext(vp.options);
+    await context.addInitScript(() => {
+      try { localStorage.setItem('tentiforapp_tur', 'bitti'); } catch {}
+    });
     const page = await context.newPage();
 
     page.on('console', msg => {
