@@ -24,7 +24,6 @@
       --sinir: rgba(22, 50, 74, 0.14);
       --rozet: rgba(58, 124, 165, 0.12);
       --tehlike: #B83A3A;
-      --basari: #2A7B56;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -37,150 +36,68 @@
         --sinir: rgba(227, 238, 247, 0.14);
         --rozet: rgba(95, 163, 206, 0.16);
         --tehlike: #E06C6C;
-        --basari: #52B788;
       }
     }
 
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--z);
-      color: var(--y);
-      font: 15px/1.55 "Karla", system-ui, -apple-system, sans-serif;
-    }
+    body { margin: 0; background: var(--z); color: var(--y); font: 15px/1.55 "Karla", system-ui, -apple-system, sans-serif; }
     header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: var(--kart);
-      border-bottom: 1px solid var(--sinir);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      position: sticky; top: 0; z-index: 10; background: var(--kart);
+      border-bottom: 1px solid var(--sinir); padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .marka {
-      font-family: "Bodoni Moda", Georgia, serif;
-      font-size: 20px;
-      font-weight: 600;
-      color: var(--y);
-      text-decoration: none;
-    }
+    .marka { font-family: "Bodoni Moda", Georgia, serif; font-size: 20px; font-weight: 600; color: var(--y); text-decoration: none; }
     .nav-linkler { display: flex; gap: 12px; font-size: 13px; }
     .nav-linkler a { color: var(--y2); text-decoration: none; }
     .nav-linkler a:hover { color: var(--v); }
 
     main { max-width: 860px; margin: 0 auto; padding: 16px; }
-    h1, h2, h3 { font-family: "Bodoni Moda", Georgia, serif; margin: 0 0 10px; font-weight: 500; }
-    h1 { font-size: 26px; }
+    h2, h3 { font-family: "Bodoni Moda", Georgia, serif; margin: 0 0 10px; font-weight: 500; }
     h2 { font-size: 20px; }
     h3 { font-size: 16px; margin-top: 16px; color: var(--y2); }
 
     .durum-seridi {
-      background: var(--kart);
-      border: 1px solid var(--sinir);
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 14px;
+      background: var(--kart); border: 1px solid var(--sinir); border-radius: 12px;
+      padding: 10px 14px; margin-bottom: 14px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 8px; font-size: 14px;
     }
-    .kod-rozet {
-      font-family: "DM Mono", monospace;
-      background: var(--rozet);
-      color: var(--v);
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-weight: 500;
-    }
-    section {
-      background: var(--kart);
-      border: 1px solid var(--sinir);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
+    .kod-rozet { font-family: "DM Mono", monospace; background: var(--rozet); color: var(--v); padding: 3px 8px; border-radius: 6px; font-weight: 500; }
+    section { background: var(--kart); border: 1px solid var(--sinir); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
 
     label { display: block; font-size: 13px; color: var(--y2); margin-bottom: 8px; }
     input, textarea, select {
-      width: 100%;
-      margin-top: 4px;
-      padding: 9px 11px;
-      border-radius: 9px;
-      border: 1px solid var(--sinir);
-      background: var(--z);
-      color: var(--y);
-      font: inherit;
+      width: 100%; margin-top: 4px; padding: 9px 11px; border-radius: 9px;
+      border: 1px solid var(--sinir); background: var(--z); color: var(--y); font: inherit;
     }
     textarea, .mono { font-family: "DM Mono", monospace; font-size: 12px; }
 
     button {
-      cursor: pointer;
-      border: 1px solid var(--sinir);
-      background: var(--z);
-      color: var(--y);
-      padding: 9px 14px;
-      border-radius: 9px;
-      font: 600 14px/1.2 "Karla", sans-serif;
-      transition: transform .08s ease, background .15s ease;
+      cursor: pointer; border: 1px solid var(--sinir); background: var(--z); color: var(--y);
+      padding: 9px 14px; border-radius: 9px; font: 600 14px/1.2 "Karla", sans-serif;
     }
-    button:active { transform: scale(0.98); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.ana { background: var(--v); color: #fff; border-color: var(--v); }
     button.ana:hover { background: var(--v2); }
     button.tehlike { border-color: var(--tehlike); color: var(--tehlike); }
 
     .dugum-agi { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }
-    .dugum-kart {
-      border: 1px solid var(--sinir);
-      border-radius: 10px;
-      padding: 10px;
-      background: var(--z);
-      text-align: left;
-    }
+    .dugum-kart { border: 1px solid var(--sinir); border-radius: 10px; padding: 10px; background: var(--z); text-align: left; }
     .dugum-kart.aktif { border-color: var(--v); box-shadow: 0 0 0 2px var(--rozet); }
     .dugum-kart .baslik { font-weight: 600; display: block; }
     .dugum-kart .etiket { font-size: 12px; color: var(--y2); display: block; margin-top: 2px; }
 
     .stat-seridi { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
-    .stat-hap {
-      background: var(--rozet);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-family: "DM Mono", monospace;
-      font-size: 13px;
-    }
+    .stat-hap { background: var(--rozet); border-radius: 8px; padding: 6px 10px; font-family: "DM Mono", monospace; font-size: 13px; }
     .oyuncu-sekmeler { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .oyuncu-sekmeler button.secili { background: var(--v); color: #fff; border-color: var(--v); }
 
-    .mesaj-kutusu {
-      background: var(--z);
-      border: 1px solid var(--sinir);
-      border-radius: 10px;
-      padding: 10px;
-      max-height: 220px;
-      overflow-y: auto;
-      margin: 8px 0;
-    }
+    .mesaj-kutusu { background: var(--z); border: 1px solid var(--sinir); border-radius: 10px; padding: 10px; max-height: 220px; overflow-y: auto; margin: 8px 0; }
     .mesaj-satir { padding: 6px 8px; border-bottom: 1px solid var(--sinir); font-size: 13px; }
     .mesaj-satir:last-child { border-bottom: none; }
-
     .hata-kutu { color: var(--tehlike); font-size: 13px; margin-top: 8px; white-space: pre-wrap; }
-    pre {
-      background: var(--z);
-      border: 1px solid var(--sinir);
-      border-radius: 9px;
-      padding: 10px;
-      overflow-x: auto;
-      font-size: 12px;
-    }
+    pre { background: var(--z); border: 1px solid var(--sinir); border-radius: 9px; padding: 10px; overflow-x: auto; font-size: 12px; }
     .gizli { display: none !important; }
   </style>
 </head>
@@ -447,7 +364,7 @@
         $("ySonuc").textContent = "";
         await odaYukle(oda.kod);
       } catch (e) {
-        $("ySonuc").textContent = "Hata: " + e.message + " (Ağ veya /api/macera rotası erişilemedi)";
+        $("ySonuc").textContent = "Hata: " + e.message;
       }
     });
 
