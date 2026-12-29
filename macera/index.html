@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Macera Test Arayüzü</title>
+  <style>
+    body { font-family: sans-serif; margin: 16px; max-width: 900px; }
+    h1 { font-size: 20px; }
+    section { border: 1px solid #ccc; padding: 12px; margin: 12px 0; border-radius: 8px; }
+    label { display: block; margin: 6px 0; }
+    input, textarea, select { width: 100%; box-sizing: border-box; }
+    button { margin: 4px 2px; padding: 6px 10px; }
+    pre { background: #f5f5f5; padding: 8px; overflow: auto; max-height: 300px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 180px; }
+  </style>
+</head>
+<body>
+  <h1>Macera Test Arayüzü</h1>
+
+  <section>
+    <h2>1. Şablon Oluştur</h2>
+    <label>Ad <input id="sablonAd" value="Mağara Macerası"></label>
+    <label>Açıklama <input id="sablonAciklama" value="Test şablonu"></label>
+    <label>Düğümler (virgülle id) <input id="sablonDugumler" value="giris,oda1,oda2"></label>
+    <label>Başlangıç düğümü <input id="sablonBaslangic" value="giris"></label>
+    <button id="btnSablonOlustur">Şablon Oluştur</button>
+    <pre id="sablonSonuc"></pre>
+  </section>
+
+  <section>
+    <h2>2. Oda Kur</h2>
+    <label>Şablon ID <input id="odaSablonId"></label>
+    <label>Oyuncu adı <input id="odaOyuncuAd" value="Kahraman"></label>
+    <button id="btnOdaKur">Oda Kur</button>
+    <pre id="odaSonuc"></pre>
+  </section>
+
+  <section>
+    <h2>3. Oyuncu & Hareket</h2>
+    <label>Oda kodu <input id="hareketOdaKod"></label>
+    <label>Oyuncu ID <input id="hareketOyuncuId"></label>
+    <label>Hedef düğüm <input id="hareketDugum" value="oda1"></label>
+    <div class="row">
+      <button id="btnHareket">Hareket Et</button>
+      <button id="btnTasRezonansi">Taş Rezonansı</button>
+      <button id="btnTutsakEt">Tutsak Et</button>
+      <button id="btnTutsakKaldir">Tutsak Kaldır</button>
+    </div>
+    <pre id="hareketSonuc"></pre>
+  </section>
+
+  <section>
+    <h2>4. Eşya & Fısıltı</h2>
+    <label>Oda kodu <input id="esyaOdaKod"></label>
+    <label>Oyuncu ID <input id="esyaOyuncuId"></label>
+    <label>Eşya JSON <input id="esyaJson" value='{"id":"tas1","rezonans":3}'></label>
+    <div class="row">
+      <button id="btnEsyaEkle">Eşya Ekle</button>
+      <button id="btnEsyaListe">Eşya Listele</button>
+    </div>
+    <label>Hedef oyuncu ID <input id="transferHedef"></label>
+    <label>Eşya kimliği <input id="transferEsyaId" value="tas1"></label>
+    <button id="btnEsyaTransfer">Eşya Transfer</button>
+    <hr>
+    <label>Oyuncu A ID <input id="fisiltiA"></label>
+    <label>Oyuncu B ID <input id="fisiltiB"></label>
+    <button id="btnFisiltiAc">Fısıltı Kanalı Aç</button>
+    <label>Kanal ID <input id="fisiltiKanalId"></label>
+    <label>Gönderen ID <input id="fisiltiGonderen"></label>
+    <label>Mesaj <input id="fisiltiMesaj" value="Merhaba"></label>
+    <button id="btnFisiltiMesaj">Mesaj Gönder</button>
+    <pre id="esyaSonuc"></pre>
+  </section>
+
+  <section>
+    <h2>5. Olay Motoru</h2>
+    <label>Oda kodu <input id="olayOdaKod"></label>
+    <label>Oyuncu ID <input id="olayOyuncuId"></label>
+    <button id="btnUygunOlaylar">Uygun Olayları Bul</button>
+    <label>Olay JSON <textarea id="olayJson" rows="4">{"id":"o1","mesaj":"Bir yankı duyuldu.","dugumId":"giris","statEsik":{"bilgi":1},"statDegisim":{"yanki":1}}</textarea></label>
+    <button id="btnOlayUygula">Olay Uygula</button>
+    <pre id="olaySonuc"></pre>
+  </section>
+
+  <section>
+    <h2>6. Mühürleme & Anı</h2>
+    <label>Oda kodu <input id="muhurOdaKod"></label>
+    <button id="btnMuhurle">Odayı Mühürle</button>
+    <button id="btnAniOku">Anıyı Oku</button>
+    <button id="btnUyumSiralamasi">Uyum Sıralaması</button>
+    <pre id="muhurSonuc"></pre>
+  </section>
+
+  <script type="module">
+    import { MaceraMotoru } from "./../js/macera/macera-motor.js";
+
+    const motor = new MaceraMotoru();
+    let sonSablonId = null;
+    let sonOdaKod = null;
+    let sonOyuncuId = null;
+
+    const $ = (id) => document.getElementById(id);
+    const goster = (id, veri) => { $(id).textContent = typeof veri === "string" ? veri : JSON.stringify(veri, null, 2); };
+
+    $("btnSablonOlustur").addEventListener("click", async () => {
+      const dugumler = $("sablonDugumler").value.split(",").map((s) => s.trim()).filter(Boolean).map((id) => ({ id, ad: id, baslangicDurumu: "sakin" }));
+      const sablon = await motor.sablonOlustur({
+        ad: $("sablonAd").value,
+        aciklama: $("sablonAciklama").value,
+        dugumler,
+        baslangicDugumuId: $("sablonBaslangic").value.trim() || dugumler[0].id,
+        baslangicStatlari: { can: 5, guc: 1, bilgi: 1, beyazTasEnerjisi: 0, yanki: 0, odak: 0 },
+        acikOpsiyonelStatlar: ["yanki", "odak"],
+        maksimumCan: 10,
+        olaylar: []
+      });
+      sonSablonId = sablon.id;
+      $("odaSablonId").value = sablon.id;
+      goster("sablonSonuc", sablon);
+    });
+
+    $("btnOdaKur").addEventListener("click", async () => {
+      const sablonId = $("odaSablonId").value.trim() || sonSablonId;
+      const oda = await motor.odaKur(sablonId, { oyuncular: [{ ad: $("odaOyuncuAd").value.trim() || "Kahraman" }] });
+      sonOdaKod = oda.kod;
+      const ilkOyuncu = Object.values(oda.oyuncular || {})[0];
+      sonOyuncuId = ilkOyuncu ? ilkOyuncu.id : null;
+      $("hareketOdaKod").value = oda.kod;
+      $("hareketOyuncuId").value = sonOyuncuId || "";
+      $("esyaOdaKod").value = oda.kod;
+      $("esyaOyuncuId").value = sonOyuncuId || "";
+      $("olayOdaKod").value = oda.kod;
+      $("olayOyuncuId").value = sonOyuncuId || "";
+      $("muhurOdaKod").value = oda.kod;
+      goster("odaSonuc", { kod: oda.kod, oyuncuId: sonOyuncuId, oyuncular: oda.oyuncular });
+    });
+
+    $("btnHareket").addEventListener("click", async () => {
+      const r = await motor.oyuncuKonumGuncelle($("hareketOdaKod").value.trim(), $("hareketOyuncuId").value.trim(), $("hareketDugum").value.trim());
+      goster("hareketSonuc", r);
+    });
+
+    $("btnTasRezonansi").addEventListener("click", async () => {
+      const r = await motor.tasRezonansiHesapla($("hareketOdaKod").value.trim(), $("hareketOyuncuId").value.trim());
+      goster("hareketSonuc", r);
+    });
+
+    $("btnTutsakEt").addEventListener("click", async () => {
+      const r = await motor.oyuncuTutsakEt($("hareketOdaKod").value.trim(), $("hareketOyuncuId").value.trim());
+      goster("hareketSonuc", r);
+    });
+
+    $("btnTutsakKaldir").addEventListener("click", async () => {
+      const r = await motor.oyuncuTutsakKaldir($("hareketOdaKod").value.trim(), $("hareketOyuncuId").value.trim());
+      goster("hareketSonuc", r);
+    });
+
+    $("btnEsyaEkle").addEventListener("click", async () => {
+      const esya = JSON.parse($("esyaJson").value);
+      const r = await motor.esyaEkle($("esyaOdaKod").value.trim(), $("esyaOyuncuId").value.trim(), esya);
+      goster("esyaSonuc", r);
+    });
+
+    $("btnEsyaListe").addEventListener("click", async () => {
+      const r = await motor.esyaListesi($("esyaOdaKod").value.trim(), $("esyaOyuncuId").value.trim());
+      goster("esyaSonuc", r);
+    });
+
+    $("btnEsyaTransfer").addEventListener("click", async () => {
+      const r = await motor.esyaTransfer($("esyaOdaKod").value.trim(), $("esyaOyuncuId").value.trim(), $("transferHedef").value.trim(), $("transferEsyaId").value.trim());
+      goster("esyaSonuc", r);
+    });
+
+    $("btnFisiltiAc").addEventListener("click", async () => {
+      const id = await motor.fisiltiKanaliAc($("esyaOdaKod").value.trim(), $("fisiltiA").value.trim(), $("fisiltiB").value.trim());
+      $("fisiltiKanalId").value = id;
+      goster("esyaSonuc", { kanalId: id });
+    });
+
+    $("btnFisiltiMesaj").addEventListener("click", async () => {
+      const r = await motor.fisiltiMesajiEkle($("esyaOdaKod").value.trim(), $("fisiltiKanalId").value.trim(), $("fisiltiGonderen").value.trim(), $("fisiltiMesaj").value);
+      goster("esyaSonuc", r);
+    });
+
+    $("btnUygunOlaylar").addEventListener("click", async () => {
+      const r = await motor.uygunOlaylariBul($("olayOdaKod").value.trim(), $("olayOyuncuId").value.trim());
+      goster("olaySonuc", r);
+    });
+
+    $("btnOlayUygula").addEventListener("click", async () => {
+      const olay = JSON.parse($("olayJson").value);
+      // Olayı şablona eklemek için oda evrenine kaydet (minimal).
+      const r = await motor.olayUygula($("olayOdaKod").value.trim(), $("olayOyuncuId").value.trim(), olay);
+      goster("olaySonuc", r);
+    });
+
+    $("btnMuhurle").addEventListener("click", async () => {
+      const r = await motor.odayiMuhurle($("muhurOdaKod").value.trim());
+      goster("muhurSonuc", { mod: r.mod, muhurlemeZamani: r.muhurlemeZamani, uyumPuanlari: r.uyumPuanlari });
+    });
+
+    $("btnAniOku").addEventListener("click", async () => {
+      const r = await motor.aniOku($("muhurOdaKod").value.trim());
+      goster("muhurSonuc", r);
+    });
+
+    $("btnUyumSiralamasi").addEventListener("click", async () => {
+      const r = await motor.uyumSiralamasi($("muhurOdaKod").value.trim());
+      goster("muhurSonuc", r);
+    });
+  </script>
+</body>
+</html>

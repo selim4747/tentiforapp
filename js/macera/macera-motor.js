@@ -1,0 +1,370 @@
+// js/macera/macera-motor.js
+// Macera oyun motoru: zarsız olay motoru, düğüm mutasyonu/tutsaklık,
+// fısıltı/eşya paylaşımı, taş rezonansı, salt-okunur anı ve uyum puanı.
+// Veri erişimi yalnızca MaceraDeposu arayüzü üzerinden yapılır (adaptör).
+
+import { YerelDepo, MaceraHata } from "./macera-depo.js";
+
+const CEKIRDEK_STATLAR = ["can", "guc", "bilgi", "beyazTasEnerjisi"];
+
+export class MaceraMotoru {
+  constructor(depo) {
+    this.depo = depo || new YerelDepo();
+  }
+
+  // ---- Şablon (harita) yönetimi ----
+
+  async sablonOlustur(secenekler = {}) {
+    const dugumler = Array.isArray(secenekler.dugumler) ? secenekler.dugumler : [];
+    const baslangicDugumuId = secenekler.baslangicDugumuId || (dugumler[0] ? dugumler[0].id : null);
+    const sablon = {
+      id: secenekler.id || null,
+      ad: secenekler.ad || "Adsız Macera",
+      aciklama: secenekler.aciklama || "",
+      dugumler: dugumler.map((d) => ({
+        id: d.id,
+        ad: d.ad || d.id,
+        aciklama: d.aciklama || "",
+        baslangicDurumu: d.baslangicDurumu || "sakin"
+      })),
+      dugumIndex: Object.fromEntries(dugumler.map((d) => [d.id, d])),
+      baslangicDugumuId,
+      baslangicStatlari: secenekler.baslangicStatlari || { can: 5, guc: 1, bilgi: 1, beyazTasEnerjisi: 0 },
+      acikOpsiyonelStatlar: Array.isArray(secenekler.acikOpsiyonelStatlar) ? secenekler.acikOpsiyonelStatlar : [],
+      maksimumCan: typeof secenekler.maksimumCan === "number" ? secenekler.maksimumCan : 10,
+      olaylar: Array.isArray(secenekler.olaylar) ? secenekler.olaylar : [],
+      olusturmaZamani: new Date().toISOString()
+    };
+    const id = await this.depo.sablonOlustur(sablon);
+    sablon.id = id;
+    return sablon;
+  }
+
+  async sablonGetir(id) { return this.depo.sablonGetir(id); }
+  async sablonListesi() { return this.depo.sablonListesi(); }
+  async sablonSil(id) { return this.depo.sablonSil(id); }
+
+  // ---- Oda (oturum) yönetimi ----
+
+  async odaKur(sablonId, secenekler = {}) {
+    const sablon = await this.depo.sablonGetir(sablonId);
+    if (!sablon) throw new MaceraHata(`Şablon bulunamadı: ${sablonId}`);
+    // Şablon izolasyonu: oda kendi evren kopyasına sahip.
+    const oda = await this.depo.odaOlustur(sablon, {
+      kod: secenekler.kod,
+      oyuncular: secenekler.oyuncular
+    });
+    // Düğüm durumlarını başlangıç değerleriyle doldur.
+    for (const dugum of sablon.dugumler || []) {
+      await this.depo.dugumDurumuAyarla(oda.kod, dugum.id, dugum.baslangicDurumu || "sakin", null);
+    }
+    return oda;
+  }
+
+  async odaGetir(kod) { return this.depo.odaGetir(kod); }
+  async odaListesi(modFiltre) { return this.depo.odaListesi(modFiltre); }
+
+  // ---- Oyuncu yönetimi ----
+
+  async oyuncuEkle(odaKod, oyuncu = {}) {
+    return this.depo.oyuncuEkle(odaKod, oyuncu);
+  }
+
+  async oyuncuGetir(odaKod, oyuncuId) {
+    return this.depo.oyuncuGetir(odaKod, oyuncuId);
+  }
+
+  async oyuncuKonumGuncelle(odaKod, oyuncuId, dugumId) {
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda) throw new MaceraHata(`Oda bulunamadı: ${odaKod}`);
+    const dugumVar = (oda.evren.dugumler || []).some
+      ? (oda.evren.dugumler || []).some((d) => d.id === dugumId)
+      : Object.prototype.hasOwnProperty.call(oda.evren.dugumIndex || {}, dugumId);
+    if (!dugumVar) throw new MaceraHata(`Düğüm bulunamadı: ${dugumId}`);
+    const oyuncu = await this.depo.oyuncuGetir(odaKod, oyuncuId);
+    if (!oyuncu) throw new MaceraHata(`Oyuncu bulunamadı: ${oyuncuId}`);
+    if (oyuncu.haritaKilidi) {
+      throw new MaceraHata("Oyuncu tutsak; hareket reddedildi.");
+    }
+    const eskiDugumId = oyuncu.dugumId;
+    const sonuc = await this.depo.oyuncuKonumGuncelle(odaKod, oyuncuId, dugumId);
+
+    if (eskiDugumId !== dugumId) {
+      const guncel = await this.depo.oyuncuGetir(odaKod, oyuncuId);
+      const maxCan = typeof guncel.maxCan === "number" ? guncel.maxCan : 0;
+      const can = (guncel.statlar && typeof guncel.statlar.can === "number") ? guncel.statlar.can : 0;
+      if (maxCan > 0 && can >= maxCan * 0.75) {
+        await this.depo.oyuncuStatArttir(odaKod, oyuncuId, "beyazTasEnerjisi", 1);
+        if (guncel.fisiltiKanaliId) {
+          try { await this.depo.fisiltiKanaliKapat(odaKod, guncel.fisiltiKanaliId); } catch (e) { /* yok say */ }
+          await this.depo.oyuncuGuncelle(odaKod, oyuncuId, { fisiltiKanaliId: null });
+        }
+      }
+    }
+
+    return sonuc;
+  }
+
+  async oyuncuStatAyarla(odaKod, oyuncuId, statAdi, deger) {
+    return this.depo.oyuncuStatAyarla(odaKod, oyuncuId, statAdi, deger);
+  }
+
+  async oyuncuStatArttir(odaKod, oyuncuId, statAdi, miktar = 1) {
+    return this.depo.oyuncuStatArttir(odaKod, oyuncuId, statAdi, miktar);
+  }
+
+  // ---- Taş rezonansı ----
+  // Bir oyuncunun beyaz taş enerjisi + taşıdığı beyaz taş eşyalarının toplamı.
+  async tasRezonansiHesapla(odaKod, oyuncuId) {
+    const oyuncu = await this.depo.oyuncuGetir(odaKod, oyuncuId);
+    if (!oyuncu) throw new MaceraHata(`Oyuncu bulunamadı: ${oyuncuId}`);
+    const enerji = (oyuncu.statlar && typeof oyuncu.statlar.beyazTasEnerjisi === "number")
+      ? oyuncu.statlar.beyazTasEnerjisi : 0;
+    const esyalar = Array.isArray(oyuncu.beyazTasEsyalari) ? oyuncu.beyazTasEsyalari : [];
+    let esyaToplam = 0;
+    for (const esya of esyalar) {
+      if (esya && typeof esya === "object" && typeof esya.rezonans === "number") {
+        esyaToplam += esya.rezonans;
+      } else if (typeof esya === "number") {
+        esyaToplam += esya;
+      }
+    }
+    return { oyuncuId, enerji, esyaToplam, toplam: enerji + esyaToplam };
+  }
+
+  // ---- Düğüm mutasyonu / tutsaklık ----
+
+  async dugumMutasyon(odaKod, dugumId, yeniDurum, iz = null) {
+    if (!["sakin", "kaos", "dusman"].includes(yeniDurum)) {
+      throw new MaceraHata(`Geçersiz düğüm durumu: ${yeniDurum}`);
+    }
+    return this.depo.dugumDurumuAyarla(odaKod, dugumId, yeniDurum, iz);
+  }
+
+  async dugumIziEkle(odaKod, dugumId, iz) {
+    return this.depo.dugumIziEkle(odaKod, dugumId, iz);
+  }
+
+  async oyuncuTutsakEt(odaKod, oyuncuId) {
+    return this.depo.oyuncuKilitAyarla(odaKod, oyuncuId, true);
+  }
+
+  async oyuncuTutsakKaldir(odaKod, oyuncuId) {
+    await this.depo.oyuncuKilitAyarla(odaKod, oyuncuId, false);
+    await this.depo.oyuncuEtiketKaldir(odaKod, oyuncuId, "esir_kole");
+    return this.depo.oyuncuGetir(odaKod, oyuncuId);
+  }
+
+  // ---- Fısıltı / eşya paylaşımı ----
+
+  async fisiltiKanaliAc(odaKod, oyuncuAId, oyuncuBId) {
+    const id = await this.depo.fisiltiKanaliAc(odaKod, oyuncuAId, oyuncuBId);
+    // Her iki oyuncuya kanal kimliğini yaz.
+    await this.depo.oyuncuGuncelle(odaKod, oyuncuAId, { fisiltiKanaliId: id });
+    await this.depo.oyuncuGuncelle(odaKod, oyuncuBId, { fisiltiKanaliId: id });
+    return id;
+  }
+
+  async fisiltiMesajiEkle(odaKod, kanalId, gonderenId, metin) {
+    return this.depo.fisiltiMesajiEkle(odaKod, kanalId, gonderenId, metin);
+  }
+
+  async fisiltiKanaliGetir(odaKod, kanalId) {
+    return this.depo.fisiltiKanaliGetir(odaKod, kanalId);
+  }
+
+  async fisiltiKanaliKapat(odaKod, kanalId) {
+    return this.depo.fisiltiKanaliKapat(odaKod, kanalId);
+  }
+
+  async ayniDugumdekiOyuncular(odaKod, dugumId, haricOyuncuId = null) {
+    return this.depo.ayniDugumdekiOyuncular(odaKod, dugumId, haricOyuncuId);
+  }
+
+  async esyaEkle(odaKod, oyuncuId, esya) {
+    return this.depo.esyaEkle(odaKod, oyuncuId, esya);
+  }
+
+  async esyaCikar(odaKod, oyuncuId, esyaKimligi) {
+    return this.depo.esyaCikar(odaKod, oyuncuId, esyaKimligi);
+  }
+
+  async esyaTransfer(odaKod, kaynakOyuncuId, hedefOyuncuId, esyaKimligi) {
+    // Paylaşım yalnızca aynı düğümdeki oyuncular arasında.
+    const kaynak = await this.depo.oyuncuGetir(odaKod, kaynakOyuncuId);
+    const hedef = await this.depo.oyuncuGetir(odaKod, hedefOyuncuId);
+    if (!kaynak || !hedef) throw new MaceraHata("Oyuncu bulunamadı.");
+    if (kaynak.dugumId !== hedef.dugumId) {
+      throw new MaceraHata("Eşya paylaşımı için oyuncular aynı düğümde olmalı.");
+    }
+    return this.depo.esyaTransfer(odaKod, kaynakOyuncuId, hedefOyuncuId, esyaKimligi);
+  }
+
+  async esyaListesi(odaKod, oyuncuId) {
+    return this.depo.esyaListesi(odaKod, oyuncuId);
+  }
+
+  // ---- Zarsız olay motoru ----
+  // Olay koşulları (tümü sağlanmalı):
+  //   - dugumId: oyuncunun bulunduğu düğüm
+  //   - statEsik: { statAdi: minDeger }
+  //   - etiketGerekli: [etiket, ...]
+  //   - etiketYasak: [etiket, ...]
+  //   - rezonansMin: minimum taş rezonansı
+  // Etkiler:
+  //   - statDegisim: { statAdi: delta }
+  //   - etiketEkle / etiketKaldir
+  //   - dugumMutasyon: { dugumId, durum, iz }
+  //   - esyaEkle: esya nesnesi
+  //   - tutsakEt: true
+  //   - mesaj: metin
+
+  async olayTetiklenebilirMi(odaKod, oyuncuId, olay, secenekler = {}) {
+    const lehineCevir = !!(secenekler && secenekler.lehineCevir);
+    const oyuncu = await this.depo.oyuncuGetir(odaKod, oyuncuId);
+    if (!oyuncu) return false;
+    if (olay.dugumId && oyuncu.dugumId !== olay.dugumId) return false;
+
+    const statlar = oyuncu.statlar || {};
+    if (olay.statEsik && typeof olay.statEsik === "object") {
+      let eksikToplam = 0;
+      for (const [stat, min] of Object.entries(olay.statEsik)) {
+        const mevcut = typeof statlar[stat] === "number" ? statlar[stat] : 0;
+        if (mevcut < min) {
+          if (!lehineCevir) return false;
+          eksikToplam += (min - mevcut);
+        }
+      }
+      if (lehineCevir && eksikToplam > 0) {
+        const enerji = typeof statlar.beyazTasEnerjisi === "number" ? statlar.beyazTasEnerjisi : 0;
+        if (enerji < eksikToplam) return false;
+      }
+    }
+    const etiketler = Array.isArray(oyuncu.etiketler) ? oyuncu.etiketler : [];
+    if (Array.isArray(olay.etiketGerekli)) {
+      for (const e of olay.etiketGerekli) if (!etiketler.includes(e)) return false;
+    }
+    if (Array.isArray(olay.etiketYasak)) {
+      for (const e of olay.etiketYasak) if (etiketler.includes(e)) return false;
+    }
+    if (typeof olay.rezonansMin === "number") {
+      const r = await this.tasRezonansiHesapla(odaKod, oyuncuId);
+      if (r.toplam < olay.rezonansMin) return false;
+    }
+    return true;
+  }
+
+  async olayUygula(odaKod, oyuncuId, olay, secenekler = {}) {
+    const lehineCevir = !!(secenekler && secenekler.lehineCevir);
+    if (!(await this.olayTetiklenebilirMi(odaKod, oyuncuId, olay, secenekler))) {
+      return { uygulandi: false, sebep: "Koşullar sağlanmadı." };
+    }
+    if (lehineCevir && olay.statEsik && typeof olay.statEsik === "object") {
+      const oyuncu = await this.depo.oyuncuGetir(odaKod, oyuncuId);
+      const statlar = (oyuncu && oyuncu.statlar) || {};
+      let eksikToplam = 0;
+      for (const [stat, min] of Object.entries(olay.statEsik)) {
+        const mevcut = typeof statlar[stat] === "number" ? statlar[stat] : 0;
+        if (mevcut < min) eksikToplam += (min - mevcut);
+      }
+      if (eksikToplam > 0) {
+        await this.depo.oyuncuStatArttir(odaKod, oyuncuId, "beyazTasEnerjisi", -eksikToplam);
+      }
+    }
+    const sonuc = { uygulandi: true, mesaj: olay.mesaj || null, etkiler: [] };
+
+    if (olay.statDegisim && typeof olay.statDegisim === "object") {
+      for (const [stat, delta] of Object.entries(olay.statDegisim)) {
+        await this.depo.oyuncuStatArttir(odaKod, oyuncuId, stat, delta);
+        sonuc.etkiler.push(`stat:${stat}:${delta}`);
+      }
+    }
+    if (Array.isArray(olay.etiketEkle)) {
+      for (const e of olay.etiketEkle) {
+        await this.depo.oyuncuEtiketEkle(odaKod, oyuncuId, e);
+        sonuc.etkiler.push(`etiketEkle:${e}`);
+      }
+    }
+    if (Array.isArray(olay.etiketKaldir)) {
+      for (const e of olay.etiketKaldir) {
+        await this.depo.oyuncuEtiketKaldir(odaKod, oyuncuId, e);
+        sonuc.etkiler.push(`etiketKaldir:${e}`);
+      }
+    }
+    if (olay.dugumMutasyon && typeof olay.dugumMutasyon === "object") {
+      const dm = olay.dugumMutasyon;
+      await this.dugumMutasyon(odaKod, dm.dugumId || (await this.depo.oyuncuGetir(odaKod, oyuncuId)).dugumId, dm.durum, dm.iz || null);
+      sonuc.etkiler.push(`dugumMutasyon:${dm.durum}`);
+    }
+    if (olay.esyaEkle) {
+      await this.depo.esyaEkle(odaKod, oyuncuId, olay.esyaEkle);
+      sonuc.etkiler.push("esyaEkle");
+    }
+    if (olay.tutsakEt) {
+      await this.oyuncuTutsakEt(odaKod, oyuncuId);
+      sonuc.etkiler.push("tutsakEt");
+    }
+    return sonuc;
+  }
+
+  async uygunOlaylariBul(odaKod, oyuncuId) {
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda) return [];
+    const sablon = await this.depo.sablonGetir(oda.sablonId);
+    const olaylar = Array.isArray(sablon && sablon.olaylar) ? sablon.olaylar : (Array.isArray(oda.evren && oda.evren.olaylar) ? oda.evren.olaylar : []);
+    const sonuc = [];
+    for (const olay of olaylar) {
+      if (await this.olayTetiklenebilirMi(odaKod, oyuncuId, olay)) sonuc.push(olay);
+    }
+    return sonuc;
+  }
+
+  // ---- Salt-okunur anı & uyum puanı ----
+
+  async uyumPuaniHesapla(oda, oyuncu) {
+    const statlar = (oyuncu && oyuncu.statlar) || {};
+    const yanki = typeof statlar.yanki === "number" ? statlar.yanki : 0;
+    const can = typeof statlar.can === "number" ? statlar.can : 0;
+    const odak = typeof statlar.odak === "number" ? statlar.odak : 0;
+    return can + (odak * 5) - (yanki * 5);
+  }
+
+  async odayiMuhurle(odaKod) {
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda) throw new MaceraHata(`Oda bulunamadı: ${odaKod}`);
+    const puanlar = {};
+    for (const oyuncu of Object.values(oda.oyuncular || {})) {
+      puanlar[oyuncu.id] = await this.uyumPuaniHesapla(oda, oyuncu);
+    }
+    return this.depo.odaMuhurle(odaKod, puanlar);
+  }
+
+  async aniOku(odaKod) {
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda) throw new MaceraHata(`Oda bulunamadı: ${odaKod}`);
+    if (oda.mod !== "ani") throw new MaceraHata("Oda henüz anı modunda değil.");
+    // Salt-okunur kopya: hiçbir yazma yapılmaz.
+    return JSON.parse(JSON.stringify(oda));
+  }
+
+  async uyumPuaniGetir(odaKod, oyuncuId) {
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda) throw new MaceraHata(`Oda bulunamadı: ${odaKod}`);
+    const puanlar = oda.uyumPuanlari || {};
+    if (Object.prototype.hasOwnProperty.call(puanlar, oyuncuId)) return puanlar[oyuncuId];
+    const oyuncu = oda.oyuncular && oda.oyuncular[oyuncuId];
+    if (!oyuncu) throw new MaceraHata(`Oyuncu bulunamadı: ${oyuncuId}`);
+    return this.uyumPuaniHesapla(oda, oyuncu);
+  }
+
+  async uyumSiralamasi(odaKod) {
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda) throw new MaceraHata(`Oda bulunamadı: ${odaKod}`);
+    const puanlar = oda.uyumPuanlari || {};
+    return Object.entries(puanlar)
+      .map(([oyuncuId, puan]) => ({ oyuncuId, ad: (oda.oyuncular && oda.oyuncular[oyuncuId] && oda.oyuncular[oyuncuId].ad) || oyuncuId, puan }))
+      .sort((a, b) => b.puan - a.puan);
+  }
+}
+
+export default MaceraMotoru;
