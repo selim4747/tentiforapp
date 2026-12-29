@@ -89,7 +89,7 @@ for (const [name, engine] of engines) {
     });
     assert.equal(mobile.width, 390, `${name}: mobile viewport was not applied`);
     assert.ok(mobile.documentWidth <= mobile.width + 1, `${name}: horizontal overflow ${JSON.stringify(mobile)}`);
-    assert.equal(mobile.background, '#f5f7f4', `${name}: light mobile palette should be calm and consistent`);
+    assert.equal(mobile.background, '#f4f9fd', `${name}: light mobile palette should match blue-and-white desktop palette`);
     assert.ok(mobile.heroRadius >= 18, `${name}: hero card should have a soft rounded shape`);
     assert.ok(mobile.primaryHeight >= 44, `${name}: primary action should meet touch target minimum`);
     assert.ok(mobile.starsAnchored, `${name}: each visible favorite star must stay inside its own universe card`);

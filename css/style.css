@@ -186,20 +186,20 @@ html[data-site-tema~=katiller] { --deniz: #ff9aa8; }
 }
 
 
-/* 6.3.15 — Sakin mobil arşiv: daha yumuşak tonlar, daha az görsel gürültü */
+/* 6.3.15 — Sakin mobil arşiv: masaüstüyle uyumlu mavi-beyaz palet, yumuşak yüzeyler */
 @media (max-width: 720px) {
   html:not([data-ayar-tema="gece"]) {
-    --kar: #F5F7F4;
-    --beyaz: #FCFDFB;
-    --buz: #E4EAE6;
-    --sig: #C7D5CE;
-    --deniz: #527A74;
-    --yarik: #3E625D;
-    --murekkep: #25322F;
-    --murekkep-2: #5D6C67;
-    --kart: #FCFDFB;
-    --zemin: #EEF3EF;
-    --cizgi: #E1E9E4;
+    --kar: #F4F9FD;
+    --beyaz: #FFFFFF;
+    --buz: #DFEDF8;
+    --sig: #B8D6EC;
+    --deniz: #1C5C96;
+    --yarik: #0D3560;
+    --murekkep: #0A0F14;
+    --murekkep-2: #3D4A57;
+    --kart: #FFFFFF;
+    --zemin: #EEF5FB;
+    --cizgi: #D5E5F3;
     --r-kucuk: 12px;
   }
 
@@ -259,7 +259,7 @@ html[data-site-tema~=katiller] { --deniz: #ff9aa8; }
     border: 1px solid var(--buz);
     border-radius: 20px;
     background: var(--beyaz);
-    box-shadow: 0 8px 26px rgba(37, 58, 51, .045);
+    box-shadow: 0 8px 26px rgba(13, 53, 96, .045);
     backdrop-filter: none;
   }
   .ana-tomye .hero-baslik {
@@ -372,7 +372,7 @@ html[data-site-tema~=katiller] { --deniz: #ff9aa8; }
     border: 1px solid var(--buz);
     border-radius: 17px;
     background: var(--beyaz);
-    box-shadow: 0 3px 15px rgba(37, 58, 51, .035);
+    box-shadow: 0 3px 15px rgba(13, 53, 96, .035);
   }
   .kart { padding: 17px 18px 18px; }
   .kart:hover,
@@ -441,7 +441,7 @@ html[data-site-tema~=katiller] { --deniz: #ff9aa8; }
     padding: 7px 6px calc(7px + env(safe-area-inset-bottom, 0px));
     border-top: 1px solid var(--buz);
     background: color-mix(in srgb, var(--kar) 97%, transparent);
-    box-shadow: 0 -6px 22px rgba(37, 58, 51, .055);
+    box-shadow: 0 -6px 22px rgba(13, 53, 96, .055);
     /* Android Chrome dokunma düzeltmesi (yukarıdaki .alt-menu kuralı) bu kuralla iptal edilmemeli. */
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -472,7 +472,7 @@ html[data-site-tema~=katiller] { --deniz: #ff9aa8; }
     border: 1px solid var(--buz);
     border-radius: 20px;
     background: var(--beyaz);
-    box-shadow: 0 12px 34px rgba(37, 58, 51, .14);
+    box-shadow: 0 12px 34px rgba(13, 53, 96, .14);
   }
   .tur-ipucu b { font-family: var(--display); font-size: 20px; font-weight: 400; }
   .tur-ipucu p { margin: 5px 0 9px; font-size: 14px; line-height: 1.5; }
@@ -1706,16 +1706,16 @@ main>.bolum,main>.hero{content-visibility:visible;contain-intrinsic-size:none}
 }
 @media (max-width:720px){
   html:not([data-ayar-tema="gece"]){
-    --deniz:#3E625D;
-    --murekkep-2:#3E4C48;
-    --yarik:#2C4A45;
+    --deniz:#1C5C96;
+    --murekkep-2:#3D4A57;
+    --yarik:#0D3560;
   }
   html:not([data-ayar-tema="gece"]) .alt-oge,
   html:not([data-ayar-tema="gece"]) .alt-oge.bu,
   html:not([data-ayar-tema="gece"]) .hero-eyebrow,
   html:not([data-ayar-tema="gece"]) .evren-sec-btn,
-  html:not([data-ayar-tema="gece"]) .ust-ikon{color:#2C4A45}
-  html:not([data-ayar-tema="gece"]) .marka-vurgu{color:#2F554F}
+  html:not([data-ayar-tema="gece"]) .ust-ikon{color:#0D3560}
+  html:not([data-ayar-tema="gece"]) .marka-vurgu{color:#1C5C96}
 }
 
 .hesap-hatirlat.tf-serit,.tf-davet-kutu.tf-serit{
