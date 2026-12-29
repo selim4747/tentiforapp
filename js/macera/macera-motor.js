@@ -4,6 +4,25 @@
 // Veri erişimi yalnızca MaceraDeposu arayüzü üzerinden yapılır (adaptör).
 
 import { YerelDepo, MaceraHata } from "./macera-depo.js";
+import {
+  evrenDurumunuHazirla,
+  evrenMetniGetir,
+  dugumGorunurMu,
+  kurallariDegerlendir,
+  gorevDurumlariniGuncelle,
+  bayrakAyarla,
+  dugumAc,
+  kosulSaglandiMi,
+  etkinStatlarHesapla,
+  eksikStatHesapla,
+  olayKullanimKontrol,
+  olayKullanimKaydet,
+  etkileriUygula,
+  npcDiyalogUygula as _npcDiyalogUygula,
+  npcTakasUygula as _npcTakasUygula,
+  dusmanKarsilasmaUygula as _dusmanKarsilasmaUygula,
+  oyuncuEtkilesimUygula as _oyuncuEtkilesimUygula
+} from "./macera-dunya.js";
 
 const CEKIRDEK_STATLAR = ["can", "guc", "bilgi", "beyazTasEnerjisi"];
 
@@ -17,21 +36,46 @@ export class MaceraMotoru {
   async sablonOlustur(secenekler = {}) {
     const dugumler = Array.isArray(secenekler.dugumler) ? secenekler.dugumler : [];
     const baslangicDugumuId = secenekler.baslangicDugumuId || (dugumler[0] ? dugumler[0].id : null);
+    const paraBirimi = String(secenekler.paraBirimi || "egca").trim() || "egca";
+    const baslangicStatlari = { ...(secenekler.baslangicStatlari || { can: 5, guc: 1, bilgi: 1, beyazTasEnerjisi: 0 }) };
+    if (typeof baslangicStatlari[paraBirimi] !== "number") baslangicStatlari[paraBirimi] = 0;
+
     const sablon = {
       id: secenekler.id || null,
       ad: secenekler.ad || "Adsız Macera",
       aciklama: secenekler.aciklama || "",
+      paraBirimi,
       dugumler: dugumler.map((d) => ({
         id: d.id,
         ad: d.ad || d.id,
         aciklama: d.aciklama || "",
-        baslangicDurumu: d.baslangicDurumu || "sakin"
+        baslangicDurumu: d.baslangicDurumu || "sakin",
+        ...(d.tur ? { tur: d.tur } : {}),
+        ...(d.haritaId ? { haritaId: d.haritaId } : {}),
+        ...(typeof d.x === "number" ? { x: d.x } : {}),
+        ...(typeof d.y === "number" ? { y: d.y } : {}),
+        ...(d.gizli ? { gizli: true } : {}),
+        ...(d.acilisBayragi ? { acilisBayragi: d.acilisBayragi } : {}),
+        ...(d.altGecit ? { altGecit: d.altGecit } : {}),
+        ...(Array.isArray(d.baglantilar) ? { baglantilar: [...d.baglantilar] } : {})
       })),
       dugumIndex: Object.fromEntries(dugumler.map((d) => [d.id, d])),
       baslangicDugumuId,
-      baslangicStatlari: secenekler.baslangicStatlari || { can: 5, guc: 1, bilgi: 1, beyazTasEnerjisi: 0 },
+      baslangicStatlari,
       acikOpsiyonelStatlar: Array.isArray(secenekler.acikOpsiyonelStatlar) ? secenekler.acikOpsiyonelStatlar : [],
       maksimumCan: typeof secenekler.maksimumCan === "number" ? secenekler.maksimumCan : 10,
+      komsuKisitli: !!secenekler.komsuKisitli,
+      ...(secenekler.haritalar && typeof secenekler.haritalar === "object" ? { haritalar: secenekler.haritalar } : {}),
+      ...(secenekler.aktifHaritaId ? { aktifHaritaId: secenekler.aktifHaritaId } : {}),
+      ...(secenekler.metinler && typeof secenekler.metinler === "object" ? { metinler: { ...secenekler.metinler } } : {}),
+      ...(Array.isArray(secenekler.ozelStatlar) ? { ozelStatlar: secenekler.ozelStatlar } : {}),
+      ...(Array.isArray(secenekler.esyalar) ? { esyalar: secenekler.esyalar } : {}),
+      ...(Array.isArray(secenekler.ozelGezginler) ? { ozelGezginler: secenekler.ozelGezginler } : {}),
+      oyuncuEtkilesimleri: Array.isArray(secenekler.oyuncuEtkilesimleri) ? secenekler.oyuncuEtkilesimleri : [],
+      gorevler: Array.isArray(secenekler.gorevler) ? secenekler.gorevler : [],
+      npcler: Array.isArray(secenekler.npcler) ? secenekler.npcler : [],
+      dusmanlar: Array.isArray(secenekler.dusmanlar) ? secenekler.dusmanlar : [],
+      kurallar: Array.isArray(secenekler.kurallar) ? secenekler.kurallar : [],
       olaylar: Array.isArray(secenekler.olaylar) ? secenekler.olaylar : [],
       olusturmaZamani: new Date().toISOString()
     };
@@ -58,6 +102,21 @@ export class MaceraMotoru {
     for (const dugum of sablon.dugumler || []) {
       await this.depo.dugumDurumuAyarla(oda.kod, dugum.id, dugum.baslangicDurumu || "sakin", null);
     }
+    // Gerçek zamanlı dünya durumunu (görevler, NPC'ler, düşmanlar, bayraklar, para birimi) hazırla.
+    const guncelOda = await this.depo.odaGetir(oda.kod);
+    if (guncelOda) {
+      evrenDurumunuHazirla(guncelOda.evren, sablon);
+      const pb = guncelOda.evren.paraBirimi || "egca";
+      for (const o of Object.values(guncelOda.oyuncular || {})) {
+        o.statlar = o.statlar || {};
+        if (typeof o.statlar[pb] !== "number") {
+          o.statlar[pb] = (sablon.baslangicStatlari && typeof sablon.baslangicStatlari[pb] === "number")
+            ? sablon.baslangicStatlari[pb] : 0;
+        }
+      }
+      await this.depo.odaKaydet(oda.kod, guncelOda);
+      return guncelOda;
+    }
     return oda;
   }
 
@@ -74,19 +133,48 @@ export class MaceraMotoru {
     return this.depo.oyuncuGetir(odaKod, oyuncuId);
   }
 
+  komsuDugumlerMi(evren, kaynakId, hedefId) {
+    if (!kaynakId || !hedefId || kaynakId === hedefId) return true;
+    const dugumler = Array.isArray(evren && evren.dugumler) ? evren.dugumler : [];
+    const acikBaglantiVar = dugumler.some((d) => d && Array.isArray(d.baglantilar) && d.baglantilar.length > 0);
+    if (acikBaglantiVar) {
+      const kaynak = dugumler.find((d) => d && d.id === kaynakId);
+      const hedef = dugumler.find((d) => d && d.id === hedefId);
+      const aToB = !!(kaynak && Array.isArray(kaynak.baglantilar) && kaynak.baglantilar.includes(hedefId));
+      const bToA = !!(hedef && Array.isArray(hedef.baglantilar) && hedef.baglantilar.includes(kaynakId));
+      return aToB || bToA;
+    }
+    const idxA = dugumler.findIndex((d) => (typeof d === "string" ? d : d.id) === kaynakId);
+    const idxB = dugumler.findIndex((d) => (typeof d === "string" ? d : d.id) === hedefId);
+    if (idxA < 0 || idxB < 0) return false;
+    if (Math.abs(idxA - idxB) === 1) return true;
+    if (dugumler.length >= 4 && ((idxA === 0 && idxB === dugumler.length - 1) || (idxB === 0 && idxA === dugumler.length - 1))) {
+      return true;
+    }
+    return false;
+  }
+
   async oyuncuKonumGuncelle(odaKod, oyuncuId, dugumId) {
     const oda = await this.depo.odaGetir(odaKod);
     if (!oda) throw new MaceraHata(`Oda bulunamadı: ${odaKod}`);
-    const dugumVar = (oda.evren.dugumler || []).some
-      ? (oda.evren.dugumler || []).some((d) => d.id === dugumId)
-      : Object.prototype.hasOwnProperty.call(oda.evren.dugumIndex || {}, dugumId);
-    if (!dugumVar) throw new MaceraHata(`Düğüm bulunamadı: ${dugumId}`);
+    const hedefDugum = (oda.evren.dugumler || []).find
+      ? (oda.evren.dugumler || []).find((d) => d.id === dugumId)
+      : (oda.evren.dugumIndex && oda.evren.dugumIndex[dugumId]);
+    if (!hedefDugum) throw new MaceraHata(`Düğüm bulunamadı: ${dugumId}`);
+    if (!dugumGorunurMu(oda.evren, hedefDugum)) {
+      throw new MaceraHata("Bu yer henüz keşfedilmedi (sis perdesi kapalı).");
+    }
     const oyuncu = await this.depo.oyuncuGetir(odaKod, oyuncuId);
     if (!oyuncu) throw new MaceraHata(`Oyuncu bulunamadı: ${oyuncuId}`);
     if (oyuncu.haritaKilidi) {
       throw new MaceraHata("Oyuncu tutsak; hareket reddedildi.");
     }
     const eskiDugumId = oyuncu.dugumId;
+    if (oda.evren && oda.evren.komsuKisitli && eskiDugumId && eskiDugumId !== dugumId) {
+      if (!this.komsuDugumlerMi(oda.evren, eskiDugumId, dugumId)) {
+        throw new MaceraHata("Bu düğüme doğrudan bağlantı yok; yalnızca komşu düğümlere ilerlenebilir.");
+      }
+    }
     const sonuc = await this.depo.oyuncuKonumGuncelle(odaKod, oyuncuId, dugumId);
 
     if (eskiDugumId !== dugumId) {
@@ -98,6 +186,16 @@ export class MaceraMotoru {
         if (guncel.fisiltiKanaliId) {
           try { await this.depo.fisiltiKanaliKapat(odaKod, guncel.fisiltiKanaliId); } catch (e) { /* yok say */ }
           await this.depo.oyuncuGuncelle(odaKod, oyuncuId, { fisiltiKanaliId: null });
+        }
+      }
+      // Dünya kurallarını ve görev aşamalarını değerlendir
+      const tazeOda = await this.depo.odaGetir(odaKod);
+      if (tazeOda && tazeOda.mod === "aktif") {
+        const aktifO = tazeOda.oyuncular && tazeOda.oyuncular[oyuncuId];
+        const kSonuc = kurallariDegerlendir(tazeOda, { dugumId, oyuncu: aktifO });
+        const gSonuc = gorevDurumlariniGuncelle(tazeOda, aktifO);
+        if (kSonuc.degisti || gSonuc.degisti) {
+          await this.depo.odaKaydet(odaKod, tazeOda);
         }
       }
     }
@@ -219,102 +317,228 @@ export class MaceraMotoru {
   //   - tutsakEt: true
   //   - mesaj: metin
 
+  _hedefOlayCoz(olay, secenekId) {
+    if (!olay) return null;
+    if (secenekId && Array.isArray(olay.secenekler)) {
+      const sec = olay.secenekler.find((s) => s && s.id === secenekId);
+      if (!sec) return null;
+      return {
+        ...sec,
+        dugumId: sec.dugumId || olay.dugumId,
+        ayniDugumdeMinOyuncu: sec.ayniDugumdeMinOyuncu ?? olay.ayniDugumdeMinOyuncu,
+        dugumDurumuGerekli: sec.dugumDurumuGerekli || olay.dugumDurumuGerekli,
+        grupEtkisi: sec.grupEtkisi !== undefined ? sec.grupEtkisi : olay.grupEtkisi
+      };
+    }
+    return olay;
+  }
+
   async olayTetiklenebilirMi(odaKod, oyuncuId, olay, secenekler = {}) {
     const lehineCevir = !!(secenekler && secenekler.lehineCevir);
-    const oyuncu = await this.depo.oyuncuGetir(odaKod, oyuncuId);
+    const simdiMs = typeof secenekler.simdiMs === "number" ? secenekler.simdiMs : Date.now();
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda) return false;
+    const oyuncu = oda.oyuncular && oda.oyuncular[oyuncuId];
     if (!oyuncu) return false;
-    if (olay.dugumId && oyuncu.dugumId !== olay.dugumId) return false;
 
-    const statlar = oyuncu.statlar || {};
-    if (olay.statEsik && typeof olay.statEsik === "object") {
-      let eksikToplam = 0;
-      for (const [stat, min] of Object.entries(olay.statEsik)) {
-        const mevcut = typeof statlar[stat] === "number" ? statlar[stat] : 0;
-        if (mevcut < min) {
-          if (!lehineCevir) return false;
-          eksikToplam += (min - mevcut);
+    const kullanim = olayKullanimKontrol(oda, oyuncuId, olay, simdiMs);
+    if (!kullanim.uygun) return false;
+
+    // Çok seçenekli olayda secenekId belirtilmemişse en az 1 seçeneğin veya riskli seçeneğin uygun olması yeterlidir
+    if (!secenekler.secenekId && Array.isArray(olay.secenekler) && olay.secenekler.length > 0) {
+      if (olay.dugumId && oyuncu.dugumId !== olay.dugumId) return false;
+      for (const s of olay.secenekler) {
+        if (await this.olayTetiklenebilirMi(odaKod, oyuncuId, olay, { ...secenekler, secenekId: s.id })) {
+          return true;
         }
       }
-      if (lehineCevir && eksikToplam > 0) {
-        const enerji = typeof statlar.beyazTasEnerjisi === "number" ? statlar.beyazTasEnerjisi : 0;
-        if (enerji < eksikToplam) return false;
-      }
+      return false;
     }
-    const etiketler = Array.isArray(oyuncu.etiketler) ? oyuncu.etiketler : [];
-    if (Array.isArray(olay.etiketGerekli)) {
-      for (const e of olay.etiketGerekli) if (!etiketler.includes(e)) return false;
-    }
-    if (Array.isArray(olay.etiketYasak)) {
-      for (const e of olay.etiketYasak) if (etiketler.includes(e)) return false;
-    }
-    if (typeof olay.rezonansMin === "number") {
+
+    const hedef = this._hedefOlayCoz(olay, secenekler.secenekId);
+    if (!hedef) return false;
+    if (!kosulSaglandiMi(hedef, oda, oyuncu, { lehineCevir })) return false;
+
+    if (typeof hedef.rezonansMin === "number") {
       const r = await this.tasRezonansiHesapla(odaKod, oyuncuId);
-      if (r.toplam < olay.rezonansMin) return false;
+      if (r.toplam < hedef.rezonansMin) return false;
     }
     return true;
   }
 
   async olayUygula(odaKod, oyuncuId, olay, secenekler = {}) {
     const lehineCevir = !!(secenekler && secenekler.lehineCevir);
-    if (!(await this.olayTetiklenebilirMi(odaKod, oyuncuId, olay, secenekler))) {
+    const simdiMs = typeof secenekler.simdiMs === "number" ? secenekler.simdiMs : Date.now();
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda) throw new MaceraHata(`Oda bulunamadı: ${odaKod}`);
+    if (oda.mod !== "aktif") throw new MaceraHata("Oda anı modunda; olay uygulanamaz.");
+    const aktifO = oda.oyuncular && oda.oyuncular[oyuncuId];
+    if (!aktifO) throw new MaceraHata(`Oyuncu bulunamadı: ${oyuncuId}`);
+
+    evrenDurumunuHazirla(oda.evren);
+    const kullanim = olayKullanimKontrol(oda, oyuncuId, olay, simdiMs);
+    if (!kullanim.uygun) {
+      return { uygulandi: false, sebep: kullanim.sebep };
+    }
+
+    const secenekId = secenekler.secenekId || (Array.isArray(olay.secenekler) && olay.secenekler[0] ? olay.secenekler[0].id : null);
+    const hedef = this._hedefOlayCoz(olay, secenekId);
+    if (!hedef) return { uygulandi: false, sebep: "Geçerli olay seçeneği bulunamadı." };
+
+    // Konum, grup sayısı ve düğüm durumu sert koşullardır (riskli deneme bunları aşamaz)
+    if (hedef.dugumId && aktifO.dugumId !== hedef.dugumId) {
+      return { uygulandi: false, sebep: "Bu olay yalnızca ilgili düğümde uygulanabilir." };
+    }
+    if (typeof hedef.ayniDugumdeMinOyuncu === "number" && hedef.ayniDugumdeMinOyuncu > 1) {
+      const ayniSayi = Object.values(oda.oyuncular || {}).filter((o) => o && o.dugumId === aktifO.dugumId).length;
+      if (ayniSayi < hedef.ayniDugumdeMinOyuncu) {
+        return { uygulandi: false, sebep: `Bu olay için aynı noktada en az ${hedef.ayniDugumdeMinOyuncu} gezgin olmalı.` };
+      }
+    }
+
+    let kosulTamam = kosulSaglandiMi(hedef, oda, aktifO, { lehineCevir });
+    if (kosulTamam && typeof hedef.rezonansMin === "number") {
+      const r = await this.tasRezonansiHesapla(odaKod, oyuncuId);
+      if (r.toplam < hedef.rezonansMin) kosulTamam = false;
+    }
+
+    if (!kosulTamam) {
+      if (hedef.riskli && hedef.basarisizSonuc) {
+        const etkiler = etkileriUygula(oda, aktifO, hedef.basarisizSonuc, simdiMs);
+        olayKullanimKaydet(oda, oyuncuId, olay, simdiMs);
+        const kSonuc = kurallariDegerlendir(oda, { oyuncu: aktifO }, simdiMs);
+        const gSonuc = gorevDurumlariniGuncelle(oda, aktifO, simdiMs);
+        await this.depo.odaKaydet(odaKod, oda);
+        return {
+          uygulandi: true,
+          basarili: false,
+          riskBasarisiz: true,
+          mesaj: hedef.basarisizSonuc.mesaj || "Riskli deneme başarısız oldu!",
+          etkiler,
+          ...(etkiler.kazanimMesajlari && etkiler.kazanimMesajlari.length ? { kazanimMesajlari: etkiler.kazanimMesajlari } : {}),
+          dunyaMesajlari: [...kSonuc.mesajlar, ...gSonuc.mesajlar]
+        };
+      }
       return { uygulandi: false, sebep: "Koşullar sağlanmadı." };
     }
-    if (lehineCevir && olay.statEsik && typeof olay.statEsik === "object") {
-      const oyuncu = await this.depo.oyuncuGetir(odaKod, oyuncuId);
-      const statlar = (oyuncu && oyuncu.statlar) || {};
-      let eksikToplam = 0;
-      for (const [stat, min] of Object.entries(olay.statEsik)) {
-        const mevcut = typeof statlar[stat] === "number" ? statlar[stat] : 0;
-        if (mevcut < min) eksikToplam += (min - mevcut);
-      }
-      if (eksikToplam > 0) {
-        await this.depo.oyuncuStatArttir(odaKod, oyuncuId, "beyazTasEnerjisi", -eksikToplam);
-      }
-    }
-    const sonuc = { uygulandi: true, mesaj: olay.mesaj || null, etkiler: [] };
 
-    if (olay.statDegisim && typeof olay.statDegisim === "object") {
-      for (const [stat, delta] of Object.entries(olay.statDegisim)) {
-        await this.depo.oyuncuStatArttir(odaKod, oyuncuId, stat, delta);
-        sonuc.etkiler.push(`stat:${stat}:${delta}`);
+    // Başarılı: lehineCevir enerjisi ve varsa para bedelini düş
+    if (lehineCevir && hedef.statEsik && typeof hedef.statEsik === "object") {
+      const eksikToplam = eksikStatHesapla(hedef.statEsik, etkinStatlarHesapla(aktifO));
+      if (eksikToplam > 0) {
+        aktifO.statlar.beyazTasEnerjisi = Math.max(0, (aktifO.statlar.beyazTasEnerjisi || 0) - eksikToplam);
       }
     }
-    if (Array.isArray(olay.etiketEkle)) {
-      for (const e of olay.etiketEkle) {
-        await this.depo.oyuncuEtiketEkle(odaKod, oyuncuId, e);
-        sonuc.etkiler.push(`etiketEkle:${e}`);
-      }
+    if (typeof hedef.bedelPara === "number" && hedef.bedelPara > 0) {
+      const pb = oda.evren.paraBirimi || "egca";
+      aktifO.statlar[pb] = Math.max(0, (aktifO.statlar[pb] || 0) - hedef.bedelPara);
     }
-    if (Array.isArray(olay.etiketKaldir)) {
-      for (const e of olay.etiketKaldir) {
-        await this.depo.oyuncuEtiketKaldir(odaKod, oyuncuId, e);
-        sonuc.etkiler.push(`etiketKaldir:${e}`);
-      }
+
+    const etkiler = etkileriUygula(oda, aktifO, hedef, simdiMs);
+    olayKullanimKaydet(oda, oyuncuId, olay, simdiMs);
+    const kSonuc = kurallariDegerlendir(oda, { oyuncu: aktifO }, simdiMs);
+    const gSonuc = gorevDurumlariniGuncelle(oda, aktifO, simdiMs);
+    await this.depo.odaKaydet(odaKod, oda);
+
+    const sonuc = {
+      uygulandi: true,
+      basarili: true,
+      mesaj: hedef.mesaj || olay.mesaj || null,
+      etkiler
+    };
+    if (etkiler.kazanimMesajlari && etkiler.kazanimMesajlari.length > 0) {
+      sonuc.kazanimMesajlari = etkiler.kazanimMesajlari;
     }
-    if (olay.dugumMutasyon && typeof olay.dugumMutasyon === "object") {
-      const dm = olay.dugumMutasyon;
-      await this.dugumMutasyon(odaKod, dm.dugumId || (await this.depo.oyuncuGetir(odaKod, oyuncuId)).dugumId, dm.durum, dm.iz || null);
-      sonuc.etkiler.push(`dugumMutasyon:${dm.durum}`);
-    }
-    if (olay.esyaEkle) {
-      await this.depo.esyaEkle(odaKod, oyuncuId, olay.esyaEkle);
-      sonuc.etkiler.push("esyaEkle");
-    }
-    if (olay.tutsakEt) {
-      await this.oyuncuTutsakEt(odaKod, oyuncuId);
-      sonuc.etkiler.push("tutsakEt");
-    }
+    const ekMesajlar = [...kSonuc.mesajlar, ...gSonuc.mesajlar];
+    if (ekMesajlar.length > 0) sonuc.dunyaMesajlari = ekMesajlar;
     return sonuc;
   }
 
-  async uygunOlaylariBul(odaKod, oyuncuId) {
+  async uygunOlaylariBul(odaKod, oyuncuId, secenekler = {}) {
     const oda = await this.depo.odaGetir(odaKod);
     if (!oda) return [];
     const sablon = await this.depo.sablonGetir(oda.sablonId);
     const olaylar = Array.isArray(sablon && sablon.olaylar) ? sablon.olaylar : (Array.isArray(oda.evren && oda.evren.olaylar) ? oda.evren.olaylar : []);
     const sonuc = [];
     for (const olay of olaylar) {
-      if (await this.olayTetiklenebilirMi(odaKod, oyuncuId, olay)) sonuc.push(olay);
+      if (await this.olayTetiklenebilirMi(odaKod, oyuncuId, olay, secenekler)) sonuc.push(olay);
+    }
+    return sonuc;
+  }
+
+  // ---- Gerçek zamanlı dünya, görev, NPC ve düşman etkileşimleri ----
+
+  async dunyaDurumuGuncelle(odaKod, oyuncuId = null, simdiMs = Date.now()) {
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda || oda.mod !== "aktif") return { degisti: false, mesajlar: [] };
+    evrenDurumunuHazirla(oda.evren);
+    const aktifO = oyuncuId && oda.oyuncular ? oda.oyuncular[oyuncuId] : null;
+    const kSonuc = kurallariDegerlendir(oda, { oyuncu: aktifO }, simdiMs);
+    const gSonuc = gorevDurumlariniGuncelle(oda, aktifO, simdiMs);
+    const degisti = kSonuc.degisti || gSonuc.degisti;
+    if (degisti) await this.depo.odaKaydet(odaKod, oda);
+    return { degisti, mesajlar: [...kSonuc.mesajlar, ...gSonuc.mesajlar], oda };
+  }
+
+  async npcDiyalogUygula(odaKod, oyuncuId, npcId, secenekId, simdiMs = Date.now()) {
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda) throw new MaceraHata(`Oda bulunamadı: ${odaKod}`);
+    if (oda.mod !== "aktif") throw new MaceraHata("Oda anı modunda; etkileşim reddedildi.");
+    const oyuncu = oda.oyuncular && oda.oyuncular[oyuncuId];
+    if (!oyuncu) throw new MaceraHata(`Oyuncu bulunamadı: ${oyuncuId}`);
+    const sonuc = _npcDiyalogUygula(oda, oyuncu, npcId, secenekId, simdiMs);
+    if (sonuc.basarili) {
+      const kSonuc = kurallariDegerlendir(oda, { oyuncu }, simdiMs);
+      const gSonuc = gorevDurumlariniGuncelle(oda, oyuncu, simdiMs);
+      await this.depo.odaKaydet(odaKod, oda);
+      sonuc.dunyaMesajlari = [...kSonuc.mesajlar, ...gSonuc.mesajlar];
+    }
+    return sonuc;
+  }
+
+  async npcTakasUygula(odaKod, oyuncuId, npcId, takasId, simdiMs = Date.now()) {
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda) throw new MaceraHata(`Oda bulunamadı: ${odaKod}`);
+    if (oda.mod !== "aktif") throw new MaceraHata("Oda anı modunda; etkileşim reddedildi.");
+    const oyuncu = oda.oyuncular && oda.oyuncular[oyuncuId];
+    if (!oyuncu) throw new MaceraHata(`Oyuncu bulunamadı: ${oyuncuId}`);
+    const sonuc = _npcTakasUygula(oda, oyuncu, npcId, takasId, simdiMs);
+    if (sonuc.basarili) {
+      const kSonuc = kurallariDegerlendir(oda, { oyuncu }, simdiMs);
+      const gSonuc = gorevDurumlariniGuncelle(oda, oyuncu, simdiMs);
+      await this.depo.odaKaydet(odaKod, oda);
+      sonuc.dunyaMesajlari = [...kSonuc.mesajlar, ...gSonuc.mesajlar];
+    }
+    return sonuc;
+  }
+
+  async dusmanKarsilasmaUygula(odaKod, oyuncuId, dusmanId, yaklasim, secenekler = {}, simdiMs = Date.now()) {
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda) throw new MaceraHata(`Oda bulunamadı: ${odaKod}`);
+    if (oda.mod !== "aktif") throw new MaceraHata("Oda anı modunda; etkileşim reddedildi.");
+    const oyuncu = oda.oyuncular && oda.oyuncular[oyuncuId];
+    if (!oyuncu) throw new MaceraHata(`Oyuncu bulunamadı: ${oyuncuId}`);
+    const sonuc = _dusmanKarsilasmaUygula(oda, oyuncu, dusmanId, yaklasim, secenekler, simdiMs);
+    const kSonuc = kurallariDegerlendir(oda, { oyuncu }, simdiMs);
+    const gSonuc = gorevDurumlariniGuncelle(oda, oyuncu, simdiMs);
+    await this.depo.odaKaydet(odaKod, oda);
+    sonuc.dunyaMesajlari = [...kSonuc.mesajlar, ...gSonuc.mesajlar];
+    return sonuc;
+  }
+
+  async oyuncuEtkilesimUygula(odaKod, kaynakId, hedefId, etkilesimId, simdiMs = Date.now()) {
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda) throw new MaceraHata(`Oda bulunamadı: ${odaKod}`);
+    if (oda.mod !== "aktif") throw new MaceraHata("Oda anı modunda; etkileşim reddedildi.");
+    const kaynak = oda.oyuncular && oda.oyuncular[kaynakId];
+    const hedef = oda.oyuncular && oda.oyuncular[hedefId];
+    if (!kaynak || !hedef) throw new MaceraHata("Oyuncu bulunamadı.");
+    const sonuc = _oyuncuEtkilesimUygula(oda, kaynak, hedef, etkilesimId, simdiMs);
+    if (sonuc.basarili) {
+      const kSonuc = kurallariDegerlendir(oda, { oyuncu: kaynak }, simdiMs);
+      const gSonuc = gorevDurumlariniGuncelle(oda, kaynak, simdiMs);
+      await this.depo.odaKaydet(odaKod, oda);
+      sonuc.dunyaMesajlari = [...kSonuc.mesajlar, ...gSonuc.mesajlar];
     }
     return sonuc;
   }
