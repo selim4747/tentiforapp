@@ -4,6 +4,17 @@
 // Veri erişimi yalnızca MaceraDeposu arayüzü üzerinden yapılır (adaptör).
 
 import { YerelDepo, MaceraHata } from "./macera-depo.js";
+import {
+  evrenDurumunuHazirla,
+  dugumGorunurMu,
+  kurallariDegerlendir,
+  gorevDurumlariniGuncelle,
+  bayrakAyarla,
+  dugumAc,
+  npcDiyalogUygula as _npcDiyalogUygula,
+  npcTakasUygula as _npcTakasUygula,
+  dusmanKarsilasmaUygula as _dusmanKarsilasmaUygula
+} from "./macera-dunya.js";
 
 const CEKIRDEK_STATLAR = ["can", "guc", "bilgi", "beyazTasEnerjisi"];
 
@@ -17,23 +28,41 @@ export class MaceraMotoru {
   async sablonOlustur(secenekler = {}) {
     const dugumler = Array.isArray(secenekler.dugumler) ? secenekler.dugumler : [];
     const baslangicDugumuId = secenekler.baslangicDugumuId || (dugumler[0] ? dugumler[0].id : null);
+    const paraBirimi = String(secenekler.paraBirimi || "egca").trim() || "egca";
+    const baslangicStatlari = { ...(secenekler.baslangicStatlari || { can: 5, guc: 1, bilgi: 1, beyazTasEnerjisi: 0 }) };
+    if (typeof baslangicStatlari[paraBirimi] !== "number") baslangicStatlari[paraBirimi] = 0;
+
     const sablon = {
       id: secenekler.id || null,
       ad: secenekler.ad || "Adsız Macera",
       aciklama: secenekler.aciklama || "",
+      paraBirimi,
       dugumler: dugumler.map((d) => ({
         id: d.id,
         ad: d.ad || d.id,
         aciklama: d.aciklama || "",
         baslangicDurumu: d.baslangicDurumu || "sakin",
+        ...(d.tur ? { tur: d.tur } : {}),
+        ...(d.haritaId ? { haritaId: d.haritaId } : {}),
+        ...(typeof d.x === "number" ? { x: d.x } : {}),
+        ...(typeof d.y === "number" ? { y: d.y } : {}),
+        ...(d.gizli ? { gizli: true } : {}),
+        ...(d.acilisBayragi ? { acilisBayragi: d.acilisBayragi } : {}),
+        ...(d.altGecit ? { altGecit: d.altGecit } : {}),
         ...(Array.isArray(d.baglantilar) ? { baglantilar: [...d.baglantilar] } : {})
       })),
       dugumIndex: Object.fromEntries(dugumler.map((d) => [d.id, d])),
       baslangicDugumuId,
-      baslangicStatlari: secenekler.baslangicStatlari || { can: 5, guc: 1, bilgi: 1, beyazTasEnerjisi: 0 },
+      baslangicStatlari,
       acikOpsiyonelStatlar: Array.isArray(secenekler.acikOpsiyonelStatlar) ? secenekler.acikOpsiyonelStatlar : [],
       maksimumCan: typeof secenekler.maksimumCan === "number" ? secenekler.maksimumCan : 10,
       komsuKisitli: !!secenekler.komsuKisitli,
+      ...(secenekler.haritalar && typeof secenekler.haritalar === "object" ? { haritalar: secenekler.haritalar } : {}),
+      ...(secenekler.aktifHaritaId ? { aktifHaritaId: secenekler.aktifHaritaId } : {}),
+      gorevler: Array.isArray(secenekler.gorevler) ? secenekler.gorevler : [],
+      npcler: Array.isArray(secenekler.npcler) ? secenekler.npcler : [],
+      dusmanlar: Array.isArray(secenekler.dusmanlar) ? secenekler.dusmanlar : [],
+      kurallar: Array.isArray(secenekler.kurallar) ? secenekler.kurallar : [],
       olaylar: Array.isArray(secenekler.olaylar) ? secenekler.olaylar : [],
       olusturmaZamani: new Date().toISOString()
     };
@@ -59,6 +88,21 @@ export class MaceraMotoru {
     // Düğüm durumlarını başlangıç değerleriyle doldur.
     for (const dugum of sablon.dugumler || []) {
       await this.depo.dugumDurumuAyarla(oda.kod, dugum.id, dugum.baslangicDurumu || "sakin", null);
+    }
+    // Gerçek zamanlı dünya durumunu (görevler, NPC'ler, düşmanlar, bayraklar, para birimi) hazırla.
+    const guncelOda = await this.depo.odaGetir(oda.kod);
+    if (guncelOda) {
+      evrenDurumunuHazirla(guncelOda.evren, sablon);
+      const pb = guncelOda.evren.paraBirimi || "egca";
+      for (const o of Object.values(guncelOda.oyuncular || {})) {
+        o.statlar = o.statlar || {};
+        if (typeof o.statlar[pb] !== "number") {
+          o.statlar[pb] = (sablon.baslangicStatlari && typeof sablon.baslangicStatlari[pb] === "number")
+            ? sablon.baslangicStatlari[pb] : 0;
+        }
+      }
+      await this.depo.odaKaydet(oda.kod, guncelOda);
+      return guncelOda;
     }
     return oda;
   }
@@ -100,10 +144,13 @@ export class MaceraMotoru {
   async oyuncuKonumGuncelle(odaKod, oyuncuId, dugumId) {
     const oda = await this.depo.odaGetir(odaKod);
     if (!oda) throw new MaceraHata(`Oda bulunamadı: ${odaKod}`);
-    const dugumVar = (oda.evren.dugumler || []).some
-      ? (oda.evren.dugumler || []).some((d) => d.id === dugumId)
-      : Object.prototype.hasOwnProperty.call(oda.evren.dugumIndex || {}, dugumId);
-    if (!dugumVar) throw new MaceraHata(`Düğüm bulunamadı: ${dugumId}`);
+    const hedefDugum = (oda.evren.dugumler || []).find
+      ? (oda.evren.dugumler || []).find((d) => d.id === dugumId)
+      : (oda.evren.dugumIndex && oda.evren.dugumIndex[dugumId]);
+    if (!hedefDugum) throw new MaceraHata(`Düğüm bulunamadı: ${dugumId}`);
+    if (!dugumGorunurMu(oda.evren, hedefDugum)) {
+      throw new MaceraHata("Bu yer henüz keşfedilmedi (sis perdesi kapalı).");
+    }
     const oyuncu = await this.depo.oyuncuGetir(odaKod, oyuncuId);
     if (!oyuncu) throw new MaceraHata(`Oyuncu bulunamadı: ${oyuncuId}`);
     if (oyuncu.haritaKilidi) {
@@ -126,6 +173,16 @@ export class MaceraMotoru {
         if (guncel.fisiltiKanaliId) {
           try { await this.depo.fisiltiKanaliKapat(odaKod, guncel.fisiltiKanaliId); } catch (e) { /* yok say */ }
           await this.depo.oyuncuGuncelle(odaKod, oyuncuId, { fisiltiKanaliId: null });
+        }
+      }
+      // Dünya kurallarını ve görev aşamalarını değerlendir
+      const tazeOda = await this.depo.odaGetir(odaKod);
+      if (tazeOda && tazeOda.mod === "aktif") {
+        const aktifO = tazeOda.oyuncular && tazeOda.oyuncular[oyuncuId];
+        const kSonuc = kurallariDegerlendir(tazeOda, { dugumId, oyuncu: aktifO });
+        const gSonuc = gorevDurumlariniGuncelle(tazeOda, aktifO);
+        if (kSonuc.degisti || gSonuc.degisti) {
+          await this.depo.odaKaydet(odaKod, tazeOda);
         }
       }
     }
@@ -332,6 +389,42 @@ export class MaceraMotoru {
       await this.oyuncuTutsakEt(odaKod, oyuncuId);
       sonuc.etkiler.push("tutsakEt");
     }
+    // Dünya bayrakları, sis perdesi açma, para değişimi ve görev/kural değerlendirmesi
+    const tazeOda = await this.depo.odaGetir(odaKod);
+    if (tazeOda && tazeOda.mod === "aktif") {
+      evrenDurumunuHazirla(tazeOda.evren);
+      const aktifO = tazeOda.oyuncular && tazeOda.oyuncular[oyuncuId];
+      let degisti = false;
+      if (typeof olay.paraDegisim === "number" && olay.paraDegisim !== 0 && aktifO) {
+        const pb = tazeOda.evren.paraBirimi || "egca";
+        aktifO.statlar = aktifO.statlar || {};
+        aktifO.statlar[pb] = Math.max(0, (aktifO.statlar[pb] || 0) + olay.paraDegisim);
+        sonuc.etkiler.push(`para:${pb}:${olay.paraDegisim}`);
+        degisti = true;
+      }
+      if (olay.bayrakEkle) {
+        const bListe = Array.isArray(olay.bayrakEkle) ? olay.bayrakEkle : [olay.bayrakEkle];
+        for (const b of bListe) { bayrakAyarla(tazeOda.evren, b, true); sonuc.etkiler.push(`bayrak:${b}`); }
+        degisti = true;
+      }
+      if (olay.bayrakKaldir) {
+        const bListe = Array.isArray(olay.bayrakKaldir) ? olay.bayrakKaldir : [olay.bayrakKaldir];
+        for (const b of bListe) bayrakAyarla(tazeOda.evren, b, false);
+        degisti = true;
+      }
+      if (olay.dugumAc) {
+        const dListe = Array.isArray(olay.dugumAc) ? olay.dugumAc : [olay.dugumAc];
+        for (const dId of dListe) { dugumAc(tazeOda.evren, dId); sonuc.etkiler.push(`dugumAc:${dId}`); }
+        degisti = true;
+      }
+      const kSonuc = kurallariDegerlendir(tazeOda, { oyuncu: aktifO });
+      const gSonuc = gorevDurumlariniGuncelle(tazeOda, aktifO);
+      if (degisti || kSonuc.degisti || gSonuc.degisti) {
+        await this.depo.odaKaydet(odaKod, tazeOda);
+      }
+      const ekMesajlar = [...kSonuc.mesajlar, ...gSonuc.mesajlar];
+      if (ekMesajlar.length > 0) sonuc.dunyaMesajlari = ekMesajlar;
+    }
     return sonuc;
   }
 
@@ -344,6 +437,66 @@ export class MaceraMotoru {
     for (const olay of olaylar) {
       if (await this.olayTetiklenebilirMi(odaKod, oyuncuId, olay, secenekler)) sonuc.push(olay);
     }
+    return sonuc;
+  }
+
+  // ---- Gerçek zamanlı dünya, görev, NPC ve düşman etkileşimleri ----
+
+  async dunyaDurumuGuncelle(odaKod, oyuncuId = null, simdiMs = Date.now()) {
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda || oda.mod !== "aktif") return { degisti: false, mesajlar: [] };
+    evrenDurumunuHazirla(oda.evren);
+    const aktifO = oyuncuId && oda.oyuncular ? oda.oyuncular[oyuncuId] : null;
+    const kSonuc = kurallariDegerlendir(oda, { oyuncu: aktifO }, simdiMs);
+    const gSonuc = gorevDurumlariniGuncelle(oda, aktifO, simdiMs);
+    const degisti = kSonuc.degisti || gSonuc.degisti;
+    if (degisti) await this.depo.odaKaydet(odaKod, oda);
+    return { degisti, mesajlar: [...kSonuc.mesajlar, ...gSonuc.mesajlar], oda };
+  }
+
+  async npcDiyalogUygula(odaKod, oyuncuId, npcId, secenekId, simdiMs = Date.now()) {
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda) throw new MaceraHata(`Oda bulunamadı: ${odaKod}`);
+    if (oda.mod !== "aktif") throw new MaceraHata("Oda anı modunda; etkileşim reddedildi.");
+    const oyuncu = oda.oyuncular && oda.oyuncular[oyuncuId];
+    if (!oyuncu) throw new MaceraHata(`Oyuncu bulunamadı: ${oyuncuId}`);
+    const sonuc = _npcDiyalogUygula(oda, oyuncu, npcId, secenekId, simdiMs);
+    if (sonuc.basarili) {
+      const kSonuc = kurallariDegerlendir(oda, { oyuncu }, simdiMs);
+      const gSonuc = gorevDurumlariniGuncelle(oda, oyuncu, simdiMs);
+      await this.depo.odaKaydet(odaKod, oda);
+      sonuc.dunyaMesajlari = [...kSonuc.mesajlar, ...gSonuc.mesajlar];
+    }
+    return sonuc;
+  }
+
+  async npcTakasUygula(odaKod, oyuncuId, npcId, takasId, simdiMs = Date.now()) {
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda) throw new MaceraHata(`Oda bulunamadı: ${odaKod}`);
+    if (oda.mod !== "aktif") throw new MaceraHata("Oda anı modunda; etkileşim reddedildi.");
+    const oyuncu = oda.oyuncular && oda.oyuncular[oyuncuId];
+    if (!oyuncu) throw new MaceraHata(`Oyuncu bulunamadı: ${oyuncuId}`);
+    const sonuc = _npcTakasUygula(oda, oyuncu, npcId, takasId, simdiMs);
+    if (sonuc.basarili) {
+      const kSonuc = kurallariDegerlendir(oda, { oyuncu }, simdiMs);
+      const gSonuc = gorevDurumlariniGuncelle(oda, oyuncu, simdiMs);
+      await this.depo.odaKaydet(odaKod, oda);
+      sonuc.dunyaMesajlari = [...kSonuc.mesajlar, ...gSonuc.mesajlar];
+    }
+    return sonuc;
+  }
+
+  async dusmanKarsilasmaUygula(odaKod, oyuncuId, dusmanId, yaklasim, secenekler = {}, simdiMs = Date.now()) {
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda) throw new MaceraHata(`Oda bulunamadı: ${odaKod}`);
+    if (oda.mod !== "aktif") throw new MaceraHata("Oda anı modunda; etkileşim reddedildi.");
+    const oyuncu = oda.oyuncular && oda.oyuncular[oyuncuId];
+    if (!oyuncu) throw new MaceraHata(`Oyuncu bulunamadı: ${oyuncuId}`);
+    const sonuc = _dusmanKarsilasmaUygula(oda, oyuncu, dusmanId, yaklasim, secenekler, simdiMs);
+    const kSonuc = kurallariDegerlendir(oda, { oyuncu }, simdiMs);
+    const gSonuc = gorevDurumlariniGuncelle(oda, oyuncu, simdiMs);
+    await this.depo.odaKaydet(odaKod, oda);
+    sonuc.dunyaMesajlari = [...kSonuc.mesajlar, ...gSonuc.mesajlar];
     return sonuc;
   }
 

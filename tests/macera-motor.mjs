@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { MaceraDeposu, YerelDepo, TursoDepo } from '../js/macera/macera-depo.js';
 import { MaceraMotoru } from '../js/macera/macera-motor.js';
 import { HAZIR_SENARYOLAR, senaryoBul, dugumMetniUret } from '../js/macera/macera-senaryolar.js';
+import { haritayiMaceraVerisineCevir } from '../js/macera/macera-harita-baglanti.js';
+import { dusmanKonumuHesapla } from '../js/macera/macera-dunya.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -116,4 +118,124 @@ await motor.oyuncuKonumGuncelle(kisitliOda.kod, necaleId, 'gizli_oda');
 const sonNecale = await motor.oyuncuGetir(kisitliOda.kod, necaleId);
 assert.equal(sonNecale.dugumId, 'gizli_oda');
 
-console.log('✓ tests/macera-motor.mjs geçti (35 metot, CSP/Turso koruması, 3 kanon senaryo, komşu kısıtı).');
+// 5. Site harita içe aktarma + özel para birimi + sis perdesi + NPC + Düşman devriyesi + Görev + Süreli kural
+const veriJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'veri.json'), 'utf8'));
+const tomyeHarita = veriJson.haritalar.find((h) => h.id === 'tomye');
+assert.ok(tomyeHarita, 'veri.json içinde tomye haritası bulunmalı');
+const cevrilen = haritayiMaceraVerisineCevir(tomyeHarita);
+assert.equal(cevrilen.aktifHaritaId, 'tomye');
+assert.ok(cevrilen.dugumler.some((d) => d.id === 'blero'));
+assert.ok(cevrilen.dugumler.some((d) => d.id === 'yegim'));
+assert.ok(!cevrilen.dugumler.some((d) => d.id === 'neot'), 'Saf kıta poligonu oynanabilir düğüm olmamalı');
+
+// Sis perdesi ekle: meteor başlangıçta gizli olsun
+const dugumlerTest = cevrilen.dugumler.map((d) => (d.id === 'meteor' ? { ...d, gizli: true } : d));
+
+const gelismisSablon = await motor.sablonOlustur({
+  ad: 'Mekanik Doğrulama Oturumu',
+  paraBirimi: 'altin_kuru',
+  haritalar: cevrilen.haritalar,
+  aktifHaritaId: cevrilen.aktifHaritaId,
+  dugumler: dugumlerTest,
+  baslangicDugumuId: 'blero',
+  baslangicStatlari: { can: 8, guc: 2, bilgi: 3, beyazTasEnerjisi: 3, odak: 2, altin_kuru: 20 },
+  gorevler: [
+    {
+      id: 'ana_1',
+      ad: 'Gizli Noktaya Ulaş',
+      tur: 'ana',
+      asamalar: [
+        { id: 'a1', ad: 'İpucunu al', gerekliBayrak: 'meteor_acildi', odul: { paraDegisim: 10 } },
+        { id: 'a2', ad: 'Meteor Kraterine ulaş ve devriyeyi aş', hedefDugumId: 'meteor', dusmanId: 'devriye_1', dusmanDurum: 'herhangi_cozum' }
+      ]
+    }
+  ],
+  npcler: [
+    {
+      id: 'npc_rehber',
+      ad: 'Haritacı',
+      dugumId: 'blero',
+      baslangicGuven: 0,
+      diyaloglar: [
+        {
+          id: 'd1',
+          metin: 'Gizli konumu sor',
+          kosul: { statEsik: { bilgi: 2 } },
+          cevap: 'Meteor Krateri açıldı.',
+          guvenDegisim: 2,
+          bayrakEkle: 'meteor_acildi',
+          dugumAc: 'meteor',
+          tekSeferlik: true
+        }
+      ],
+      takaslar: [
+        { id: 't1', ad: 'Buz İksiri', bedelPara: 10, odulStat: { guc: 2 } }
+      ]
+    }
+  ],
+  dusmanlar: [
+    {
+      id: 'devriye_1',
+      ad: 'Sınır Devriyesi',
+      dugumId: 'meteor',
+      devriyeRotasi: ['meteor', 'yegim'],
+      devriyeSuresiSn: 15,
+      yaklasimlar: {
+        yuzles: { statEsik: { guc: 5 }, basariMesaj: 'Devriye alt edildi.' },
+        siz: { statEsik: { odak: 4 }, basariMesaj: 'Sessizce atlatıldı.' }
+      },
+      basarisizlik: { statDegisim: { can: -2 }, mesaj: 'Yaralandın.' }
+    }
+  ],
+  kurallar: [
+    {
+      id: 'sure_alarm',
+      tetik: 'sure',
+      bayrak: 'meteor_acildi',
+      gecikmeSn: 30,
+      sonuc: { dugumMutasyon: { dugumId: 'yegim', durum: 'kaos', iz: 'Zamanlı alarm tetiklendi.' }, bayrakEkle: 'alarm_aktif' }
+    }
+  ]
+});
+
+const gelismisOda = await motor.odaKur(gelismisSablon.id, { oyuncular: [{ ad: 'Gezgin' }] });
+const gezginId = Object.keys(gelismisOda.oyuncular)[0];
+assert.equal(gelismisOda.evren.paraBirimi, 'altin_kuru');
+assert.equal(gelismisOda.oyuncular[gezginId].statlar.altin_kuru, 20);
+
+// Sis perdesi kapalıyken meteor'a hareket reddedilmeli
+await assert.rejects(() => motor.oyuncuKonumGuncelle(gelismisOda.kod, gezginId, 'meteor'), /sis perdesi/i);
+
+// NPC diyalogu sis perdesini açmalı + görev aşama 1'i tamamlamalı (+10 altin_kuru ödülü)
+const t0 = Date.parse(gelismisOda.olusturmaZamani);
+const dRes = await motor.npcDiyalogUygula(gelismisOda.kod, gezginId, 'npc_rehber', 'd1', t0 + 1000);
+assert.equal(dRes.basarili, true);
+assert.equal(dRes.guven, 2);
+
+// NPC takası özel para birimini düşüp stat artırmalı
+const tRes = await motor.npcTakasUygula(gelismisOda.kod, gezginId, 'npc_rehber', 't1', t0 + 2000);
+assert.equal(tRes.basarili, true);
+const gSonraTakas = await motor.oyuncuGetir(gelismisOda.kod, gezginId);
+assert.equal(gSonraTakas.statlar.altin_kuru, 20); // 20 + 10 (görev ödülü) - 10 (takas)
+assert.equal(gSonraTakas.statlar.guc, 4);
+
+// Gerçek zamanlı devriye hesaplaması (t0+0sn -> meteor, t0+15sn -> yegim)
+const dObj = gelismisOda.evren.dusmanlar[0];
+assert.equal(dusmanKonumuHesapla(dObj, { durum: 'aktif' }, t0 + 2000, gelismisOda.olusturmaZamani), 'meteor');
+assert.equal(dusmanKonumuHesapla(dObj, { durum: 'aktif' }, t0 + 16000, gelismisOda.olusturmaZamani), 'yegim');
+
+// Meteor artık açık -> ilerle ve Lehine Çevir ile düşmanı aş -> Ana görev Zafer!
+await motor.oyuncuKonumGuncelle(gelismisOda.kod, gezginId, 'meteor');
+const kRes = await motor.dusmanKarsilasmaUygula(gelismisOda.kod, gezginId, 'devriye_1', 'yuzles', { lehineCevir: true }, t0 + 3000);
+assert.equal(kRes.basarili, true);
+assert.equal(kRes.durum, 'alt_edildi');
+
+// 35 saniye sonra süreli dünya kuralı tetiklenmeli
+const sureSonuc = await motor.dunyaDurumuGuncelle(gelismisOda.kod, gezginId, t0 + 35000);
+assert.equal(sureSonuc.degisti, true);
+const sonOda = await motor.odaGetir(gelismisOda.kod);
+assert.equal(sonOda.evren.bayraklar.alarm_aktif, true);
+assert.equal(sonOda.evren.dugumDurumlari.yegim.durum, 'kaos');
+assert.equal(sonOda.evren.sonuc.durum, 'zafer');
+
+console.log('✓ tests/macera-motor.mjs geçti (35 metot, CSP/Turso, 3 senaryo, komşu kısıtı, site haritası, özel para birimi, sis perdesi, NPC, devriye düşman, görev ve süreli kurallar).');
