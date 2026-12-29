@@ -338,4 +338,99 @@ assert.ok(v2OdaGuncel.evren.dusmanlar.some((d) => d.id === 'pusu_d1'), 'Pusu dü
 const rCooldown = await motor.olayUygula(v2Oda.kod, oA, { ...grupOlay, dugumId: 'd2' }, { simdiMs: simdi0 + 10000 });
 assert.equal(rCooldown.uygulandi, false);
 
-console.log('✓ tests/macera-motor.mjs geçti (35 metot, CSP/Turso, 3 senaryo, komşu kısıtı, site haritası, harita editörü, özel para birimi, sis perdesi, NPC, devriye düşman, görev, süreli kurallar ve Olay Motoru v2).');
+// 8. Yönetici Kontrollü İsimler, Eşya Kazanım Mesajı + Stat Bonusu, Yağma->Kölelik->Kaçış ve Oyuncu-Arası İhanet/Yardım
+const koySablon = await motor.sablonOlustur({
+  ad: 'Köy Kaosu Testi',
+  paraBirimi: 'egca',
+  metinler: {
+    envanterAdi: 'Heybe · Çalıntı Eşyalar',
+    enerjiAdi: 'Taş Hüzün Puanı',
+    lehineCevirAdi: 'Kaderi Zorla',
+    tutsakDurumMesaji: 'Köle alındın! Gizlice güçlenip kaçmalısın.',
+    kacisButonMetni: 'Zinciri Kır ve Kaç',
+    kacisGucArtisi: 4,
+    kacisMesaji: 'Gizlice güçlendin ve zincirlerini kırıp kaçtın!'
+  },
+  dugumler: [
+    { id: 'koy', ad: 'Sakin Köy' },
+    { id: 'ev', ad: 'Köylünün Evi' }
+  ],
+  baslangicDugumuId: 'koy',
+  baslangicStatlari: { can: 8, guc: 1, bilgi: 1, beyazTasEnerjisi: 0, egca: 0 },
+  oyuncuEtkilesimleri: [
+    {
+      id: 'arkadasini_sat',
+      ad: 'Arkadaşını Sat / İfşa Et',
+      hedefStatDegisim: { can: -3 },
+      bayrakEkle: 'ihanet_yasandi',
+      mesaj: 'Arkadaşın {kaynak} seni sattı, dayak yedin -3 can'
+    }
+  ]
+});
+const koyOda = await motor.odaKur(koySablon.id, { oyuncular: [{ ad: 'Gezgin1' }, { ad: 'Gezgin2' }] });
+const [g1, g2] = Object.keys(koyOda.oyuncular);
+assert.equal(koyOda.evren.metinler.envanterAdi, 'Heybe · Çalıntı Eşyalar');
+assert.equal(koyOda.evren.metinler.kacisGucArtisi, 4);
+
+// 8a. Silahsız ve güçsüz köy yağmalama -> riskli başarısızlık -> dayak (-2 can) + kölelik (haritaKilidi: true)
+const yagmaOlayi = {
+  id: 'koy_yagma',
+  ad: 'Köyü Yağmala',
+  dugumId: 'koy',
+  gerekliEsyaId: 'concur_kilici',
+  statEsik: { guc: 5 },
+  riskli: true,
+  basarisizSonuc: {
+    statDegisim: { can: -2 },
+    tutsakEt: true,
+    mesaj: 'Silahın yok ve gücün yetmedi; dayak yiyip köle olarak alındın!'
+  },
+  bayrakEkle: 'koy_yagmalandi',
+  mesaj: 'Köyü yağmalayıp suçu diğer köylülerin üzerine attın!'
+};
+const rYagmaFail = await motor.olayUygula(koyOda.kod, g1, yagmaOlayi);
+assert.equal(rYagmaFail.riskBasarisiz, true);
+assert.equal((await motor.oyuncuGetir(koyOda.kod, g1)).statlar.can, 6);
+assert.equal((await motor.oyuncuGetir(koyOda.kod, g1)).haritaKilidi, true);
+
+// 8b. Kölelikten gizlice güçlenip kaçış
+await motor.oyuncuStatArttir(koyOda.kod, g1, 'guc', koyOda.evren.metinler.kacisGucArtisi);
+await motor.oyuncuTutsakKaldir(koyOda.kod, g1);
+assert.equal((await motor.oyuncuGetir(koyOda.kod, g1)).haritaKilidi, false);
+assert.equal((await motor.oyuncuGetir(koyOda.kod, g1)).statlar.guc, 5);
+
+// 8c. Evden 'Efsanevi Çoncur Kılıcı'nı al -> özel kazanım mesajı + statBonus ({ guc: 3 })
+await motor.oyuncuKonumGuncelle(koyOda.kod, g1, 'ev');
+const kilicAlOlayi = {
+  id: 'kilic_al',
+  ad: 'Sandıktan Kılıcı Al',
+  dugumId: 'ev',
+  esyaEkle: {
+    id: 'concur_kilici',
+    ad: 'Efsanevi Çoncur Kılıcı',
+    rezonans: 1,
+    statBonus: { guc: 3 },
+    kazanimMesaji: 'Çok komik bir silah aldın şimdi taşına geri sok. Taşını üzmeyi seçtin'
+  },
+  mesaj: 'Evden garip bir kılıç buldun.'
+};
+const rKilic = await motor.olayUygula(koyOda.kod, g1, kilicAlOlayi);
+assert.equal(rKilic.uygulandi, true);
+assert.ok(Array.isArray(rKilic.kazanimMesajlari) && rKilic.kazanimMesajlari[0].includes('Taşını üzmeyi seçtin'), 'Özel eşya kazanım mesajı dönmeli');
+
+// Şimdi köye dönüp kılıçla yağmalama başarılı olmalı
+await motor.oyuncuKonumGuncelle(koyOda.kod, g1, 'koy');
+const rYagmaOk = await motor.olayUygula(koyOda.kod, g1, yagmaOlayi);
+assert.equal(rYagmaOk.basarili, true);
+assert.equal((await motor.odaGetir(koyOda.kod)).evren.bayraklar.koy_yagmalandi, true);
+
+// 8d. İkinci EvrenGezer (g2) aynı köyde g1'i satar -> -3 can ve anlatıcı notu canlı yayınlanır
+const rIhanet = await motor.oyuncuEtkilesimUygula(koyOda.kod, g2, g1, 'arkadasini_sat');
+assert.equal(rIhanet.basarili, true);
+assert.equal(rIhanet.mesaj, 'Arkadaşın Gezgin2 seni sattı, dayak yedin -3 can');
+assert.equal((await motor.oyuncuGetir(koyOda.kod, g1)).statlar.can, 3);
+const sonKoyOda = await motor.odaGetir(koyOda.kod);
+assert.equal(sonKoyOda.evren.bayraklar.ihanet_yasandi, true);
+assert.ok(sonKoyOda.evren.anlaticiNotlari.some((n) => n.metin.includes('dayak yedin -3 can')), 'İhanet mesajı anlatıcı notlarına yazılmalı');
+
+console.log('✓ tests/macera-motor.mjs geçti (35 metot, CSP/Turso, 3 senaryo, komşu kısıtı, site haritası, harita editörü, özel para birimi, sis perdesi, NPC, devriye düşman, görev, süreli kurallar, Olay Motoru v2, özel metinler, eşya kazanım mesajı ve PvP etkileşim).');

@@ -6,19 +6,22 @@
 import { YerelDepo, MaceraHata } from "./macera-depo.js";
 import {
   evrenDurumunuHazirla,
+  evrenMetniGetir,
   dugumGorunurMu,
   kurallariDegerlendir,
   gorevDurumlariniGuncelle,
   bayrakAyarla,
   dugumAc,
   kosulSaglandiMi,
+  etkinStatlarHesapla,
   eksikStatHesapla,
   olayKullanimKontrol,
   olayKullanimKaydet,
   etkileriUygula,
   npcDiyalogUygula as _npcDiyalogUygula,
   npcTakasUygula as _npcTakasUygula,
-  dusmanKarsilasmaUygula as _dusmanKarsilasmaUygula
+  dusmanKarsilasmaUygula as _dusmanKarsilasmaUygula,
+  oyuncuEtkilesimUygula as _oyuncuEtkilesimUygula
 } from "./macera-dunya.js";
 
 const CEKIRDEK_STATLAR = ["can", "guc", "bilgi", "beyazTasEnerjisi"];
@@ -64,6 +67,11 @@ export class MaceraMotoru {
       komsuKisitli: !!secenekler.komsuKisitli,
       ...(secenekler.haritalar && typeof secenekler.haritalar === "object" ? { haritalar: secenekler.haritalar } : {}),
       ...(secenekler.aktifHaritaId ? { aktifHaritaId: secenekler.aktifHaritaId } : {}),
+      ...(secenekler.metinler && typeof secenekler.metinler === "object" ? { metinler: { ...secenekler.metinler } } : {}),
+      ...(Array.isArray(secenekler.ozelStatlar) ? { ozelStatlar: secenekler.ozelStatlar } : {}),
+      ...(Array.isArray(secenekler.esyalar) ? { esyalar: secenekler.esyalar } : {}),
+      ...(Array.isArray(secenekler.ozelGezginler) ? { ozelGezginler: secenekler.ozelGezginler } : {}),
+      oyuncuEtkilesimleri: Array.isArray(secenekler.oyuncuEtkilesimleri) ? secenekler.oyuncuEtkilesimleri : [],
       gorevler: Array.isArray(secenekler.gorevler) ? secenekler.gorevler : [],
       npcler: Array.isArray(secenekler.npcler) ? secenekler.npcler : [],
       dusmanlar: Array.isArray(secenekler.dusmanlar) ? secenekler.dusmanlar : [],
@@ -407,6 +415,7 @@ export class MaceraMotoru {
           riskBasarisiz: true,
           mesaj: hedef.basarisizSonuc.mesaj || "Riskli deneme başarısız oldu!",
           etkiler,
+          ...(etkiler.kazanimMesajlari && etkiler.kazanimMesajlari.length ? { kazanimMesajlari: etkiler.kazanimMesajlari } : {}),
           dunyaMesajlari: [...kSonuc.mesajlar, ...gSonuc.mesajlar]
         };
       }
@@ -415,7 +424,7 @@ export class MaceraMotoru {
 
     // Başarılı: lehineCevir enerjisi ve varsa para bedelini düş
     if (lehineCevir && hedef.statEsik && typeof hedef.statEsik === "object") {
-      const eksikToplam = eksikStatHesapla(hedef.statEsik, aktifO.statlar || {});
+      const eksikToplam = eksikStatHesapla(hedef.statEsik, etkinStatlarHesapla(aktifO));
       if (eksikToplam > 0) {
         aktifO.statlar.beyazTasEnerjisi = Math.max(0, (aktifO.statlar.beyazTasEnerjisi || 0) - eksikToplam);
       }
@@ -437,6 +446,9 @@ export class MaceraMotoru {
       mesaj: hedef.mesaj || olay.mesaj || null,
       etkiler
     };
+    if (etkiler.kazanimMesajlari && etkiler.kazanimMesajlari.length > 0) {
+      sonuc.kazanimMesajlari = etkiler.kazanimMesajlari;
+    }
     const ekMesajlar = [...kSonuc.mesajlar, ...gSonuc.mesajlar];
     if (ekMesajlar.length > 0) sonuc.dunyaMesajlari = ekMesajlar;
     return sonuc;
@@ -511,6 +523,23 @@ export class MaceraMotoru {
     const gSonuc = gorevDurumlariniGuncelle(oda, oyuncu, simdiMs);
     await this.depo.odaKaydet(odaKod, oda);
     sonuc.dunyaMesajlari = [...kSonuc.mesajlar, ...gSonuc.mesajlar];
+    return sonuc;
+  }
+
+  async oyuncuEtkilesimUygula(odaKod, kaynakId, hedefId, etkilesimId, simdiMs = Date.now()) {
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda) throw new MaceraHata(`Oda bulunamadı: ${odaKod}`);
+    if (oda.mod !== "aktif") throw new MaceraHata("Oda anı modunda; etkileşim reddedildi.");
+    const kaynak = oda.oyuncular && oda.oyuncular[kaynakId];
+    const hedef = oda.oyuncular && oda.oyuncular[hedefId];
+    if (!kaynak || !hedef) throw new MaceraHata("Oyuncu bulunamadı.");
+    const sonuc = _oyuncuEtkilesimUygula(oda, kaynak, hedef, etkilesimId, simdiMs);
+    if (sonuc.basarili) {
+      const kSonuc = kurallariDegerlendir(oda, { oyuncu: kaynak }, simdiMs);
+      const gSonuc = gorevDurumlariniGuncelle(oda, kaynak, simdiMs);
+      await this.depo.odaKaydet(odaKod, oda);
+      sonuc.dunyaMesajlari = [...kSonuc.mesajlar, ...gSonuc.mesajlar];
+    }
     return sonuc;
   }
 

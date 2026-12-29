@@ -367,11 +367,13 @@
 
             <div class="mufettis-kart">
               <h4 style="margin-top:0;">Özel Eşya Havuzu</h4>
-              <label>Eşya Adı <input id="yEsyaAd" placeholder="Örn: Zindan Anahtarı"></label>
-              <div class="grid-2">
+              <label>Eşya Adı <input id="yEsyaAd" placeholder="Örn: Efsanevi Çoncur Kılıcı"></label>
+              <div class="grid-3">
                 <label>Rezonans <input id="yEsyaRez" type="number" value="1" min="0"></label>
+                <label>Güç Bonusu <input id="yEsyaGucBonus" type="number" value="0"></label>
                 <label>Açıklama <input id="yEsyaAcik" placeholder="Kısa not"></label>
               </div>
+              <label>Kazanım Mesajı (opsiyonel) <input id="yEsyaKazanimMesaj" placeholder="Örn: Çok komik bir silah aldın, taşına geri sok..."></label>
               <button id="btnOzelEsyaEkle" class="kucuk ana" type="button">+ Eşya Tanımla</button>
               <div class="mini-liste" id="yOzelEsyaListe"></div>
             </div>
@@ -389,6 +391,32 @@
               <label>Başlangıç Eşyası <select id="fOyuBaslangicEsya"></select></label>
               <button id="btnOzelGezginEkle" class="kucuk ana" type="button">+ Rol Ekle</button>
               <div class="mini-liste" id="yGezginListe"></div>
+            </div>
+          </div>
+        </details>
+
+        <details style="margin-top:10px;">
+          <summary style="cursor:pointer; font-size:13.5px; font-weight:600; color:var(--v);">+ Özel İsimler, Etiketler &amp; Anlatı Mesajları (Her Şeyi Özelleştir)</summary>
+          <div class="mufettis-kart" style="margin-top:10px;">
+            <div class="grid-3">
+              <label>Envanter Başlığı <input id="mEnvanterAdi" placeholder="Envanter · Beyaz Taş Eşyaları"></label>
+              <label>Enerji / Kaynak Adı <input id="mEnerjiAdi" placeholder="Beyaz Taş Enerjisi"></label>
+              <label>Lehine Çevir Buton Adı <input id="mLehineCevirAdi" placeholder="Lehine Çevir"></label>
+            </div>
+            <div class="grid-3">
+              <label>Tutsaklık / Kölelik Mesajı <input id="mTutsakMesaj" placeholder="Esir düşüldü; hareket kilitli."></label>
+              <label>Kaçış Butonu Adı <input id="mKacisButon" placeholder="Güçlenerek Kaç"></label>
+              <label>Kaçış Güç Artışı <input id="mKacisGuc" type="number" value="3"></label>
+            </div>
+            <div class="grid-2">
+              <label>Kaçış Sonuç Mesajı <input id="mKacisMesaj" placeholder="Tutsaklıktan kurtuldun!"></label>
+              <label>Genel Eşya Kazanım Mesajı ({esya}) <input id="mEsyaAlMesaj" placeholder="Örn: {esya} artık senin!"></label>
+            </div>
+            <div class="grid-4">
+              <label>Zafer Başlığı <input id="mZaferBaslik" placeholder="ZAFER!"></label>
+              <label>Zafer Mesajı <input id="mZaferMesaj" placeholder="Tüm ana görevler tamamlandı."></label>
+              <label>Yenilgi Başlığı <input id="mYenilgiBaslik" placeholder="YENİLGİ!"></label>
+              <label>Yenilgi Mesajı <input id="mYenilgiMesaj" placeholder="Tüm gezginlerin canı tükendi."></label>
             </div>
           </div>
         </details>
@@ -538,8 +566,9 @@
                       <option value="riskli">Riskli Deneme (Başarısızlık Cezalı)</option>
                     </select>
                   </label>
-                  <label>Olay Başlığı <input id="fOlAd" placeholder="Örn: Mühürlü Sandık"></label>
-                  <div class="grid-3">
+                  <label>Olay Başlığı <input id="fOlAd" placeholder="Örn: Köyü Yağmala / Mühürlü Sandık"></label>
+                  <div class="grid-4">
+                    <label>Gerekli Güç <input id="fOlGuc" type="number" value="0" min="0"></label>
                     <label>Gerekli Bilgi <input id="fOlBilgi" type="number" value="0" min="0"></label>
                     <label>Ödül Para <input id="fOlPara" type="number" value="10"></label>
                     <label>Ödül Odak <input id="fOlOdak" type="number" value="1"></label>
@@ -555,7 +584,8 @@
                     <label>Bekleme (sn) <input id="fOlBekleme" type="number" value="0" min="0"></label>
                     <label>Işınlama Hedefi <select id="fOlTasi"></select></label>
                   </div>
-                  <div class="grid-3">
+                  <div class="grid-4">
+                    <label>Gerekli Eşya <select id="fOlGerekliEsya"></select></label>
                     <label>Gerekli Bayrak <input id="fOlBayrakGer" placeholder="opsiyonel"></label>
                     <label>Verilecek Bayrak <input id="fOlBayrakVer" placeholder="opsiyonel"></label>
                     <label>Ödül Eşyası <select id="fOlOdulEsya"></select></label>
@@ -570,7 +600,12 @@
                       <label>Seçenek 2 (Bilgi ≥ 3) <input id="fOlSec2" placeholder="Örn: Kilidi çöz"></label>
                     </div>
                   </div>
-                  <label>Sonuç Mesajı <input id="fOlMesaj" placeholder="Olay uygulandığında görünecek metin"></label>
+                  <label>Başarı Sonuç Mesajı <input id="fOlMesaj" placeholder="Olay başarıyla uygulandığında görünecek metin"></label>
+                  <label>Başarısızlık Mesajı (Riskli olay için) <input id="fOlBasarisizMesaj" placeholder="Örn: Silahın yok, dayak yedin ve köle alındın!"></label>
+                  <label class="kural-secenek">
+                    <input type="checkbox" id="fOlBasarisizTutsak">
+                    <span>Başarısızlıkta Tutsak / Köle Et (aksi halde -2 Can)</span>
+                  </label>
                   <button id="btnYerOlayEkle" class="kucuk ana" type="button">Olayı Bu Noktaya Ekle</button>
                 </div>
               </details>
@@ -640,6 +675,24 @@
             <button id="btnKuralEkle" class="kucuk ana" type="button">+ Kuralı Ekle</button>
             <div class="mini-liste" id="yKuralListe"></div>
           </div>
+        </div>
+
+        <div class="mufettis-kart" style="margin-top:12px;">
+          <h4 style="margin-top:0;">Gezginler Arası Etkileşimler (Yardım / İhanet / İfşa / Suçlama)</h4>
+          <p style="font-size:12.5px; color:var(--y2); margin:0 0 8px;">Aynı noktada karşılaşan EvrenGezer'lerin birbirine uygulayabileceği özel eylemler. Mesajda <code>{kaynak}</code> ve <code>{hedef}</code> kullanabilirsin.</p>
+          <div class="grid-4">
+            <label>Aksiyon Adı <input id="fEtkAd" placeholder="Örn: Arkadaşını Sat / İfşa Et"></label>
+            <label>Hedef Can (+/-) <input id="fEtkHedefCan" type="number" value="-3"></label>
+            <label>Hedef Para (+/-) <input id="fEtkHedefPara" type="number" value="0"></label>
+            <label>Bayrak Ekle (opsiyonel) <input id="fEtkBayrak" placeholder="Örn: koy_ifsa"></label>
+          </div>
+          <label>Özel Anlatıcı Mesajı <input id="fEtkMesaj" placeholder="Örn: Arkadaşın {kaynak} seni sattı, dayak yedin -3 can!"></label>
+          <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-bottom:8px;">
+            <label class="kural-secenek" style="margin:0;"><input type="checkbox" id="fEtkTutsakEt"> <span>Hedefi Tutsak / Köle Et</span></label>
+            <label class="kural-secenek" style="margin:0;"><input type="checkbox" id="fEtkTutsakKaldir"> <span>Hedefi Tutsaklıktan Kurtar</span></label>
+            <button id="btnEtkilesimEkle" class="kucuk ana" type="button">+ Etkileşim Ekle</button>
+          </div>
+          <div class="mini-liste" id="yEtkilesimListe"></div>
         </div>
       </div>
 
@@ -787,10 +840,10 @@
         <h3 style="margin-top:0;">Statlar &amp; Kaynaklar</h3>
         <div class="stat-seridi" id="statBilgi"></div>
 
-        <h3>Envanter · Beyaz Taş Eşyaları</h3>
+        <h3 id="envanterBaslik">Envanter · Beyaz Taş Eşyaları</h3>
         <div id="envanterListesi"></div>
 
-        <h3>Fısıltı ve Eşya Paylaşımı</h3>
+        <h3>Fısıltı, Eşya Paylaşımı &amp; Gezgin Etkileşimleri</h3>
         <div id="fisiltiBilgi" style="font-size:13px; color:var(--y2); margin-bottom:6px;"></div>
         <div class="grid-2">
           <select id="selEsyaHedef" aria-label="Hedef gezgin"></select>
@@ -800,6 +853,7 @@
           <button id="btnEsyaTransfer" class="kucuk" type="button">Eşya Transfer Et</button>
           <button id="btnFisiltiAc" class="kucuk" type="button">Fısıltı Kanalı Aç</button>
         </div>
+        <div id="oyuncuEtkilesimAlani" class="mekanik-butonlar" style="margin-top:10px;"></div>
         <div id="fisiltiKanalAlani" class="gizli" style="margin-top:10px;">
           <div class="mesaj-kutusu" id="fisiltiMesajlar"></div>
           <div style="display:flex; gap:8px;">
@@ -876,6 +930,8 @@
     } from "./../js/macera/macera-harita-editor.js";
     import {
       evrenDurumunuHazirla,
+      evrenMetniGetir,
+      etkinStatlarHesapla,
       dugumGorunurMu,
       dugumAc,
       aktifHedefDugumleriBul,
@@ -906,7 +962,8 @@
       npcler: [],
       dusmanlar: [],
       olaylar: [],
-      kurallar: []
+      kurallar: [],
+      oyuncuEtkilesimleri: []
     };
     let editorMod = "sec";
     let seciliYerId = null;
@@ -1049,6 +1106,7 @@
       };
       esyaDoldur("fOyuBaslangicEsya", "(Başlangıç eşyası yok)");
       esyaDoldur("fNpcTakasEsya", "(+2 Can İyileşme)");
+      esyaDoldur("fOlGerekliEsya", "(Eşya şartı yok)");
       esyaDoldur("fOlOdulEsya", "(Eşya ödülü yok)");
       esyaDoldur("fGorEsya", "(Eşya koşulu yok)");
 
@@ -1246,6 +1304,28 @@
         div.appendChild(b);
         kListe.appendChild(div);
       }
+      const eListe = $("yEtkilesimListe");
+      if (eListe) {
+        eListe.innerHTML = "";
+        for (const etk of taslak.oyuncuEtkilesimleri || []) {
+          const div = document.createElement("div");
+          div.className = "mini-satir";
+          const sp = document.createElement("span");
+          const canTxt = (etk.hedefStatDegisim && etk.hedefStatDegisim.can) ? ` (Can ${etk.hedefStatDegisim.can >= 0 ? "+" : ""}${etk.hedefStatDegisim.can})` : "";
+          sp.textContent = `${etk.ad}${canTxt}${etk.hedefTutsakEt ? " · Tutsak Et" : ""}${etk.hedefTutsakKaldir ? " · Kurtar" : ""}`;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "kucuk tehlike";
+          b.textContent = "Sil";
+          b.addEventListener("click", () => {
+            taslak.oyuncuEtkilesimleri = taslak.oyuncuEtkilesimleri.filter((x) => x.id !== etk.id);
+            gorevVeKuralListeleriniCiz();
+          });
+          div.appendChild(sp);
+          div.appendChild(b);
+          eListe.appendChild(div);
+        }
+      }
     }
 
     function editoruYenile() {
@@ -1320,13 +1400,17 @@
       const ad = $("yEsyaAd").value.trim();
       if (!ad) { bildirimGoster("Eşya adı gir.", "uyari", false); return; }
       const id = "esya_" + Date.now().toString(36).slice(-4);
+      const gucBonus = Number($("yEsyaGucBonus").value) || 0;
+      const kazanimMesaji = $("yEsyaKazanimMesaj").value.trim();
       taslak.esyalar.push({
         id,
         ad,
         rezonans: Number($("yEsyaRez").value) || 0,
-        aciklama: $("yEsyaAcik").value.trim() || "Özel eşya"
+        aciklama: $("yEsyaAcik").value.trim() || "Özel eşya",
+        ...(gucBonus !== 0 ? { statBonus: { guc: gucBonus } } : {}),
+        ...(kazanimMesaji ? { kazanimMesaji } : {})
       });
-      $("yEsyaAd").value = ""; $("yEsyaAcik").value = "";
+      $("yEsyaAd").value = ""; $("yEsyaAcik").value = ""; $("yEsyaKazanimMesaj").value = ""; $("yEsyaGucBonus").value = "0";
       secicileriDoldur();
       bildirimGoster(`Özel eşya tanımlandı: ${ad}`, "basari", false);
     });
@@ -1551,16 +1635,20 @@
       const ad = $("fOlAd").value.trim();
       if (!ad) { bildirimGoster("Olay başlığı gir.", "uyari", false); return; }
       const kalip = $("fOlKalip").value;
+      const gMin = Number($("fOlGuc").value) || 0;
       const bMin = Number($("fOlBilgi").value) || 0;
       const pOdul = Number($("fOlPara").value) || 0;
       const oOdul = Number($("fOlOdak").value) || 0;
       const tek = $("fOlTek").value || false;
       const bekleme = Number($("fOlBekleme").value) || 0;
       const tasi = $("fOlTasi").value || null;
+      const gerEsya = $("fOlGerekliEsya") ? $("fOlGerekliEsya").value : "";
       const bGer = $("fOlBayrakGer").value.trim() || null;
       const bVer = $("fOlBayrakVer").value.trim() || null;
       const grup = $("fOlGrup").checked;
       const mesaj = $("fOlMesaj").value.trim() || `${ad} tamamlandı.`;
+      const basarisizMesaj = $("fOlBasarisizMesaj").value.trim();
+      const basarisizTutsak = $("fOlBasarisizTutsak").checked;
 
       const olay = {
         id: "ol_" + Date.now().toString(36).slice(-4),
@@ -1568,10 +1656,15 @@
         dugumId: seciliYerId,
         ...(tek ? { tekSeferlik: tek } : {}),
         ...(bekleme > 0 ? { beklemeSuresiSn: bekleme } : {}),
+        ...(gerEsya ? { gerekliEsyaId: gerEsya } : {}),
         ...(bGer ? { bayrakGerekli: bGer } : {}),
         ...(grup ? { grupEtkisi: true } : {}),
         mesaj
       };
+
+      const varsayilanBasarisiz = basarisizTutsak
+        ? { tutsakEt: true, statDegisim: { can: -2 }, mesaj: basarisizMesaj || `${ad} başarısız oldu — dayak yedin ve tutsak edildin!` }
+        : { statDegisim: { can: -2 }, mesaj: basarisizMesaj || `${ad} denemesi ters tepti (-2 Can)!` };
 
       if (kalip === "secenekli") {
         const s1 = $("fOlSec1").value.trim() || "Zorla aç (Güç)";
@@ -1580,24 +1673,27 @@
           {
             id: "sec_1",
             metin: s1,
-            statEsik: { guc: 3 },
+            statEsik: { guc: gMin || 3 },
             ...(pOdul !== 0 ? { paraDegisim: pOdul } : {}),
             ...(bVer ? { bayrakEkle: bVer } : {}),
             riskli: true,
-            basarisizSonuc: { statDegisim: { can: -2 }, mesaj: `${s1} başarısız oldu (-2 Can)!` },
+            basarisizSonuc: varsayilanBasarisiz,
             mesaj: `${s1} başarılı oldu!`
           },
           {
             id: "sec_2",
             metin: s2,
-            statEsik: { bilgi: 3 },
+            statEsik: { bilgi: bMin || 3 },
             ...(oOdul !== 0 ? { statDegisim: { odak: oOdul } } : {}),
             ...(bVer ? { bayrakEkle: bVer } : {}),
             mesaj: `${s2} ustalıkla çözüldü!`
           }
         ];
       } else {
-        if (bMin > 0) olay.statEsik = { bilgi: bMin };
+        const statEsik = {};
+        if (gMin > 0) statEsik.guc = gMin;
+        if (bMin > 0) statEsik.bilgi = bMin;
+        if (Object.keys(statEsik).length > 0) olay.statEsik = statEsik;
         if (oOdul !== 0) olay.statDegisim = { odak: oOdul };
         if (pOdul !== 0) olay.paraDegisim = pOdul;
         if (bVer) olay.bayrakEkle = bVer;
@@ -1614,15 +1710,15 @@
             tur: "Pusu",
             dugumId: seciliYerId,
             yaklasimlar: {
-              yuzles: { statEsik: { guc: 3 }, basariMesaj: "Pusu yarıldı!" },
+              yuzles: { statEsik: { guc: gMin || 3 }, basariMesaj: "Pusu yarıldı!" },
               siz: { statEsik: { odak: 3 }, basariMesaj: "Pusudan sıyrıldın!" }
             },
-            basarisizlik: { statDegisim: { can: -2 }, mesaj: "Pusu seni yaraladı (-2 Can)!" }
+            basarisizlik: varsayilanBasarisiz
           };
-        } else if (kalip === "riskli") {
+        } else if (kalip === "riskli" || basarisizMesaj || basarisizTutsak) {
           olay.riskli = true;
-          olay.statEsik = olay.statEsik || { bilgi: 3 };
-          olay.basarisizSonuc = { statDegisim: { can: -2 }, mesaj: `${ad} denemesi ters tepti (-2 Can)!` };
+          if (!olay.statEsik && !olay.gerekliEsyaId) olay.statEsik = { guc: 3 };
+          olay.basarisizSonuc = varsayilanBasarisiz;
         }
       }
 
@@ -1631,7 +1727,7 @@
       if (odulEsyaObj) olay.esyaEkle = { ...odulEsyaObj };
 
       taslak.olaylar.push(olay);
-      $("fOlAd").value = ""; $("fOlMesaj").value = "";
+      $("fOlAd").value = ""; $("fOlMesaj").value = ""; $("fOlBasarisizMesaj").value = ""; $("fOlBasarisizTutsak").checked = false;
       editoruYenile();
       bildirimGoster(`v2 Olay eklendi: ${ad}`, "basari", false);
     });
@@ -1698,7 +1794,50 @@
       bildirimGoster("Dünya kuralı eklendi.", "basari", false);
     });
 
+    $("btnEtkilesimEkle").addEventListener("click", () => {
+      const ad = $("fEtkAd").value.trim();
+      if (!ad) { bildirimGoster("Etkileşim adı gir.", "uyari", false); return; }
+      const hCan = Number($("fEtkHedefCan").value) || 0;
+      const hPara = Number($("fEtkHedefPara").value) || 0;
+      const bayrak = $("fEtkBayrak").value.trim();
+      const tutsakEt = $("fEtkTutsakEt").checked;
+      const tutsakKaldir = $("fEtkTutsakKaldir").checked;
+      const mesaj = $("fEtkMesaj").value.trim() || `{kaynak}, {hedef} üzerinde "${ad}" eylemini uyguladı.`;
+      taslak.oyuncuEtkilesimleri.push({
+        id: "etk_" + Date.now().toString(36).slice(-4),
+        ad,
+        ...(hCan !== 0 ? { hedefStatDegisim: { can: hCan } } : {}),
+        ...(hPara !== 0 ? { hedefParaDegisim: hPara } : {}),
+        ...(bayrak ? { bayrakEkle: bayrak } : {}),
+        ...(tutsakEt ? { hedefTutsakEt: true } : {}),
+        ...(tutsakKaldir ? { hedefTutsakKaldir: true } : {}),
+        mesaj
+      });
+      $("fEtkAd").value = ""; $("fEtkBayrak").value = ""; $("fEtkMesaj").value = "";
+      $("fEtkTutsakEt").checked = false; $("fEtkTutsakKaldir").checked = false;
+      gorevVeKuralListeleriniCiz();
+      bildirimGoster(`Gezgin etkileşimi eklendi: ${ad}`, "basari", false);
+    });
+
     // ---- Taslak JSON İndir / Yükle ----
+    function metinleriTopla() {
+      const oku = (id) => ($(id) ? $(id).value.trim() : "");
+      const m = {};
+      if (oku("mEnvanterAdi")) m.envanterAdi = oku("mEnvanterAdi");
+      if (oku("mEnerjiAdi")) m.enerjiAdi = oku("mEnerjiAdi");
+      if (oku("mLehineCevirAdi")) m.lehineCevirAdi = oku("mLehineCevirAdi");
+      if (oku("mTutsakMesaj")) m.tutsakDurumMesaji = oku("mTutsakMesaj");
+      if (oku("mKacisButon")) m.kacisButonMetni = oku("mKacisButon");
+      if ($("mKacisGuc") && $("mKacisGuc").value !== "") m.kacisGucArtisi = Number($("mKacisGuc").value) || 0;
+      if (oku("mKacisMesaj")) m.kacisMesaji = oku("mKacisMesaj");
+      if (oku("mEsyaAlMesaj")) m.esyaAlMesaji = oku("mEsyaAlMesaj");
+      if (oku("mZaferBaslik")) m.zaferBaslik = oku("mZaferBaslik");
+      if (oku("mZaferMesaj")) m.zaferMesaji = oku("mZaferMesaj");
+      if (oku("mYenilgiBaslik")) m.yenilgiBaslik = oku("mYenilgiBaslik");
+      if (oku("mYenilgiMesaj")) m.yenilgiMesaji = oku("mYenilgiMesaj");
+      return m;
+    }
+
     function taslakVerisiTopla() {
       const paraBirimi = ($("yParaBirimi").value || "egca").trim() || "egca";
       const dugumler = tumOynanabilirDugumleriTopla(taslak.haritalar);
@@ -1709,6 +1848,7 @@
         paraBirimi,
         maksimumCan: Number($("yMaxCan").value) || 10,
         komsuKisitli: $("yKomsuKisitli").checked,
+        metinler: metinleriTopla(),
         oyuncular: $("yOyuncular").value.split(",").map((s) => s.trim()).filter(Boolean),
         ozelGezginler: taslak.ozelGezginler,
         esyalar: taslak.esyalar,
@@ -1732,7 +1872,8 @@
         npcler: taslak.npcler,
         dusmanlar: taslak.dusmanlar,
         olaylar: taslak.olaylar,
-        kurallar: taslak.kurallar
+        kurallar: taslak.kurallar,
+        oyuncuEtkilesimleri: taslak.oyuncuEtkilesimleri
       };
     }
 
@@ -1745,6 +1886,21 @@
       $("yMaxCan").value = String(v.maksimumCan || 10);
       $("yKomsuKisitli").checked = !!v.komsuKisitli;
       if (Array.isArray(v.oyuncular)) $("yOyuncular").value = v.oyuncular.join(", ");
+      const m = v.metinler || {};
+      const yaz = (id, val) => { if ($(id)) $(id).value = val ?? ""; };
+      yaz("mEnvanterAdi", m.envanterAdi);
+      yaz("mEnerjiAdi", m.enerjiAdi);
+      yaz("mLehineCevirAdi", m.lehineCevirAdi);
+      yaz("mTutsakMesaj", m.tutsakDurumMesaji);
+      yaz("mKacisButon", m.kacisButonMetni);
+      yaz("mKacisGuc", typeof m.kacisGucArtisi === "number" ? String(m.kacisGucArtisi) : "3");
+      yaz("mKacisMesaj", m.kacisMesaji);
+      yaz("mEsyaAlMesaj", m.esyaAlMesaji);
+      yaz("mZaferBaslik", m.zaferBaslik);
+      yaz("mZaferMesaj", m.zaferMesaji);
+      yaz("mYenilgiBaslik", m.yenilgiBaslik);
+      yaz("mYenilgiMesaj", m.yenilgiMesaji);
+
       const st = v.baslangicStatlari || {};
       $("stCan").value = String(st.can ?? 8);
       $("stGuc").value = String(st.guc ?? 2);
@@ -1773,11 +1929,14 @@
         taslak.haritalar = { [bos.id]: bos };
         taslak.aktifHaritaId = bos.id;
       }
+      taslak.esyalar = Array.isArray(v.esyalar) ? JSON.parse(JSON.stringify(v.esyalar)) : [];
+      taslak.ozelGezginler = Array.isArray(v.ozelGezginler) ? JSON.parse(JSON.stringify(v.ozelGezginler)) : [];
       taslak.gorevler = Array.isArray(v.gorevler) ? JSON.parse(JSON.stringify(v.gorevler)) : [];
       taslak.npcler = Array.isArray(v.npcler) ? JSON.parse(JSON.stringify(v.npcler)) : [];
       taslak.dusmanlar = Array.isArray(v.dusmanlar) ? JSON.parse(JSON.stringify(v.dusmanlar)) : [];
       taslak.olaylar = Array.isArray(v.olaylar) ? JSON.parse(JSON.stringify(v.olaylar)) : [];
       taslak.kurallar = Array.isArray(v.kurallar) ? JSON.parse(JSON.stringify(v.kurallar)) : [];
+      taslak.oyuncuEtkilesimleri = Array.isArray(v.oyuncuEtkilesimleri) ? JSON.parse(JSON.stringify(v.oyuncuEtkilesimleri)) : [];
       seciliYerId = v.baslangicDugumuId || null;
       editoruYenile();
       if (v.baslangicDugumuId) $("yBaslangicSec").value = v.baslangicDugumuId;
@@ -2013,20 +2172,23 @@
       const kutu = $("envanterListesi");
       kutu.innerHTML = "";
       const esyalar = Array.isArray(oyuncu.beyazTasEsyalari) ? oyuncu.beyazTasEsyalari : [];
-      if (!esyalar.length) { const b = document.createElement("div"); b.className = "envanter-bos"; b.textContent = "Üzerinde Beyaz Taş eşyası yok."; kutu.appendChild(b); return; }
+      if (!esyalar.length) { const b = document.createElement("div"); b.className = "envanter-bos"; b.textContent = "Envanter boş."; kutu.appendChild(b); return; }
       const izg = document.createElement("div");
       izg.className = "envanter-izgara";
       for (const e of esyalar) {
         const id = (e && typeof e === "object" && e.id) ? e.id : String(e);
         const ad = (e && typeof e === "object" && e.ad) ? e.ad : id;
         const rez = (e && typeof e === "object" && typeof e.rezonans === "number") ? e.rezonans : 0;
+        const bonusMetin = (e && typeof e === "object" && e.statBonus && typeof e.statBonus === "object")
+          ? Object.entries(e.statBonus).map(([k, v]) => `${k} ${v >= 0 ? "+" : ""}${v}`).join(", ")
+          : "";
         const kart = document.createElement("button");
         kart.type = "button";
         kart.className = "esya-kart" + (seciliEsyaId === id ? " secili" : "");
         kart.innerHTML = "";
         const u = document.createElement("div"); u.className = "esya-kart-ust";
         const aEl = document.createElement("span"); aEl.className = "e-ad"; aEl.textContent = ad;
-        const rEl = document.createElement("span"); rEl.className = "e-rez"; rEl.textContent = `+${rez} Rez`;
+        const rEl = document.createElement("span"); rEl.className = "e-rez"; rEl.textContent = bonusMetin ? `${bonusMetin} · +${rez} Rez` : `+${rez} Rez`;
         u.appendChild(aEl); u.appendChild(rEl);
         const iEl = document.createElement("span"); iEl.className = "e-id"; iEl.textContent = `#${id}`;
         kart.appendChild(u); kart.appendChild(iEl);
@@ -2051,15 +2213,18 @@
       tum.filter((o) => !o.dugumId || o.dugumId === oyuncu.dugumId).forEach(ekle);
       if (!gosterilecek.length) { const b = document.createElement("div"); b.className = "envanter-bos"; b.textContent = "Bu noktada olay yok."; kutu.appendChild(b); return; }
 
-      const st = oyuncu.statlar || {};
-      const en = typeof st.beyazTasEnerjisi === "number" ? st.beyazTasEnerjisi : 0;
+      const etkinSt = etkinStatlarHesapla(oyuncu);
+      const en = typeof etkinSt.beyazTasEnerjisi === "number" ? etkinSt.beyazTasEnerjisi : 0;
       const pb = (oda.evren && oda.evren.paraBirimi) || "egca";
+      const lehineAd = evrenMetniGetir(oda.evren, "lehineCevirAdi");
+      const enerjiAd = evrenMetniGetir(oda.evren, "enerjiAdi");
 
       const aksiyonCalistir = async (olay, secenekler) => {
         try {
           const r = await motor.olayUygula(odaKod, oyuncuId, olay, secenekler);
           const tur = !r.uygulandi ? "uyari" : (r.riskBasarisiz ? "hata" : "basari");
           bildirimGoster(r.mesaj || (r.uygulandi ? "Uygulandı." : (r.sebep || "Başarısız.")), tur);
+          for (const km of r.kazanimMesajlari || []) bildirimGoster(km, "uyari");
           for (const dm of r.dunyaMesajlari || []) bildirimGoster(dm, "uyari");
           await gezerGuncelle();
         } catch (e) { bildirimGoster(e.message, "hata"); }
@@ -2091,6 +2256,7 @@
         if (ol.grupEtkisi) ekleRozet("Grup Etkisi", "etki");
         if (ol.oyuncuTasi) ekleRozet(`Işınlama → ${dugumAdiBul(oda, ol.oyuncuTasi)}`, "etki");
         if (ol.dusmanEkle) ekleRozet("Pusu Riski", "eksik");
+        if (ol.gerekliEsyaId) ekleRozet(`Eşya: ${ol.gerekliEsyaId}`);
         if (ol.bayrakGerekli) ekleRozet(`Bayrak: ${ol.bayrakGerekli}`);
         if (!kullanim.uygun && kullanim.sebep) ekleRozet(kullanim.sebep, "eksik");
         if (metaKutu.children.length > 0) ust.appendChild(metaKutu);
@@ -2112,7 +2278,7 @@
           };
           const kosulTamam = kullanim.uygun && kosulSaglandiMi(birlesik, oda, oyuncu, { lehineCevir: false });
           const lehineTamam = kullanim.uygun && kosulSaglandiMi(birlesik, oda, oyuncu, { lehineCevir: true });
-          const eksik = dunyaEksikStat(birlesik.statEsik, st);
+          const eksik = dunyaEksikStat(birlesik.statEsik, etkinSt);
           const ipucuParca = [];
           if (birlesik.statEsik) ipucuParca.push(Object.entries(birlesik.statEsik).map(([k, v]) => `${k}≥${v}`).join(","));
           if (birlesik.bedelPara) ipucuParca.push(`${birlesik.bedelPara} ${pb}`);
@@ -2132,7 +2298,7 @@
             bLeh.type = "button";
             bLeh.className = "altin kucuk";
             bLeh.disabled = !(en >= eksik && lehineTamam);
-            bLeh.textContent = `${sec.id ? (sec.metin + " · ") : ""}Lehine (-${eksik} Enerji)`;
+            bLeh.textContent = `${sec.id ? (sec.metin + " · ") : ""}${lehineAd} (-${eksik} ${enerjiAd})`;
             bLeh.addEventListener("click", () => aksiyonCalistir(ol, { secenekId: sec.id || undefined, lehineCevir: true }));
             aks.appendChild(bLeh);
           }
@@ -2181,16 +2347,25 @@
       if (evren.sonuc && evren.sonuc.durum) {
         banner.classList.remove("gizli");
         banner.classList.toggle("yenilgi", evren.sonuc.durum === "yenilgi");
-        banner.textContent = `${evren.sonuc.durum === "zafer" ? "ZAFER" : "YENİLGİ"} · ${evren.sonuc.sebep || ""}`;
+        const bBaslik = evren.sonuc.baslik || evrenMetniGetir(evren, evren.sonuc.durum === "zafer" ? "zaferBaslik" : "yenilgiBaslik");
+        banner.textContent = `${bBaslik} · ${evren.sonuc.sebep || ""}`;
       } else banner.classList.add("gizli");
+
+      if ($("envanterBaslik")) $("envanterBaslik").textContent = evrenMetniGetir(evren, "envanterAdi");
+      const enerjiAd = evrenMetniGetir(evren, "enerjiAdi");
+      const lehineAd = evrenMetniGetir(evren, "lehineCevirAdi");
 
       $("durumBilgi").textContent = `Aktif Gezgin: ${oyuncu.ad} · Konum: ${dugumAdiBul(guncelOda, oyuncu.dugumId)} · ${pb}: ${(oyuncu.statlar && oyuncu.statlar[pb]) ?? 0}`;
 
       // Statlar & Bayraklar
       const statKutu = $("statBilgi"); statKutu.innerHTML = "";
+      const etkinSt = etkinStatlarHesapla(oyuncu);
       for (const [k, v] of Object.entries(oyuncu.statlar || {})) {
         const h = document.createElement("span"); h.className = "stat-hap" + (k === "beyazTasEnerjisi" || k === pb ? " enerji" : "");
-        h.textContent = `${k}: ${v}`; statKutu.appendChild(h);
+        const etiket = k === "beyazTasEnerjisi" ? enerjiAd : k;
+        const fark = (typeof etkinSt[k] === "number" && typeof v === "number") ? (etkinSt[k] - v) : 0;
+        h.textContent = fark > 0 ? `${etiket}: ${v} (+${fark})` : `${etiket}: ${v}`;
+        statKutu.appendChild(h);
       }
       const bayrakKutu = $("bayrakBilgi"); bayrakKutu.innerHTML = "";
       const aktifBayraklar = Object.entries(evren.bayraklar || {}).filter(([, v]) => !!v);
@@ -2263,7 +2438,12 @@
 
       // Tutsaklık
       $("tutsakAlan").classList.toggle("gizli", !oyuncu.haritaKilidi);
-      if (oyuncu.haritaKilidi) $("tutsakBilgi").textContent = "Tutsaksın! Hareket kilitli — kurtulmak için Güçlenerek Kaç hamlesini kullan.";
+      if (oyuncu.haritaKilidi) {
+        $("tutsakBilgi").textContent = evrenMetniGetir(evren, "tutsakDurumMesaji");
+        const kBut = evrenMetniGetir(evren, "kacisButonMetni");
+        const kGuc = evrenMetniGetir(evren, "kacisGucArtisi");
+        $("btnKac").textContent = kGuc > 0 ? `${kBut} (+${kGuc} Güç)` : kBut;
+      }
 
       // NPC'ler
       const npcKutu = $("npcListesi"); npcKutu.innerHTML = "";
@@ -2285,6 +2465,7 @@
             try {
               const r = await motor.npcDiyalogUygula(odaKod, oyuncuId, npc.id, sec.id);
               bildirimGoster(r.mesaj, r.basarili ? "basari" : "uyari");
+              for (const km of r.kazanimMesajlari || []) bildirimGoster(km, "uyari");
               for (const dm of r.dunyaMesajlari || []) bildirimGoster(dm, "uyari");
               await gezerGuncelle();
             } catch (e) { bildirimGoster(e.message, "hata"); }
@@ -2298,6 +2479,7 @@
             try {
               const r = await motor.npcTakasUygula(odaKod, oyuncuId, npc.id, tk.id);
               bildirimGoster(r.mesaj, r.basarili ? "basari" : "uyari");
+              for (const km of r.kazanimMesajlari || []) bildirimGoster(km, "uyari");
               await gezerGuncelle();
             } catch (e) { bildirimGoster(e.message, "hata"); }
           });
@@ -2321,13 +2503,14 @@
           u.appendChild(ad); u.appendChild(m); k.appendChild(u);
           const bw = document.createElement("div"); bw.className = "mekanik-butonlar";
           for (const [yAd, yObj] of Object.entries(dus.yaklasimlar || {})) {
-            const eks = dunyaEksikStat(yObj.statEsik, oyuncu.statlar || {});
+            const eks = dunyaEksikStat(yObj.statEsik, etkinSt);
             const b = document.createElement("button"); b.type = "button"; b.className = "kucuk" + (eks === 0 ? " ana" : " tehlike");
             b.textContent = etMap[yAd] || yAd;
             b.addEventListener("click", async () => {
               try {
                 const r = await motor.dusmanKarsilasmaUygula(odaKod, oyuncuId, dus.id, yAd, { lehineCevir: false });
                 bildirimGoster(r.mesaj, r.basarili ? "basari" : "hata");
+                for (const km of r.kazanimMesajlari || []) bildirimGoster(km, "uyari");
                 for (const dm of r.dunyaMesajlari || []) bildirimGoster(dm, "uyari");
                 await gezerGuncelle();
               } catch (e) { bildirimGoster(e.message, "hata"); }
@@ -2335,11 +2518,12 @@
             bw.appendChild(b);
             if (eks > 0) {
               const bl = document.createElement("button"); bl.type = "button"; bl.className = "kucuk altin"; bl.disabled = en < eks;
-              bl.textContent = `${etMap[yAd] || yAd} · Lehine (-${eks} Enerji)`;
+              bl.textContent = `${etMap[yAd] || yAd} · ${lehineAd} (-${eks} ${enerjiAd})`;
               bl.addEventListener("click", async () => {
                 try {
                   const r = await motor.dusmanKarsilasmaUygula(odaKod, oyuncuId, dus.id, yAd, { lehineCevir: true });
                   bildirimGoster(r.mesaj, r.basarili ? "basari" : "hata");
+                  for (const km of r.kazanimMesajlari || []) bildirimGoster(km, "uyari");
                   for (const dm of r.dunyaMesajlari || []) bildirimGoster(dm, "uyari");
                   await gezerGuncelle();
                 } catch (e) { bildirimGoster(e.message, "hata"); }
@@ -2360,6 +2544,34 @@
       for (const o of ayni) { const opt = document.createElement("option"); opt.value = o.id; opt.textContent = o.ad; sel.appendChild(opt); }
       if (onc && ayni.some((o) => o.id === onc)) sel.value = onc;
       $("fisiltiBilgi").textContent = ayni.length ? `Aynı noktada ${ayni.length} gezgin var.` : "Aynı noktada başka gezgin yok.";
+
+      // Oyuncular arası etkileşim butonları (Yardım / İhanet / İfşa vb.)
+      const etkKutu = $("oyuncuEtkilesimAlani");
+      if (etkKutu) {
+        etkKutu.innerHTML = "";
+        const etkList = Array.isArray(evren.oyuncuEtkilesimleri) ? evren.oyuncuEtkilesimleri : [];
+        if (ayni.length > 0 && etkList.length > 0) {
+          for (const etk of etkList) {
+            const b = document.createElement("button");
+            b.type = "button";
+            const zararli = (etk.hedefStatDegisim && etk.hedefStatDegisim.can < 0) || etk.hedefTutsakEt;
+            b.className = "kucuk " + (zararli ? "tehlike" : "ana");
+            b.textContent = etk.ad || etk.id;
+            b.addEventListener("click", async () => {
+              const hedefId = $("selEsyaHedef").value;
+              if (!hedefId) { bildirimGoster("Önce hedef gezgin seç.", "uyari"); return; }
+              try {
+                const r = await motor.oyuncuEtkilesimUygula(odaKod, oyuncuId, hedefId, etk.id);
+                bildirimGoster(r.mesaj, r.basarili ? (zararli ? "uyari" : "basari") : "hata");
+                for (const km of r.kazanimMesajlari || []) bildirimGoster(km, "uyari");
+                for (const dm of r.dunyaMesajlari || []) bildirimGoster(dm, "uyari");
+                await gezerGuncelle();
+              } catch (e) { bildirimGoster(e.message, "hata"); }
+            });
+            etkKutu.appendChild(b);
+          }
+        }
+      }
 
       const kId = $("fisiltiKanalAlani").dataset.kanalId || oyuncu.fisiltiKanaliId;
       if (kId && guncelOda.fisiltiKanallari && guncelOda.fisiltiKanallari[kId]) {
@@ -2554,8 +2766,14 @@
       } catch (e) { bildirimGoster(e.message, "hata"); }
     });
     $("btnKac").addEventListener("click", async () => {
-      try { await motor.oyuncuStatArttir(odaKod, oyuncuId, "guc", 3); await motor.oyuncuTutsakKaldir(odaKod, oyuncuId); bildirimGoster("Tutsaklıktan kurtuldun (+3 Güç)!", "basari"); await gezerGuncelle(); }
-      catch (e) { bildirimGoster(e.message, "hata"); }
+      try {
+        const gucArtisi = evrenMetniGetir(oda && oda.evren, "kacisGucArtisi");
+        const kacisMesaji = evrenMetniGetir(oda && oda.evren, "kacisMesaji");
+        if (gucArtisi !== 0) await motor.oyuncuStatArttir(odaKod, oyuncuId, "guc", gucArtisi);
+        await motor.oyuncuTutsakKaldir(odaKod, oyuncuId);
+        bildirimGoster(kacisMesaji, "basari");
+        await gezerGuncelle();
+      } catch (e) { bildirimGoster(e.message, "hata"); }
     });
     $("btnEsyaTransfer").addEventListener("click", async () => {
       const h = $("selEsyaHedef").value, id = $("inpEsyaId").value.trim();
