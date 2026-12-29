@@ -20,6 +20,7 @@ function yoldanRota(yol) {
     if (parcalar[1] === 'e24') return '#/ev/site/e24';
     if (parcalar[1] === 'ax24') return '#/ev/site/ax24';
     if (parcalar[1] === 'e25') return '#/ev/site/e25';
+    if (parcalar[1] === 'e26') return '#/ev/site/e26';
     if (/^e\d+$/.test(parcalar[1])) return '#/ev/' + parcalar[1];
     return '#/ev/fan/' + parcalar[1];
   }
