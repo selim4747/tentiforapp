@@ -217,6 +217,11 @@ try {
   assert.equal(hashLinks, 0, 'the DOM must not emit hash router links');
   const e25Headings = await routePage.goto(`${origin}/evren/e25/`, { waitUntil: 'domcontentloaded' });
   assert.equal(e25Headings.status(), 200);
+  await routePage.waitForSelector('#evrenSayfa');
+  assert.match(await routePage.locator('#evrenSayfa h2').first().innerText(), /E25/);
+  assert.equal(await routePage.locator('#tepe').isVisible(), false, 'universe overlay must hide the background page content');
+  assert.equal(await routePage.locator('#sayfaBasi h1:visible').count(), 0, 'universe pages must not expose the background page heading');
+  assert.ok(!(await routePage.locator('body').innerText()).split('\n').some((line) => line.trim() === 'Fan'), 'rendered universe page must not show the Fan page as its heading');
 
   const missing = await routePage.goto(`${origin}/private-draft-not-published/`, { waitUntil: 'domcontentloaded' });
   assert.equal(missing.status(), 404);
