@@ -2,16 +2,43 @@
   'use strict';
 
 
+  function moderasyonYetkili() {
+    return (typeof yoneticiAcik === 'function' && yoneticiAcik()) ||
+      (typeof panelAcik === 'function' && panelAcik());
+  }
+
+  function moderasyonKartiGuncelle(div) {
+    const mevcut = div.querySelector('[data-v46-moderasyon]');
+    if (!moderasyonYetkili()) {
+      if (mevcut) mevcut.remove();
+      return;
+    }
+    if (mevcut) return;
+    div.insertAdjacentHTML('beforeend', `
+      <details class="kutu-y ayar25" open data-v46-moderasyon>
+        <summary><b>🛡️ Moderasyon & Yönetim Paneli</b></summary>
+        <p class="oyun-not">Okur evrenlerini, fan hikâyelerini, şikâyetleri ve topluluk başvurularını incelemek için tek tıkla moderasyon paneline git:</p>
+        <div class="oyun-sira" style="margin-top:10px;">
+          <a href="#/moderasyon" class="dugme" style="text-decoration:none; display:inline-flex; align-items:center; gap:8px;">
+            🛡️ Moderasyon Panelini Aç
+          </a>
+        </div>
+      </details>
+    `);
+  }
+
   function senSayfasiAyarEkle() {
     const ayarAlani = document.querySelector('#ayar25Alan') || document.querySelector('#hesapAlan');
-    if (!ayarAlani || document.querySelector('#v46EkAyarlar')) return;
+    if (!ayarAlani) return;
+    const mevcut = document.querySelector('#v46EkAyarlar');
+    if (mevcut) { moderasyonKartiGuncelle(mevcut); return; }
     const div = document.createElement('div');
     div.id = 'v46EkAyarlar';
     div.style.marginTop = '18px';
     const bildirimDurumu = localStorage.getItem('tentiforapp_ayar_guncelleme_bildirim') !== '0';
     div.innerHTML = `
       <details class="kutu-y ayar25" open style="margin-bottom:14px;">
-        <summary><b>🔔 Güncelleme & İçerik Bildirimleri (v4.7.2)</b></summary>
+        <summary><b>🔔 Güncelleme & İçerik Bildirimleri (6.6.3)</b></summary>
         <div class="ayar25-satir" style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--renk-kenar, #eee);">
           <div>
             <b>Yeni Sürüm ve İçerik Uyarıları</b>
@@ -29,17 +56,9 @@
           <button type="button" class="dugme y-kucuk" id="v46TestBildirimBtn">Test Bildirimi Gönder</button>
         </div>
       </details>
-      <details class="kutu-y ayar25" open>
-        <summary><b>🛡️ Moderasyon & Yönetim Paneli</b></summary>
-        <p class="oyun-not">Okur evrenlerini, fan hikâyelerini, şikâyetleri ve topluluk başvurularını incelemek için tek tıkla moderasyon paneline git:</p>
-        <div class="oyun-sira" style="margin-top:10px;">
-          <a href="#/moderasyon" class="dugme" style="text-decoration:none; display:inline-flex; align-items:center; gap:8px;">
-            🛡️ Moderasyon Panelini Aç
-          </a>
-        </div>
-      </details>
     `;
     ayarAlani.appendChild(div);
+    moderasyonKartiGuncelle(div);
     const toggleBtn = div.querySelector('#v46BildirimToggle');
     if (toggleBtn) {
       toggleBtn.onclick = function () {
@@ -69,7 +88,7 @@
             }
             try {
               const kayit = await navigator.serviceWorker.ready;
-              await kayit.showNotification("TentiFor v4.7.2", {
+              await kayit.showNotification("TentiFor 6.6.3", {
                 body: "Bildirim sistemi çalışıyor.",
                 icon: "ikon/ikon-192.png",
                 tag: "tentiforapp-test-bildirim"

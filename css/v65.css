@@ -769,5 +769,75 @@ html:not(:has(.okuma-metin)) body #tf644ReadingToolbar.tf644-reading-toolbar {
   display: none !important;
 }
 
+/* PR C: Mobil 44x44 dokunma hedefleri (yatay taşma olmadan) */
+@media (max-width: 720px) {
+  #tfHizliDock #tfDockTetik,
+  #tfHizliDock .tf-dock-tetik {
+    box-sizing: border-box;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    padding: 0 !important;
+    justify-content: center;
+    gap: 0;
+  }
+  #tfHizliDock .tf-dock-tetik-yazi {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  #tfHizliDock .tf-dock-tetik-ikon {
+    font-size: 18px;
+  }
+  #tfHizliDock .tf-dock-kapat,
+  #tfOkumaPanel .tf-dv-kapat {
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #haritaTam .ht-btn {
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #haritaTam .ht-bilgi-kapat {
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #haritaTam .ht-lejant .hl-oge,
+  #haritaTam .ht-duzen .hl-oge {
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 44px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
 
 

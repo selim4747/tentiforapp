@@ -36,12 +36,12 @@
     var n = panel.querySelector('.hesap-kadi'); if (!n || !c()) return;
     var username = String(n.textContent || '').replace(/^@/, '').trim(); if (!username) return;
     panel.dataset.tf632 = '1';
-    var slot = document.createElement('div'); slot.className = 'tf632-profil-etkinlik'; slot.innerHTML = '<h4>Public etkinlik</h4><p class="oyun-not">Yükleniyor…</p>'; panel.appendChild(slot);
+    var slot = document.createElement('div'); slot.className = 'tf632-profil-etkinlik'; slot.innerHTML = '<h4>Herkese açık etkinlik</h4><p class="oyun-not">Yükleniyor…</p>'; panel.appendChild(slot);
     try {
       var r = await c().rpc('public_profil_etkinlikleri', { p_kullanici_adi: username }); if (r.error) throw r.error;
       var rows = Array.isArray(r.data) ? r.data : [];
-      slot.innerHTML = '<h4>Public etkinlik</h4>' + (rows.length ? rows.map(function (x) { return '<div class="tf632-etkinlik"><span class="oyun-etiket">' + esc(x.tur) + '</span><a href="' + esc(x.adres || '#/kesif') + '"><b>' + esc(x.baslik || '') + '</b><span class="oyun-not">' + esc(x.metin || '') + '</span></a></div>'; }).join('') : '<p class="oyun-not">Henüz public etkinlik yok.</p>');
-    } catch (_) { slot.innerHTML = '<h4>Public etkinlik</h4><p class="oyun-not">Etkinlik yüklenemedi.</p>'; }
+      slot.innerHTML = '<h4>Herkese açık etkinlik</h4>' + (rows.length ? rows.map(function (x) { return '<div class="tf632-etkinlik"><span class="oyun-etiket">' + esc(x.tur) + '</span><a href="' + esc(x.adres || '#/kesif') + '"><b>' + esc(x.baslik || '') + '</b><span class="oyun-not">' + esc(x.metin || '') + '</span></a></div>'; }).join('') : '<p class="oyun-not">Henüz herkese açık etkinlik yok.</p>');
+    } catch (_) { slot.innerHTML = '<h4>Herkese açık etkinlik</h4><p class="oyun-not">Etkinlik yüklenemedi.</p>'; }
   }
   document.addEventListener('click', function (event) {
     var b = event.target.closest && event.target.closest('[data-tf632-report]'); if (b) { event.preventDefault(); report(b); return; }

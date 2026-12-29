@@ -481,6 +481,14 @@ const gezinmeSourceNow = fs.readFileSync(path.join(ROOT_DIR, 'js/arayuz/18-gezin
 paket1 = syncNamedFunction(paket1, gezinmeSourceNow, 'function gezinmeTemelCiz()', 'gezinmeTemelCiz');
 paket1 = syncNamedFunction(paket1, gezinmeSourceNow, 'function icindekilerAc()', 'icindekilerAc');
 paket1 = syncNamedFunction(paket1, gezinmeSourceNow, 'function aktifKonumEtiketi(e)', 'aktifKonumEtiketi');
+if (!paket1.includes('function heroBaslikEtiketi(e)')) {
+  const heroBaslikRange = functionRange(gezinmeSourceNow, 'function heroBaslikEtiketi(e)', 'heroBaslikEtiketi source');
+  const sayfaGosterAt = paket1.indexOf('function sayfaGoster(e,i)');
+  if (sayfaGosterAt < 0) throw new Error('paket-1.js sayfaGoster bulunamadı; paket üretimi durduruldu.');
+  paket1 = paket1.slice(0, sayfaGosterAt) + gezinmeSourceNow.slice(heroBaslikRange.start, heroBaslikRange.end) + paket1.slice(sayfaGosterAt);
+}
+paket1 = syncNamedFunction(paket1, gezinmeSourceNow, 'function heroBaslikEtiketi(e)', 'heroBaslikEtiketi');
+paket1 = syncNamedFunction(paket1, gezinmeSourceNow, 'function sayfaGoster(e,i)', 'sayfaGoster');
 const tabNavStartPaket1 = '/* TentiFor 4 Sekmeli Gezinme (v6.3.0) */';
 const tabNavEndPaket1 = '(function tfFanSadelestir()';
 if (gezinmeSourceNow.includes(tabNavStartPaket1) && gezinmeSourceNow.includes(tabNavEndPaket1) && paket1.includes(tabNavStartPaket1)) {
@@ -542,6 +550,15 @@ paket3 = syncNamedFunction(paket3, siraSource, 'function siraHedefi(e)', 'siraHe
 paket3 = syncNamedFunction(paket3, siraSource, 'function siraKilitleriIsaretle(e,t)', 'siraKilitleriIsaretle');
 paket3 = syncNamedFunction(paket3, siraSource, 'function siraYolu(e)', 'siraYolu');
 paket3 = syncNamedFunction(paket3, siraSource, 'function siraAdimaGit(e)', 'siraAdimaGit');
+if (!paket3.includes('function yuzdeEki(e)')) {
+  const yuzdeEkiRange = functionRange(siraSource, 'function yuzdeEki(e)', 'yuzdeEki source');
+  const kilitAt = paket3.indexOf('function kilitIlerlemesi()');
+  if (kilitAt < 0) throw new Error('paket-3.js kilitIlerlemesi bulunamadı; paket üretimi durduruldu.');
+  paket3 = paket3.slice(0, kilitAt) + siraSource.slice(yuzdeEkiRange.start, yuzdeEkiRange.end) + paket3.slice(kilitAt);
+}
+paket3 = syncNamedFunction(paket3, siraSource, 'function yuzdeEki(e)', 'yuzdeEki');
+paket3 = syncNamedFunction(paket3, siraSource, 'function kilitIlerlemesi()', 'kilitIlerlemesi');
+paket3 = syncNamedFunction(paket3, siraSource, 'function kilitIlerlemesiHtml()', 'kilitIlerlemesiHtml');
 const cokluSource = fs.readFileSync(path.join(ROOT_DIR, 'js/engine/68-coklu-evren.js'), 'utf8');
 paket3 = syncNamedFunction(paket3, cokluSource, 'function simdikiEvren()', 'simdikiEvren');
 paket3 = syncNamedFunction(paket3, cokluSource, 'function baslangicEvrenAdi()', 'baslangicEvrenAdi');

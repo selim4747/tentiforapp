@@ -155,6 +155,11 @@
     document.body.appendChild(kutu);
   }
 
+  function siraBildir(metin, tur) {
+    if (typeof tfUxBildirim === "function") { tfUxBildirim(metin, tur || "uyari"); return; }
+    if (typeof eckaBildir === "function") eckaBildir(metin);
+  }
+
   function ipucu() {
     if (kayitOku(IP) === "1") return;
     document.querySelectorAll("#temaAnahtar, #rastgeleBtn, #btnTerminalUst, #cuzdanRozet").forEach(function (el) {
@@ -179,10 +184,10 @@
     var kal = e.target.closest && e.target.closest("[data-sira-kal]");
     if (kal) { var k = kalaniOku(); if (k && k.yer) { if (typeof rotaGit === "function") rotaGit(k.yer.indexOf("#") === 0 || k.yer.charAt(0) === "/" ? k.yer : "/okuma/"); else location.assign("/okuma/"); } return; }
     var gonder = e.target.closest && e.target.closest("[data-sira-gonder]");
-    if (gonder) { if (!girisli()) { alert("Taslak duruyor. Göndermek için giriş yap."); var b = document.querySelector("#hesapBtn, .hesap-btn"); if (b) b.click(); return; } alert("Gönderim sırası açılınca bu taslak fan kuyruğuna düşer."); return; }
+    if (gonder) { if (!girisli()) { siraBildir("Taslak duruyor. Göndermek için giriş yap.", "uyari"); var b = document.querySelector("#hesapBtn, .hesap-btn"); if (b) b.click(); return; } siraBildir("Gönderim sırası açılınca bu taslak fan kuyruğuna düşer.", "bilgi"); return; }
     if (e.target.closest && e.target.closest("[data-sira-kapat]")) { var s = document.getElementById("siraSozluk"); if (s) s.remove(); return; }
     var yildiz = e.target.closest && e.target.closest(".ana-yildiz, [data-yildiz]");
-    if (yildiz && !girisli()) { e.preventDefault(); e.stopPropagation(); alert("Kaydetmek için giriş yap."); return; }
+    if (yildiz && !girisli()) { e.preventDefault(); e.stopPropagation(); siraBildir("Kaydetmek için giriş yap.", "uyari"); return; }
     var soz = e.target.closest && e.target.closest(".sozluk-terim, [data-terim]");
     if (soz) sozlukAc(soz.getAttribute("data-terim") || soz.textContent);
     if (e.target.closest && e.target.closest("#temaAnahtar, #rastgeleBtn, #btnTerminalUst")) kayitYaz(IP, "1");
