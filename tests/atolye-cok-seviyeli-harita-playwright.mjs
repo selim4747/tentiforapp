@@ -56,6 +56,13 @@ try {
   const pageErrors = [];
   page.on('pageerror', (err) => pageErrors.push(err.message));
 
+  async function clickSvgAt(xOran, yOran) {
+    const svg = page.locator('#evrenSayfa .evh-svg');
+    await svg.scrollIntoViewIfNeeded();
+    const kutu = await svg.boundingBox();
+    await page.mouse.click(kutu.x + kutu.width * xOran, kutu.y + kutu.height * yOran);
+  }
+
   await page.goto(`${baseURL}/`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.fanEserlerimYaz === 'function' && typeof window.EVH_COKLU === 'object' && typeof veri !== 'undefined' && veri);
 
@@ -159,19 +166,18 @@ try {
 
   // 4) Şehir haritasına cadde, bina ve mahalle noktası ekleme; ardından Şehir → Mahalle geçişi
   await page.click('#evrenSayfa [data-evh-mod="sokak"]');
-  const sehirBox = await page.locator('#evrenSayfa .evh-svg').boundingBox();
-  await page.mouse.click(sehirBox.x + sehirBox.width * 0.2, sehirBox.y + sehirBox.height * 0.5);
-  await page.mouse.click(sehirBox.x + sehirBox.width * 0.8, sehirBox.y + sehirBox.height * 0.5);
+  await clickSvgAt(0.2, 0.5);
+  await clickSvgAt(0.8, 0.5);
   await page.click('#evrenSayfa [data-evh-sokak-bitir]');
   await page.fill('#evhKentAd', 'Liman Caddesi');
 
   await page.click('#evrenSayfa [data-evh-mod="bina"]');
   await page.click('#evrenSayfa [data-evh-bina-tur="han"]');
-  await page.mouse.click(sehirBox.x + sehirBox.width * 0.45, sehirBox.y + sehirBox.height * 0.38);
+  await clickSvgAt(0.45, 0.38);
   await page.fill('#evhKentAd', 'Gümüş Han');
 
   await page.click('#evrenSayfa [data-evh-mod="yer"]');
-  await page.mouse.click(sehirBox.x + sehirBox.width * 0.65, sehirBox.y + sehirBox.height * 0.62);
+  await clickSvgAt(0.65, 0.62);
   await page.fill('#evhAd', 'Rıhtım Mahallesi');
   await page.selectOption('#evhAltGecitH', '__yeni:mahalle');
 
@@ -194,8 +200,7 @@ try {
 
   // Mahalle içine bir ev ve meydan ekleyip üst harita seçeneklerinde ata döngüsü olmadığını doğrula
   await page.click('#evrenSayfa [data-evh-mod="yer"]');
-  const mahalleBox = await page.locator('#evrenSayfa .evh-svg').boundingBox();
-  await page.mouse.click(mahalleBox.x + mahalleBox.width * 0.5, mahalleBox.y + mahalleBox.height * 0.5);
+  await clickSvgAt(0.5, 0.5);
   await page.fill('#evhAd', 'Çeşme Meydanı');
   const secenekDegerleri = await page.evaluate(() =>
     [...document.querySelectorAll('#evhAltGecitH option')].map((o) => o.value)
