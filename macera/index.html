@@ -81,7 +81,14 @@
 
   <script type="module">
     import { MaceraMotoru } from "./../js/macera/macera-motor.js";
-    const motor = new MaceraMotoru();
+    import { TursoDepo } from "./../js/macera/macera-depo.js";
+    const depo = new TursoDepo({
+      tursoUrl: "https://tentiformacera-theblackstone.aws-eu-central-1.turso.io",
+      readToken: "undefined",
+      workerWriteUrl: "https://tentimacera.karatasselim340.workers.dev",
+      biletGetir: async () => localStorage.getItem("tentifor_macera_bilet") || "misafir-bilet"
+    });
+    const motor = new MaceraMotoru(depo);
     let odaKod = null, oyuncuId = null, oda = null, sablon = null;
     const $ = (id) => document.getElementById(id);
     const goster = (id, veri) => { $(id).textContent = typeof veri === "string" ? veri : JSON.stringify(veri, null, 2); };
