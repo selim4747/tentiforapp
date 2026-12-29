@@ -140,6 +140,32 @@ try {
     await page.close();
   }
 
+  {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.addInitScript(() => {
+      window.__cls = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (!entry.hadRecentInput) window.__cls += entry.value;
+        }
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    await page.goto(`${baseURL}/`, { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => document.documentElement.classList.contains('css-tam'));
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(400);
+    const hero = await page.evaluate(() => ({
+      cls: window.__cls,
+      direction: getComputedStyle(document.querySelector('.hero-eylem')).flexDirection,
+      navMin: getComputedStyle(document.querySelector('#gezinme')).minHeight,
+      fallback: getComputedStyle(document.querySelector('.hero-baslik')).fontFamily
+    }));
+    assert.equal(hero.direction, 'column', `desktop hero actions must keep the final column layout: ${JSON.stringify(hero)}`);
+    assert.match(hero.fallback, /Bodoni Fallback/, 'desktop hero title must use the metric fallback');
+    assert.ok(hero.cls < 0.1, `desktop homepage CLS must stay below 0.1, got ${hero.cls}`);
+    await page.close();
+  }
+
   console.log('UI audit regression checks passed.');
 } finally {
   if (browser) await browser.close();
