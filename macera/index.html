@@ -353,6 +353,45 @@
           <label>Beyaz Taş Enerjisi <input id="stEnerji" type="number" value="2"></label>
           <label>Başlangıç Parası <input id="stPara" type="number" value="25"></label>
         </div>
+
+        <details style="margin-top:10px;">
+          <summary style="cursor:pointer; font-size:13.5px; font-weight:600; color:var(--v);">+ Özel Statlar, Özel Eşyalar &amp; Gezgin Rolleri</summary>
+          <div class="grid-3" style="margin-top:10px;">
+            <div class="mufettis-kart">
+              <h4 style="margin-top:0;">Özel Stat Ekle</h4>
+              <label>Stat Adı <input id="yOzelStatAd" placeholder="Örn: buyu, itibar, akil"></label>
+              <label>Başlangıç Değeri <input id="yOzelStatDeger" type="number" value="2"></label>
+              <button id="btnOzelStatEkle" class="kucuk ana" type="button">+ Stat Ekle</button>
+              <div class="mini-liste" id="yOzelStatListe"></div>
+            </div>
+
+            <div class="mufettis-kart">
+              <h4 style="margin-top:0;">Özel Eşya Havuzu</h4>
+              <label>Eşya Adı <input id="yEsyaAd" placeholder="Örn: Zindan Anahtarı"></label>
+              <div class="grid-2">
+                <label>Rezonans <input id="yEsyaRez" type="number" value="1" min="0"></label>
+                <label>Açıklama <input id="yEsyaAcik" placeholder="Kısa not"></label>
+              </div>
+              <button id="btnOzelEsyaEkle" class="kucuk ana" type="button">+ Eşya Tanımla</button>
+              <div class="mini-liste" id="yOzelEsyaListe"></div>
+            </div>
+
+            <div class="mufettis-kart">
+              <h4 style="margin-top:0;">Özel Gezgin / Rol</h4>
+              <div class="grid-2">
+                <label>Gezgin Adı <input id="fOyuAd" placeholder="Örn: Zarın"></label>
+                <label>Rol / Sınıf <input id="fOyuRol" placeholder="Örn: Arşivci"></label>
+              </div>
+              <div class="grid-2">
+                <label>Bonus Stat <input id="fOyuBonusStat" placeholder="Örn: bilgi"></label>
+                <label>Bonus (+ Değer) <input id="fOyuBonusDeger" type="number" value="2"></label>
+              </div>
+              <label>Başlangıç Eşyası <select id="fOyuBaslangicEsya"></select></label>
+              <button id="btnOzelGezginEkle" class="kucuk ana" type="button">+ Rol Ekle</button>
+              <div class="mini-liste" id="yGezginListe"></div>
+            </div>
+          </div>
+        </details>
       </div>
 
       <!-- SEKME 2: HARİTA ÇİZ & MEKÂNLAR -->
@@ -364,6 +403,25 @@
           <button id="btnSiteHaritaYukle" class="kucuk ana" type="button">Haritayı Editöre Al</button>
           <button id="btnBosHarita" class="kucuk" type="button">Sıfırdan Boş Harita</button>
           <div id="editorHaritaSekmeleri" style="display:flex; gap:5px; flex-wrap:wrap; margin-left:auto;"></div>
+        </div>
+
+        <div class="editor-araclar">
+          <label style="margin:0; display:inline-flex; align-items:center; gap:5px;">
+            <span>Harita Adı:</span>
+            <input id="mHaritaAd" style="width:140px; margin:0; padding:4px 8px;" placeholder="Harita adı">
+          </label>
+          <label style="margin:0; display:inline-flex; align-items:center; gap:5px;">
+            <span>Zemin:</span>
+            <input id="mHaritaRenk" type="color" value="#BFD8EC" style="width:36px; height:28px; margin:0; padding:2px;">
+          </label>
+          <label style="margin:0; display:inline-flex; align-items:center; gap:5px;">
+            <span>Çizim Kara Adı:</span>
+            <input id="mKaraAd" value="Yeni Kara" style="width:130px; margin:0; padding:4px 8px;">
+          </label>
+          <label style="margin:0; display:inline-flex; align-items:center; gap:5px;">
+            <span>Kara Rengi:</span>
+            <input id="mKaraRenk" type="color" value="#DCE5D5" style="width:36px; height:28px; margin:0; padding:2px;">
+          </label>
         </div>
 
         <div class="editor-araclar" id="editorModCubuk">
@@ -424,10 +482,11 @@
 
               <!-- Seçili noktaya hızlı NPC / Düşman / Olay ekleme -->
               <details>
-                <summary style="cursor:pointer; font-size:13px; font-weight:600; color:var(--sakin);">+ Bu Noktaya NPC Ekle</summary>
+                <summary style="cursor:pointer; font-size:13px; font-weight:600; color:var(--sakin);">+ Bu Noktaya NPC / Ek Diyalog Ekle</summary>
                 <div style="margin-top:8px;">
+                  <label>Hedef NPC <select id="fNpcMevcut"></select></label>
                   <div class="grid-2">
-                    <label>NPC Adı <input id="fNpcAd" placeholder="Örn: Liman Bekçisi"></label>
+                    <label>Yeni NPC Adı <input id="fNpcAd" placeholder="Örn: Liman Bekçisi"></label>
                     <label>Ünvan <input id="fNpcUnvan" placeholder="Örn: Muhafız"></label>
                   </div>
                   <label>Diyalog Seçeneği <input id="fNpcDiyalog" placeholder="Örn: Gizli geçidi sor"></label>
@@ -437,11 +496,12 @@
                     <label>Verilecek Bayrak <input id="fNpcBayrak" placeholder="opsiyonel"></label>
                     <label>Açılacak Gizli Yer <select id="fNpcDugumAc"></select></label>
                   </div>
-                  <div class="grid-2">
-                    <label>Takas Adı (opsiyonel) <input id="fNpcTakasAd" placeholder="Örn: İyileşme"></label>
-                    <label>Takas Bedeli (Para) <input id="fNpcTakasBedel" type="number" value="0" min="0"></label>
+                  <div class="grid-3">
+                    <label>Takas Adı <input id="fNpcTakasAd" placeholder="Örn: Anahtar Al"></label>
+                    <label>Bedel (Para) <input id="fNpcTakasBedel" type="number" value="0" min="0"></label>
+                    <label>Ödül Eşyası <select id="fNpcTakasEsya"></select></label>
                   </div>
-                  <button id="btnYerNpcEkle" class="kucuk ana" type="button">NPC'yi Bu Noktaya Ekle</button>
+                  <button id="btnYerNpcEkle" class="kucuk ana" type="button">NPC / Diyalog Ekle</button>
                 </div>
               </details>
 
@@ -495,9 +555,10 @@
                     <label>Bekleme (sn) <input id="fOlBekleme" type="number" value="0" min="0"></label>
                     <label>Işınlama Hedefi <select id="fOlTasi"></select></label>
                   </div>
-                  <div class="grid-2">
+                  <div class="grid-3">
                     <label>Gerekli Bayrak <input id="fOlBayrakGer" placeholder="opsiyonel"></label>
                     <label>Verilecek Bayrak <input id="fOlBayrakVer" placeholder="opsiyonel"></label>
+                    <label>Ödül Eşyası <select id="fOlOdulEsya"></select></label>
                   </div>
                   <label class="kural-secenek">
                     <input type="checkbox" id="fOlGrup">
@@ -525,9 +586,10 @@
       <div id="ySekme-gorev" class="gizli">
         <div class="grid-2">
           <div class="mufettis-kart">
-            <h4 style="margin-top:0;">Yeni Görev Ekle</h4>
+            <h4 style="margin-top:0;">Görev / Aşama Ekle</h4>
+            <label>Hedef Görev <select id="fGorHedefGorev"></select></label>
             <div class="grid-2">
-              <label>Görev Adı <input id="fGorAd" placeholder="Örn: Gizli Defteri Ulaştır"></label>
+              <label>Yeni Görev Adı <input id="fGorAd" placeholder="Örn: Gizli Defteri Ulaştır"></label>
               <label>Tür
                 <select id="fGorTur">
                   <option value="ana">Ana Görev (Bitince Zafer)</option>
@@ -536,13 +598,16 @@
               </label>
             </div>
             <label>Aşama Açıklaması <input id="fGorAsamaAd" placeholder="Örn: Yegim'e ulaş"></label>
-            <div class="grid-2">
+            <div class="grid-3">
               <label>Hedef Nokta <select id="fGorHedef"></select></label>
-              <label>Gerekli Bayrak (opsiyonel) <input id="fGorBayrak" placeholder="opsiyonel"></label>
+              <label>Gerekli Eşya <select id="fGorEsya"></select></label>
+              <label>Gerekli Bayrak <input id="fGorBayrak" placeholder="opsiyonel"></label>
+            </div>
+            <div class="grid-2">
               <label>Ödül Para <input id="fGorOdulPara" type="number" value="20"></label>
               <label>Ödül Bayrak (opsiyonel) <input id="fGorOdulBayrak" placeholder="opsiyonel"></label>
             </div>
-            <button id="btnGorevEkle" class="kucuk ana" type="button">+ Görevi Ekle</button>
+            <button id="btnGorevEkle" class="kucuk ana" type="button">+ Görev / Aşama Ekle</button>
             <div class="mini-liste" id="yGorevListe"></div>
           </div>
 
@@ -658,8 +723,15 @@
         <div class="bayrak-seridi" id="bayrakBilgi"></div>
 
         <details style="margin-top:16px;">
-          <summary style="cursor:pointer; font-size:13.5px; font-weight:600; color:var(--v);">Canlı GM (EvrenYazar) Müdahale Paneli</summary>
+          <summary style="cursor:pointer; font-size:13.5px; font-weight:600; color:var(--v);">Canlı GM (EvrenYazar) Doğaçlama &amp; Müdahale Paneli</summary>
           <div class="mufettis-kart" style="margin-top:8px;">
+            <h4 style="margin-top:0;">1. Anlatıcı Sahnesi / Tüm Gezginlere Duyuru</h4>
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+              <input id="gmDuyuruMetin" placeholder="Örn: Gökyüzü aniden yarıldı ve uzaklardan bir çan sesi duyuldu..." style="margin:0;">
+              <button id="btnGmDuyuru" class="kucuk ana" type="button">Sahneye Yaz</button>
+            </div>
+
+            <h4>2. Mekân Durumu &amp; Sis Perdesi</h4>
             <div class="grid-3">
               <label>Hedef Nokta <select id="gmDugumSec"></select></label>
               <label>Yeni Durum
@@ -669,11 +741,42 @@
                   <option value="dusman">Düşman</option>
                 </select>
               </label>
-              <label>Anlatıcı İzi / Notu <input id="gmIzMetin" placeholder="Örn: Sokakta sirenler çaldı"></label>
+              <label>Bırakılacak İz <input id="gmIzMetin" placeholder="Örn: Sokakta sirenler çaldı"></label>
             </div>
-            <div class="mekanik-butonlar">
+            <div class="mekanik-butonlar" style="margin-bottom:10px;">
               <button id="btnGmMutasyon" class="kucuk ana" type="button">Durumu Uygula</button>
               <button id="btnGmSisAc" class="kucuk altin" type="button">Sis Perdesini Aç</button>
+            </div>
+
+            <h4>3. Oyuncuya Anlık Stat / Para veya Özel Eşya Ver</h4>
+            <div class="grid-4">
+              <label>Hedef Gezgin <select id="gmOyuncuSec"></select></label>
+              <label>Stat / Para Adı <input id="gmStatAd" value="egca" placeholder="egca, can, buyu..."></label>
+              <label>Değişim (+/-) <input id="gmStatDelta" type="number" value="10"></label>
+              <div style="display:flex; align-items:end; padding-bottom:8px;">
+                <button id="btnGmStatVer" class="kucuk ana" type="button">Stat/Para Ver</button>
+              </div>
+            </div>
+            <div class="grid-3">
+              <label>Özel Eşya Adı <input id="gmEsyaAd" placeholder="Örn: Kralın Mührü"></label>
+              <label>Rezonans <input id="gmEsyaRez" type="number" value="2" min="0"></label>
+              <div style="display:flex; align-items:end; padding-bottom:8px;">
+                <button id="btnGmEsyaVer" class="kucuk altin" type="button">Eşyayı Ver</button>
+              </div>
+            </div>
+
+            <h4>4. Anlık Sürpriz NPC veya Düşman İndir</h4>
+            <div class="grid-3">
+              <label>Tür
+                <select id="gmVarlikTur">
+                  <option value="npc">Sürpriz NPC</option>
+                  <option value="dusman">Sürpriz Düşman</option>
+                </select>
+              </label>
+              <label>Ad <input id="gmVarlikAd" placeholder="Örn: Gizemli Ulak"></label>
+              <div style="display:flex; align-items:end; padding-bottom:8px;">
+                <button id="btnGmVarlikIndir" class="kucuk ana" type="button">Seçili Noktaya İndir</button>
+              </div>
             </div>
           </div>
         </details>
@@ -796,6 +899,9 @@
     const taslak = {
       haritalar: {},
       aktifHaritaId: null,
+      ozelStatlar: {},
+      esyalar: [],
+      ozelGezginler: [],
       gorevler: [],
       npcler: [],
       dusmanlar: [],
@@ -922,6 +1028,109 @@
       doldur("fKurDugum", "(Seçiniz)");
       doldur("fKurMutasyonDugum", "(Seçiniz)");
       doldur("fOlTasi", "(Işınlama yok)");
+
+      // Özel Eşya seçicileri
+      const esyaDoldur = (id, bosEtiket) => {
+        const sel = $(id);
+        if (!sel) return;
+        const onc = sel.value;
+        sel.innerHTML = "";
+        const opt0 = document.createElement("option");
+        opt0.value = "";
+        opt0.textContent = bosEtiket;
+        sel.appendChild(opt0);
+        for (const e of taslak.esyalar) {
+          const opt = document.createElement("option");
+          opt.value = e.id;
+          opt.textContent = `${e.ad} (+${e.rezonans || 0} Rez)`;
+          sel.appendChild(opt);
+        }
+        if (onc && taslak.esyalar.some((e) => e.id === onc)) sel.value = onc;
+      };
+      esyaDoldur("fOyuBaslangicEsya", "(Başlangıç eşyası yok)");
+      esyaDoldur("fNpcTakasEsya", "(+2 Can İyileşme)");
+      esyaDoldur("fOlOdulEsya", "(Eşya ödülü yok)");
+      esyaDoldur("fGorEsya", "(Eşya koşulu yok)");
+
+      // Mevcut NPC seçici (ek diyalog eklemek için)
+      const npcSel = $("fNpcMevcut");
+      if (npcSel) {
+        const onc = npcSel.value;
+        npcSel.innerHTML = "";
+        const o0 = document.createElement("option");
+        o0.value = "";
+        o0.textContent = "+ Yeni NPC Oluştur";
+        npcSel.appendChild(o0);
+        for (const n of taslak.npcler.filter((x) => x.dugumId === seciliYerId)) {
+          const o = document.createElement("option");
+          o.value = n.id;
+          o.textContent = `Ek Diyalog → ${n.ad}`;
+          npcSel.appendChild(o);
+        }
+        if (onc && taslak.npcler.some((n) => n.id === onc && n.dugumId === seciliYerId)) npcSel.value = onc;
+      }
+
+      // Mevcut Görev seçici (çok aşamalı görev zinciri için)
+      const gorSel = $("fGorHedefGorev");
+      if (gorSel) {
+        const onc = gorSel.value;
+        gorSel.innerHTML = "";
+        const o0 = document.createElement("option");
+        o0.value = "";
+        o0.textContent = "+ Yeni Görev Oluştur";
+        gorSel.appendChild(o0);
+        for (const g of taslak.gorevler) {
+          const o = document.createElement("option");
+          o.value = g.id;
+          o.textContent = `Yeni Aşama Ekle → ${g.ad} (${(g.asamalar || []).length} aşama)`;
+          gorSel.appendChild(o);
+        }
+        if (onc && taslak.gorevler.some((g) => g.id === onc)) gorSel.value = onc;
+      }
+
+      // Aktif harita adı & zemin rengi senkronu
+      const h = aktifEditorHarita();
+      if (h) {
+        if ($("mHaritaAd")) $("mHaritaAd").value = h.ad || "";
+        if ($("mHaritaRenk")) $("mHaritaRenk").value = h.renk || "#BFD8EC";
+      }
+      ozelListeleriCiz();
+    }
+
+    function ozelListeleriCiz() {
+      const sK = $("yOzelStatListe");
+      if (sK) {
+        sK.innerHTML = "";
+        for (const [k, v] of Object.entries(taslak.ozelStatlar || {})) {
+          const d = document.createElement("div"); d.className = "mini-satir";
+          const sp = document.createElement("span"); sp.textContent = `${k}: ${v}`;
+          const b = document.createElement("button"); b.type = "button"; b.className = "kucuk tehlike"; b.textContent = "Sil";
+          b.addEventListener("click", () => { delete taslak.ozelStatlar[k]; ozelListeleriCiz(); });
+          d.appendChild(sp); d.appendChild(b); sK.appendChild(d);
+        }
+      }
+      const eK = $("yOzelEsyaListe");
+      if (eK) {
+        eK.innerHTML = "";
+        for (const e of taslak.esyalar || []) {
+          const d = document.createElement("div"); d.className = "mini-satir";
+          const sp = document.createElement("span"); sp.textContent = `${e.ad} (+${e.rezonans || 0})`;
+          const b = document.createElement("button"); b.type = "button"; b.className = "kucuk tehlike"; b.textContent = "Sil";
+          b.addEventListener("click", () => { taslak.esyalar = taslak.esyalar.filter((x) => x.id !== e.id); secicileriDoldur(); });
+          d.appendChild(sp); d.appendChild(b); eK.appendChild(d);
+        }
+      }
+      const gK = $("yGezginListe");
+      if (gK) {
+        gK.innerHTML = "";
+        for (const g of taslak.ozelGezginler || []) {
+          const d = document.createElement("div"); d.className = "mini-satir";
+          const sp = document.createElement("span"); sp.textContent = `${g.ad}${g.rol ? " (" + g.rol + ")" : ""}`;
+          const b = document.createElement("button"); b.type = "button"; b.className = "kucuk tehlike"; b.textContent = "Sil";
+          b.addEventListener("click", () => { taslak.ozelGezginler = taslak.ozelGezginler.filter((x) => x.id !== g.id); ozelListeleriCiz(); });
+          d.appendChild(sp); d.appendChild(b); gK.appendChild(d);
+        }
+      }
     }
 
     function rozetSayilariniHesapla() {
@@ -1098,6 +1307,64 @@
       gorevVeKuralListeleriniCiz();
     }
 
+    $("btnOzelStatEkle").addEventListener("click", () => {
+      const ad = $("yOzelStatAd").value.trim().replace(/\s+/g, "_");
+      if (!ad) { bildirimGoster("Özel stat adı gir.", "uyari", false); return; }
+      taslak.ozelStatlar[ad] = Number($("yOzelStatDeger").value) || 0;
+      $("yOzelStatAd").value = "";
+      ozelListeleriCiz();
+      bildirimGoster(`Özel stat eklendi: ${ad}`, "basari", false);
+    });
+
+    $("btnOzelEsyaEkle").addEventListener("click", () => {
+      const ad = $("yEsyaAd").value.trim();
+      if (!ad) { bildirimGoster("Eşya adı gir.", "uyari", false); return; }
+      const id = "esya_" + Date.now().toString(36).slice(-4);
+      taslak.esyalar.push({
+        id,
+        ad,
+        rezonans: Number($("yEsyaRez").value) || 0,
+        aciklama: $("yEsyaAcik").value.trim() || "Özel eşya"
+      });
+      $("yEsyaAd").value = ""; $("yEsyaAcik").value = "";
+      secicileriDoldur();
+      bildirimGoster(`Özel eşya tanımlandı: ${ad}`, "basari", false);
+    });
+
+    $("btnOzelGezginEkle").addEventListener("click", () => {
+      const ad = $("fOyuAd").value.trim();
+      if (!ad) { bildirimGoster("Gezgin adı gir.", "uyari", false); return; }
+      const rol = $("fOyuRol").value.trim();
+      const bStat = $("fOyuBonusStat").value.trim();
+      const bDeg = Number($("fOyuBonusDeger").value) || 0;
+      const esyaId = $("fOyuBaslangicEsya").value || null;
+      taslak.ozelGezginler.push({
+        id: "gz_" + Date.now().toString(36).slice(-4),
+        ad,
+        rol,
+        bonusStat: bStat || null,
+        bonusDeger: bDeg,
+        baslangicEsyaId: esyaId
+      });
+      $("fOyuAd").value = ""; $("fOyuRol").value = ""; $("fOyuBonusStat").value = "";
+      ozelListeleriCiz();
+      bildirimGoster(`Özel gezgin eklendi: ${ad}${rol ? " (" + rol + ")" : ""}`, "basari", false);
+    });
+
+    $("mHaritaAd").addEventListener("change", () => {
+      const h = aktifEditorHarita();
+      if (!h) return;
+      h.ad = $("mHaritaAd").value.trim() || h.id;
+      editoruYenile();
+    });
+
+    $("mHaritaRenk").addEventListener("input", () => {
+      const h = aktifEditorHarita();
+      if (!h) return;
+      h.renk = $("mHaritaRenk").value;
+      editoruYenile();
+    });
+
     $("editorModCubuk").addEventListener("click", (ev) => {
       const btn = ev.target.closest("button[data-emod]");
       if (btn) editorModAyarla(btn.dataset.emod);
@@ -1107,8 +1374,10 @@
       const h = aktifEditorHarita();
       if (!h) return;
       if (editorMod === "poligon" && cizimNoktalari.length >= 3) {
-        haritaSekilEkle(h, cizimNoktalari, { ad: "Yeni Kara", tur: "Kıta" });
-        bildirimGoster("Yeni kara/ada poligonu eklendi.", "basari", false);
+        const karaAd = ($("mKaraAd") && $("mKaraAd").value.trim()) || "Yeni Kara";
+        const karaRenk = ($("mKaraRenk") && $("mKaraRenk").value) || "#DCE5D5";
+        haritaSekilEkle(h, cizimNoktalari, { ad: karaAd, tur: "Kıta", renk: karaRenk });
+        bildirimGoster(`Yeni kara eklendi: ${karaAd}`, "basari", false);
       } else if ((editorMod === "nehir" || editorMod === "yol") && cizimNoktalari.length >= 2) {
         haritaCizgiEkle(h, cizimNoktalari, { ad: editorMod === "nehir" ? "Nehir" : "Yol", tur: editorMod });
         bildirimGoster(`${editorMod === "nehir" ? "Nehir" : "Yol"} çizildi.`, "basari", false);
@@ -1197,41 +1466,52 @@
 
     $("btnYerNpcEkle").addEventListener("click", () => {
       if (!seciliYerId) return;
-      const ad = $("fNpcAd").value.trim();
-      if (!ad) { bildirimGoster("NPC adı gir.", "uyari", false); return; }
-      const diyaloglar = [];
-      if ($("fNpcDiyalog").value.trim()) {
-        const bilgiMin = Number($("fNpcBilgi").value) || 0;
-        diyaloglar.push({
-          id: "diy_" + Date.now().toString(36).slice(-4),
-          metin: $("fNpcDiyalog").value.trim(),
-          ...(bilgiMin > 0 ? { kosul: { statEsik: { bilgi: bilgiMin } } } : {}),
-          cevap: $("fNpcCevap").value.trim() || `${ad} başını salladı.`,
-          guvenDegisim: 1,
-          ...($("fNpcBayrak").value.trim() ? { bayrakEkle: $("fNpcBayrak").value.trim() } : {}),
-          ...($("fNpcDugumAc").value ? { dugumAc: $("fNpcDugumAc").value } : {}),
-          tekSeferlik: true
-        });
+      const mevcutNpcId = $("fNpcMevcut") ? $("fNpcMevcut").value : "";
+      const mevcutNpc = mevcutNpcId ? taslak.npcler.find((n) => n.id === mevcutNpcId) : null;
+      const ad = mevcutNpc ? mevcutNpc.ad : $("fNpcAd").value.trim();
+      if (!ad) { bildirimGoster("Yeni NPC adı gir veya mevcut NPC seç.", "uyari", false); return; }
+
+      const yeniDiyalog = $("fNpcDiyalog").value.trim() ? {
+        id: "diy_" + Date.now().toString(36).slice(-4),
+        metin: $("fNpcDiyalog").value.trim(),
+        ...(Number($("fNpcBilgi").value) > 0 ? { kosul: { statEsik: { bilgi: Number($("fNpcBilgi").value) } } } : {}),
+        cevap: $("fNpcCevap").value.trim() || `${ad} başını salladı.`,
+        guvenDegisim: 1,
+        ...($("fNpcBayrak").value.trim() ? { bayrakEkle: $("fNpcBayrak").value.trim() } : {}),
+        ...($("fNpcDugumAc").value ? { dugumAc: $("fNpcDugumAc").value } : {}),
+        tekSeferlik: true
+      } : null;
+
+      const seciliTakasEsyaId = $("fNpcTakasEsya") ? $("fNpcTakasEsya").value : "";
+      const takasEsyaObj = seciliTakasEsyaId ? taslak.esyalar.find((e) => e.id === seciliTakasEsyaId) : null;
+      const yeniTakas = $("fNpcTakasAd").value.trim() ? {
+        id: "tks_" + Date.now().toString(36).slice(-4),
+        ad: $("fNpcTakasAd").value.trim(),
+        bedelPara: Number($("fNpcTakasBedel").value) || 0,
+        ...(takasEsyaObj ? { odulEsya: { ...takasEsyaObj } } : { odulStat: { can: 2 } })
+      } : null;
+
+      if (mevcutNpc) {
+        mevcutNpc.diyaloglar = Array.isArray(mevcutNpc.diyaloglar) ? mevcutNpc.diyaloglar : [];
+        mevcutNpc.takaslar = Array.isArray(mevcutNpc.takaslar) ? mevcutNpc.takaslar : [];
+        if (yeniDiyalog) mevcutNpc.diyaloglar.push(yeniDiyalog);
+        if (yeniTakas) mevcutNpc.takaslar.push(yeniTakas);
+        $("fNpcDiyalog").value = ""; $("fNpcCevap").value = ""; $("fNpcTakasAd").value = "";
+        editoruYenile();
+        bildirimGoster(`${mevcutNpc.ad} güncellendi (ek diyalog/takas eklendi).`, "basari", false);
+        return;
       }
-      const takaslar = [];
-      if ($("fNpcTakasAd").value.trim()) {
-        takaslar.push({
-          id: "tks_" + Date.now().toString(36).slice(-4),
-          ad: $("fNpcTakasAd").value.trim(),
-          bedelPara: Number($("fNpcTakasBedel").value) || 0,
-          odulStat: { can: 2 }
-        });
-      }
+
       taslak.npcler.push({
         id: "npc_" + Date.now().toString(36).slice(-4),
         ad,
         unvan: $("fNpcUnvan").value.trim(),
         dugumId: seciliYerId,
         baslangicGuven: 0,
-        diyaloglar,
-        takaslar
+        diyaloglar: yeniDiyalog ? [yeniDiyalog] : [],
+        takaslar: yeniTakas ? [yeniTakas] : []
       });
-      $("fNpcAd").value = ""; $("fNpcDiyalog").value = ""; $("fNpcCevap").value = "";
+      $("fNpcAd").value = ""; $("fNpcDiyalog").value = ""; $("fNpcCevap").value = ""; $("fNpcTakasAd").value = "";
       editoruYenile();
       bildirimGoster(`NPC eklendi: ${ad}`, "basari", false);
     });
@@ -1346,6 +1626,10 @@
         }
       }
 
+      const odulEsyaId = $("fOlOdulEsya") ? $("fOlOdulEsya").value : "";
+      const odulEsyaObj = odulEsyaId ? taslak.esyalar.find((e) => e.id === odulEsyaId) : null;
+      if (odulEsyaObj) olay.esyaEkle = { ...odulEsyaObj };
+
       taslak.olaylar.push(olay);
       $("fOlAd").value = ""; $("fOlMesaj").value = "";
       editoruYenile();
@@ -1353,18 +1637,33 @@
     });
 
     $("btnGorevEkle").addEventListener("click", () => {
-      const ad = $("fGorAd").value.trim();
-      if (!ad) { bildirimGoster("Görev adı gir.", "uyari", false); return; }
+      const mevcutGorId = $("fGorHedefGorev") ? $("fGorHedefGorev").value : "";
+      const mevcutGor = mevcutGorId ? taslak.gorevler.find((g) => g.id === mevcutGorId) : null;
+      const ad = mevcutGor ? mevcutGor.ad : $("fGorAd").value.trim();
+      if (!ad) { bildirimGoster("Yeni görev adı gir veya mevcut görev seç.", "uyari", false); return; }
+
       const asama = {
-        id: "asama_1",
+        id: "asama_" + Date.now().toString(36).slice(-4),
         ad: $("fGorAsamaAd").value.trim() || ad,
         ...($("fGorHedef").value ? { hedefDugumId: $("fGorHedef").value } : {}),
+        ...($("fGorEsya") && $("fGorEsya").value ? { gerekliEsyaId: $("fGorEsya").value } : {}),
         ...($("fGorBayrak").value.trim() ? { gerekliBayrak: $("fGorBayrak").value.trim() } : {}),
         odul: {
           ...(Number($("fGorOdulPara").value) ? { paraDegisim: Number($("fGorOdulPara").value) } : {}),
           ...($("fGorOdulBayrak").value.trim() ? { bayrakEkle: $("fGorOdulBayrak").value.trim() } : {})
         }
       };
+
+      if (mevcutGor) {
+        mevcutGor.asamalar = Array.isArray(mevcutGor.asamalar) ? mevcutGor.asamalar : [];
+        mevcutGor.asamalar.push(asama);
+        $("fGorAsamaAd").value = "";
+        secicileriDoldur();
+        gorevVeKuralListeleriniCiz();
+        bildirimGoster(`${mevcutGor.ad} görevine ${mevcutGor.asamalar.length}. aşama eklendi!`, "basari", false);
+        return;
+      }
+
       taslak.gorevler.push({
         id: "gor_" + Date.now().toString(36).slice(-4),
         ad,
@@ -1372,6 +1671,7 @@
         asamalar: [asama]
       });
       $("fGorAd").value = ""; $("fGorAsamaAd").value = "";
+      secicileriDoldur();
       gorevVeKuralListeleriniCiz();
       bildirimGoster(`Görev eklendi: ${ad}`, "basari", false);
     });
@@ -1402,6 +1702,7 @@
     function taslakVerisiTopla() {
       const paraBirimi = ($("yParaBirimi").value || "egca").trim() || "egca";
       const dugumler = tumOynanabilirDugumleriTopla(taslak.haritalar);
+      const ozelStatAnahtarlari = Object.keys(taslak.ozelStatlar || {});
       return {
         ad: $("yAd").value.trim() || "Adsız Macera",
         aciklama: $("yAciklama").value.trim(),
@@ -1409,6 +1710,8 @@
         maksimumCan: Number($("yMaxCan").value) || 10,
         komsuKisitli: $("yKomsuKisitli").checked,
         oyuncular: $("yOyuncular").value.split(",").map((s) => s.trim()).filter(Boolean),
+        ozelGezginler: taslak.ozelGezginler,
+        esyalar: taslak.esyalar,
         baslangicDugumuId: $("yBaslangicSec").value || (dugumler[0] && dugumler[0].id) || null,
         baslangicStatlari: {
           can: Number($("stCan").value) || 5,
@@ -1418,9 +1721,10 @@
           odak: Number($("stOdak").value) || 0,
           yanki: Number($("stYanki").value) || 0,
           beyazTasEnerjisi: Number($("stEnerji").value) || 0,
-          [paraBirimi]: Number($("stPara").value) || 0
+          [paraBirimi]: Number($("stPara").value) || 0,
+          ...(taslak.ozelStatlar || {})
         },
-        acikOpsiyonelStatlar: ["ceviklik", "odak", "yanki"],
+        acikOpsiyonelStatlar: ["ceviklik", "odak", "yanki", ...ozelStatAnahtarlari],
         haritalar: taslak.haritalar,
         aktifHaritaId: taslak.aktifHaritaId,
         dugumler,
@@ -1513,9 +1817,24 @@
         const veri = taslakVerisiTopla();
         if (!veri.dugumler.length) throw new Error("Haritada en az 1 nokta olmalı.");
         const yeniSablon = await motor.sablonOlustur(veri);
-        const yeniOda = await motor.odaKur(yeniSablon.id, {
-          oyuncular: (veri.oyuncular.length ? veri.oyuncular : ["Gezgin 1"]).map((ad) => ({ ad }))
-        });
+        let oyuncuListesi;
+        if (Array.isArray(veri.ozelGezginler) && veri.ozelGezginler.length > 0) {
+          oyuncuListesi = veri.ozelGezginler.map((g) => {
+            const statlar = { ...veri.baslangicStatlari };
+            if (g.bonusStat && g.bonusDeger) {
+              statlar[g.bonusStat] = (statlar[g.bonusStat] || 0) + g.bonusDeger;
+            }
+            const esya = g.baslangicEsyaId ? (veri.esyalar || []).find((e) => e.id === g.baslangicEsyaId) : null;
+            return {
+              ad: g.rol ? `${g.ad} (${g.rol})` : g.ad,
+              statlar,
+              ...(esya ? { beyazTasEsyalari: [{ ...esya }] } : {})
+            };
+          });
+        } else {
+          oyuncuListesi = (veri.oyuncular.length ? veri.oyuncular : ["Gezgin 1"]).map((ad) => ({ ad }));
+        }
+        const yeniOda = await motor.odaKur(yeniSablon.id, { oyuncular: oyuncuListesi });
         odaKod = yeniOda.kod;
         oyuncuId = Object.keys(yeniOda.oyuncular)[0];
         goruntulenenHaritaId = veri.aktifHaritaId || null;
@@ -1538,6 +1857,15 @@
 
     function farklariBildir(onceki, yeni) {
       if (!onceki || !yeni || !oyuncuId) return;
+      // Anlatıcı / GM duyuruları
+      const eskiNotSay = (onceki.evren && Array.isArray(onceki.evren.anlaticiNotlari)) ? onceki.evren.anlaticiNotlari.length : 0;
+      const yeniNotlar = (yeni.evren && Array.isArray(yeni.evren.anlaticiNotlari)) ? yeni.evren.anlaticiNotlari : [];
+      if (yeniNotlar.length > eskiNotSay) {
+        for (const n of yeniNotlar.slice(eskiNotSay)) {
+          bildirimGoster(`Anlatıcı: ${n.metin || n}`, "uyari");
+        }
+      }
+
       const eskiO = onceki.oyuncular || {};
       const yeniO = yeni.oyuncular || {};
       const aktifYeni = yeniO[oyuncuId];
@@ -1575,6 +1903,7 @@
         dugumDurumlari: (o.evren && o.evren.dugumDurumlari) || {},
         bayraklar: (o.evren && o.evren.bayraklar) || {},
         acikDugumler: (o.evren && o.evren.acikDugumler) || [],
+        anlaticiNotlari: (o.evren && o.evren.anlaticiNotlari) || [],
         gorevDurumlari: (o.evren && o.evren.gorevDurumlari) || {},
         npcDurumlari: (o.evren && o.evren.npcDurumlari) || {},
         dusmanDurumlari: (o.evren && o.evren.dusmanDurumlari) || {},
@@ -1868,7 +2197,7 @@
       if (!aktifBayraklar.length) { const sp = document.createElement("span"); sp.style.fontSize = "12.5px"; sp.style.color = "var(--y2)"; sp.textContent = "Henüz aktif dünya bayrağı yok."; bayrakKutu.appendChild(sp); }
       else for (const [bAd] of aktifBayraklar) { const h = document.createElement("span"); h.className = "kosul-hap etki"; h.textContent = bAd; bayrakKutu.appendChild(h); }
 
-      // GM Düğüm Seçici
+      // GM Düğüm & Gezgin Seçicileri
       const gmSel = $("gmDugumSec");
       const gmOnc = gmSel.value;
       gmSel.innerHTML = "";
@@ -1879,6 +2208,19 @@
         gmSel.appendChild(opt);
       }
       if (gmOnc) gmSel.value = gmOnc;
+
+      const gmOySel = $("gmOyuncuSec");
+      if (gmOySel) {
+        const oyOnc = gmOySel.value;
+        gmOySel.innerHTML = "";
+        for (const o of oyuncular) {
+          const opt = document.createElement("option");
+          opt.value = o.id;
+          opt.textContent = o.ad;
+          gmOySel.appendChild(opt);
+        }
+        if (oyOnc && oyuncular.some((o) => o.id === oyOnc)) gmOySel.value = oyOnc;
+      }
 
       // Harita
       const komsuKisitli = !!evren.komsuKisitli;
@@ -2050,6 +2392,84 @@
         dugumAc(guncel.evren, dId);
         await depo.odaKaydet(odaKod, guncel);
         bildirimGoster(`Sis perdesi açıldı: ${dId}`, "basari");
+        await gezerGuncelle();
+      } catch (e) { bildirimGoster(e.message, "hata"); }
+    });
+
+    $("btnGmDuyuru").addEventListener("click", async () => {
+      const metin = $("gmDuyuruMetin").value.trim();
+      if (!metin || !odaKod) return;
+      try {
+        const guncel = await motor.odaGetir(odaKod);
+        guncel.evren.anlaticiNotlari = Array.isArray(guncel.evren.anlaticiNotlari) ? guncel.evren.anlaticiNotlari : [];
+        guncel.evren.anlaticiNotlari.push({ metin, zaman: new Date().toISOString() });
+        await depo.odaKaydet(odaKod, guncel);
+        $("gmDuyuruMetin").value = "";
+        bildirimGoster(`Anlatıcı: ${metin}`, "uyari");
+        await gezerGuncelle();
+      } catch (e) { bildirimGoster(e.message, "hata"); }
+    });
+
+    $("btnGmStatVer").addEventListener("click", async () => {
+      const hedefO = $("gmOyuncuSec").value;
+      const statAd = $("gmStatAd").value.trim();
+      const delta = Number($("gmStatDelta").value) || 0;
+      if (!hedefO || !statAd || delta === 0) return;
+      try {
+        await motor.oyuncuStatArttir(odaKod, hedefO, statAd, delta);
+        bildirimGoster(`GM ödülü: ${statAd} ${delta >= 0 ? "+" : ""}${delta}`, "basari");
+        await gezerGuncelle();
+      } catch (e) { bildirimGoster(e.message, "hata"); }
+    });
+
+    $("btnGmEsyaVer").addEventListener("click", async () => {
+      const hedefO = $("gmOyuncuSec").value;
+      const ad = $("gmEsyaAd").value.trim();
+      if (!hedefO || !ad) return;
+      try {
+        const esya = {
+          id: "gm_" + Date.now().toString(36).slice(-4),
+          ad,
+          rezonans: Number($("gmEsyaRez").value) || 0,
+          aciklama: "GM tarafından sahnede verildi"
+        };
+        await motor.esyaEkle(odaKod, hedefO, esya);
+        $("gmEsyaAd").value = "";
+        bildirimGoster(`GM eşyası verildi: ${ad}`, "basari");
+        await gezerGuncelle();
+      } catch (e) { bildirimGoster(e.message, "hata"); }
+    });
+
+    $("btnGmVarlikIndir").addEventListener("click", async () => {
+      const dId = $("gmDugumSec").value;
+      const tur = $("gmVarlikTur").value;
+      const ad = $("gmVarlikAd").value.trim();
+      if (!dId || !ad) return;
+      try {
+        const guncel = await motor.odaGetir(odaKod);
+        evrenDurumunuHazirla(guncel.evren);
+        const yeniId = `${tur}_${Date.now().toString(36).slice(-4)}`;
+        if (tur === "npc") {
+          guncel.evren.npcler.push({
+            id: yeniId, ad, unvan: "Sürpriz Konuk", dugumId: dId, baslangicGuven: 0,
+            diyaloglar: [{ id: "d1", metin: "Selamlaş ve sor", cevap: `${ad} sessizce seni süzüyor.`, guvenDegisim: 1, tekSeferlik: true }],
+            takaslar: []
+          });
+          guncel.evren.npcDurumlari[yeniId] = { dugumId: dId, haritaId: null, guven: 0, aktif: true, kullanilanDiyaloglar: [] };
+        } else {
+          guncel.evren.dusmanlar.push({
+            id: yeniId, ad, tur: "Sürpriz Düşman", dugumId: dId,
+            yaklasimlar: {
+              yuzles: { statEsik: { guc: 3 }, basariMesaj: `${ad} alt edildi!` },
+              siz: { statEsik: { odak: 3 }, basariMesaj: `${ad} atlatıldı!` }
+            },
+            basarisizlik: { statDegisim: { can: -2 }, mesaj: `${ad} seni yaraladı (-2 Can)!` }
+          });
+          guncel.evren.dusmanDurumlari[yeniId] = { dugumId: dId, haritaId: null, durum: "aktif" };
+        }
+        await depo.odaKaydet(odaKod, guncel);
+        $("gmVarlikAd").value = "";
+        bildirimGoster(`Sahneye indi (${dugumAdiBul(guncel, dId)}): ${ad}`, "uyari");
         await gezerGuncelle();
       } catch (e) { bildirimGoster(e.message, "hata"); }
     });
