@@ -13,3 +13,5 @@ tests/**
 scripts
 scripts/**
 *.log
+uygulama/kabuk/www
+uygulama/kabuk/www/**

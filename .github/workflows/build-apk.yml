@@ -28,10 +28,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
 
       - name: Web paketini oluştur
         run: |
-          npm install --no-package-lock --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npm run build
 
       - name: Capacitor kabuğunu kur
