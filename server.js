@@ -101,7 +101,7 @@ const server = http.createServer((req, res) => {
     res.end();
     return;
   }
-  const bolumYonlendir = { '/takvim': '/dunya/', '/takvim/': '/dunya/', '/zaman': '/dunya/', '/zaman/': '/dunya/', '/aile': '/baglar/', '/aile/': '/baglar/', '/roman': '/okuma/', '/roman/': '/okuma/', '/evren': '/e24/', '/evren/': '/e24/' };
+  const bolumYonlendir = { '/takvim': '/dunya/', '/takvim/': '/dunya/', '/zaman': '/dunya/', '/zaman/': '/dunya/', '/aile': '/baglar/', '/aile/': '/baglar/', '/roman': '/okuma/', '/roman/': '/okuma/', '/evren': '/e24/', '/evren/': '/e24/', '/arsiv': '/e24/', '/arsiv/': '/e24/', '/arsiv.html': '/e24/', '/topluluk': '/fan/', '/topluluk/': '/fan/', '/topluluk.html': '/fan/' };
   if (bolumYonlendir[pathname]) {
     res.writeHead(301, { Location: bolumYonlendir[pathname], 'Cache-Control': 'no-store' });
     res.end();

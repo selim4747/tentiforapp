@@ -936,7 +936,6 @@ const staticSeoPages = [
 ].filter(seoRouteAllowed);
 const appRoutes = [
   { path: '/sen/', title: 'Sen — TentiFor', description: 'TentiFor kullanıcı alanı, arşivci kartı, defter ve ayarlar.' },
-  { path: '/arsiv/', title: 'Ana sayfa — TentiFor', description: 'Kurgu evrenlerini keşfet, oku, oyna veya kendi evrenini kur.' },
   { path: '/moderasyon/', title: 'Moderasyon — TentiFor', description: 'TentiFor moderasyon paneli. Erişim için moderatör kodu gerekir.' },
   { path: '/baglar/', title: 'Bağlar — TentiFor', description: 'TentiFor bağlar, aile ağacı ve ilişki ağı.' },
   { path: '/dunya/', title: 'Dünya — TentiFor', description: 'TentiFor dünya haritası ve zaman çizelgesi.' },
@@ -1049,12 +1048,24 @@ const tomyeRedirectHtml = `<!DOCTYPE html>
 </body>
 </html>
 `;
+const eskiRotaYonlendirmeleri = [
+  { rels: ['arsiv/index.html', 'arsiv.html'], hedef: '/e24/', baslik: 'E24 — TentiFor' },
+  { rels: ['topluluk/index.html', 'topluluk.html'], hedef: '/fan/', baslik: 'Fan — TentiFor' }
+];
 for (const root of [ROOT_DIR, distDir, wwwDir]) {
   if (!root || !fs.existsSync(root)) continue;
   for (const rel of ['tomye/index.html', 'tomye.html']) {
     const target = path.join(root, rel);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, tomyeRedirectHtml, 'utf8');
+  }
+  for (const yonlendirme of eskiRotaYonlendirmeleri) {
+    const html = `<!DOCTYPE html>\n<html lang="tr">\n<head>\n<meta charset="utf-8">\n<title>${yonlendirme.baslik}</title>\n<meta name="robots" content="noindex, follow">\n<link rel="canonical" href="https://tentifor.com${yonlendirme.hedef}">\n<meta http-equiv="refresh" content="0; url=${yonlendirme.hedef}">\n<script>location.replace('${yonlendirme.hedef}' + location.search);</script>\n</head>\n<body>\n<p><a href="${yonlendirme.hedef}">Yeni sayfaya git</a></p>\n</body>\n</html>\n`;
+    for (const rel of yonlendirme.rels) {
+      const target = path.join(root, rel);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, html, 'utf8');
+    }
   }
   const profileRoot = path.join(root, 'u');
   if (!fs.existsSync(profileRoot)) continue;
