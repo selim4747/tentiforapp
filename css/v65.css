@@ -584,3 +584,33 @@ body.tf-rota-fan .okur-ayar-fab {
   justify-content: center;
 }
 
+/* İçindekiler modalı: ✕ kapatma düğmesi ekran köşesine değil kart başlığına hizalansın */
+.ic-panel {
+  position: relative;
+}
+.ic-ust {
+  gap: 12px;
+}
+.ic-ust .pencere-kapat {
+  position: static;
+  inset: auto;
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Masaüstünde Kısa tur kartı sağ üstteki Paylaş düğmesinin üzerine binmesin */
+@media (min-width: 721px) {
+  .tur-ipucu,
+  #turIpucu {
+    top: auto;
+    bottom: 20px;
+    right: 20px;
+    left: auto;
+  }
+}
+
+
