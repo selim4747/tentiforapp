@@ -3329,6 +3329,17 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
   'use strict';
   var SITE = 'https://tentifor.com';
   var IMAGE = SITE + '/paylasim.png';
+  var IMAGES = {
+    '/evren/e24/': '/ikon/og/e24.png',
+    '/evren/e25/': '/ikon/og/e25.png',
+    '/evren/e26/': '/ikon/og/e26.png',
+    '/evren/e99/': '/ikon/og/e99.png',
+    '/evren/e126/': '/ikon/og/e126.png',
+    '/evren/ax24/': '/ikon/og/ax24.png'
+  };
+  function imageFor(url) {
+    return SITE + (IMAGES[url] || '/paylasim.png');
+  }
   var lastKey = '';
   var requestNo = 0;
   var deferredMountObserver = null;
@@ -3392,14 +3403,15 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
     var canonical = document.head.querySelector('link[rel="canonical"]');
     if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
     canonical.href = SITE + data.path;
+    var image = imageFor(data.path);
     [
       ['og:type', data.ogType || 'website'], ['og:title', data.title], ['og:description', data.description],
-      ['og:url', SITE + data.path], ['og:image', IMAGE]
+      ['og:url', SITE + data.path], ['og:image', image]
     ].forEach(function (item) {
       var node = ensureMeta('meta[property="' + item[0] + '"]', { property: item[0] });
       node.setAttribute('content', safeText(item[1], 180));
     });
-    [['twitter:card', 'summary_large_image'], ['twitter:title', data.title], ['twitter:url', SITE + data.path], ['twitter:description', data.description], ['twitter:image', IMAGE]].forEach(function (item) {
+    [['twitter:card', 'summary_large_image'], ['twitter:title', data.title], ['twitter:url', SITE + data.path], ['twitter:description', data.description], ['twitter:image', image]].forEach(function (item) {
       var node = ensureMeta('meta[name="' + item[0] + '"]', { name: item[0] });
       node.setAttribute('content', safeText(item[1], 180));
     });

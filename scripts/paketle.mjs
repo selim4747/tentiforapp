@@ -922,12 +922,12 @@ const seoIndex = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 const excludedUnopenableWorldSlugs = new Set(['deneme']);
 const seoRouteAllowed = (item) => !(item && item.tur === 'evren' && excludedUnopenableWorldSlugs.has(String(item.slug || '').toLowerCase()));
 const staticSeoPages = [
-  { tur: 'sayfa', path: '/e24/', title: 'E24 — TentiFor', description: 'E24 varsayılan evren arşivi: karakterler, harita ve okuma içerikleri.' },
-  { tur: 'sayfa', path: '/fan/', title: 'Fan evrenleri — TentiFor', description: 'TentiFor’te yayınlanmış fan evrenleri ve hikâyeler.' },
-  { tur: 'sayfa', path: '/oyunlar/', title: 'Oyunlar — TentiFor', description: 'TentiFor oyunları ve yarışları.' },
-  { tur: 'sayfa', path: '/atolye/', title: 'Atölye — TentiFor', description: 'TentiFor evren ve hikâye atölyesi.' },
+  { tur: 'sayfa', path: '/e24/', title: 'E24 — TentiFor', description: 'E24 (Tömye) arşivi: karakterler, gezegen haritası, zaman çizelgesi, roman ve okuma rotaları.' },
+  { tur: 'sayfa', path: '/fan/', title: 'Fan evrenleri — TentiFor', description: 'Okuyucuların yazdığı fan hikâyeleri ve fan evrenleri. Oku, kendi hikâyeni yaz veya dosyanı aç.' },
+  { tur: 'sayfa', path: '/oyunlar/', title: 'Oyunlar — TentiFor', description: 'Nöbet, Gırı Çevirmeni, Yazı Çözme ve günlük bulmaca dahil yedi oyun; yarışlar ve arşiv avı ücretsiz.' },
+  { tur: 'sayfa', path: '/atolye/', title: 'Atölye — TentiFor', description: 'Kendi evrenini kur: kişiler, harita, tarih, takvim ve belgeler. TentiFor Atölye ücretsizdir.' },
   { tur: 'sayfa', path: '/yonetici/', title: 'Yönetici paneli — TentiFor', description: 'TentiFor yönetici paneli ve evren yönetim araçları.' },
-  { tur: 'sayfa', path: '/okuma/', title: 'Okuma — TentiFor', description: 'TentiFor okuma alanı ve okuma rotaları.' },
+  { tur: 'sayfa', path: '/okuma/', title: 'Okuma — TentiFor', description: 'Tömye ve Ax-24 evrenlerinden roman, olaylar, kısa hikâyeler ve okuma rotaları. Nereden başlayacağını seç.' },
   { tur: 'evren', slug: 'e24', baslik: 'E24', ozet: 'E24, evren seçilmeden gezinirken kullanılan varsayılan evrendir. Karakterler, harita ve okuma içerikleri bu evrene bağlıdır.' },
   { tur: 'evren', slug: 'ax24', baslik: veri.kanonEvrenleri?.ax24?.ad || 'Ax-24', ozet: typeof veri.kanonEvrenleri?.ax24?.ozet === 'string' ? veri.kanonEvrenleri.ax24.ozet : '' },
   { tur: 'evren', slug: 'e25', baslik: veri.kanonEvrenleri?.e25?.ad || 'E25', ozet: typeof veri.kanonEvrenleri?.e25?.ozet === 'string' ? veri.kanonEvrenleri.e25.ozet : '' },
@@ -939,11 +939,11 @@ const appRoutes = [
   { path: '/moderasyon/', title: 'Moderasyon — TentiFor', description: 'TentiFor moderasyon paneli. Erişim için moderatör kodu gerekir.' },
   { path: '/baglar/', title: 'Bağlar — TentiFor', description: 'TentiFor bağlar, aile ağacı ve ilişki ağı.' },
   { path: '/dunya/', title: 'Dünya — TentiFor', description: 'TentiFor dünya haritası ve zaman çizelgesi.' },
-  { path: '/harita/', title: 'Harita — TentiFor', description: 'E24 ve Ax-24 gezegen haritalarını keşfet.' },
-  { path: '/e24/', title: 'E24 — TentiFor', description: 'E24 varsayılan evren arşivi.' },
-  { path: '/belgeler/', title: 'Belgeler — TentiFor', description: 'TentiFor mektuplar, alıntılar ve belgeler.' },
-  { path: '/testler/', title: 'Testler — TentiFor', description: 'TentiFor karakter ve kimlik testleri.' },
-  { path: '/araclar/', title: 'Araçlar — TentiFor', description: 'TentiFor isim sistemi, yazılar ve araçlar.' },
+  { path: '/harita/', title: 'Harita — TentiFor', description: 'Tömye ve Ax-24 gezegen haritaları, zaman çizelgesi ve Tömye takvimi.' },
+  { path: '/e24/', title: 'E24 — TentiFor', description: 'E24 (Tömye) arşivi: karakterler, gezegen haritası, zaman çizelgesi, roman ve okuma rotaları.' },
+  { path: '/belgeler/', title: 'Belgeler — TentiFor', description: 'Tömye evreninden mektuplar, günlükler, alıntılar ve belgeler.' },
+  { path: '/testler/', title: 'Testler — TentiFor', description: 'Hangi Delilik Karakterisin? ve Kimlik Sınavı: Tömye evreni üzerine iki ücretsiz test. Sonucunu hemen gör.' },
+  { path: '/araclar/', title: 'Araçlar — TentiFor', description: 'Kyldo yazısı, isim sistemi, karakter karşılaştırma ve Tömye takvimi gibi TentiFor araçları.' },
   { path: '/proje/', title: 'Proje — TentiFor', description: 'TentiFor proje bilgileri, basın kiti ve moodboard.' },
 ];
 let publicSeoPages = [];

@@ -5,7 +5,30 @@ export const SEO_ORIGIN = 'https://tentifor.com';
 export const SEO_PAGE_LIMIT = 100;
 export const SEO_PAGE_CAP = 5000;
 const SOCIAL_IMAGE = `${SEO_ORIGIN}/paylasim.png`;
+const SOCIAL_IMAGES = {
+  '/e24/': '/ikon/og/e24.png',
+  '/fan/': '/ikon/og/fan.png',
+  '/oyunlar/': '/ikon/og/oyunlar.png',
+  '/atolye/': '/ikon/og/atolye.png',
+  '/okuma/': '/ikon/og/okuma.png',
+  '/testler/': '/ikon/og/testler.png',
+  '/harita/': '/ikon/og/harita.png',
+  '/dunya/': '/ikon/og/dunya.png',
+  '/araclar/': '/ikon/og/araclar.png',
+  '/belgeler/': '/ikon/og/belgeler.png',
+  '/proje/': '/ikon/og/proje.png',
+  '/evren/e24/': '/ikon/og/e24.png',
+  '/evren/e25/': '/ikon/og/e25.png',
+  '/evren/e26/': '/ikon/og/e26.png',
+  '/evren/e99/': '/ikon/og/e99.png',
+  '/evren/e126/': '/ikon/og/e126.png',
+  '/evren/ax24/': '/ikon/og/ax24.png'
+};
 const PUBLIC_SECTION_PATHS = new Set(['/e24/', '/fan/', '/oyunlar/', '/atolye/', '/okuma/']);
+
+export function socialImageFor(route) {
+  return `${SEO_ORIGIN}${SOCIAL_IMAGES[route] || '/paylasim.png'}`;
+}
 
 export function escapeHtml(value) {
   return String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
@@ -93,7 +116,7 @@ export function seoMetadata(item) {
   const route = publicRoute(item);
   if (!route) return null;
   if (item.tur === 'sayfa') {
-    return { route, title: short(item.title || 'TentiFor', 70), description: short(item.description || 'Kurgu evrenlerini keşfet, oku, oyna veya kendi evrenini kur. Evren seçilmeden gezinirken varsayılan evren E24’tür.', 155), type: 'website', author: 'TentiFor' };
+    return { route, title: short(item.title || 'TentiFor', 70), description: short(item.description || 'Tömye ve Ax-24 evrenlerini keşfet: kayıtları oku, oyun oyna, test çöz veya kendi evrenini kur.', 155), type: 'website', author: 'TentiFor' };
   }
   if (item.tur === 'profil') {
     const username = cleanText(item.kullanici_adi, 20).toLowerCase();
@@ -195,6 +218,7 @@ export function renderSeoPage(indexHtml, item) {
   const meta = seoMetadata(item);
   if (!meta) throw new TypeError('Geçersiz public SEO route.');
   const canonical = `${SEO_ORIGIN}${meta.route}`;
+  const socialImage = socialImageFor(meta.route);
   let html = indexHtml.replace(/<!--[\s\S]*?-->/g, '');
   if (!/<base\b/i.test(html)) html = html.replace('<head>', '<head>\n<base href="/">');
   html = html.replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtml(meta.title)}</title>`);
@@ -204,12 +228,12 @@ export function renderSeoPage(indexHtml, item) {
   html = replaceMeta(html, 'property', 'og:title', meta.title);
   html = replaceMeta(html, 'property', 'og:description', meta.description);
   html = replaceMeta(html, 'property', 'og:url', canonical);
-  html = replaceMeta(html, 'property', 'og:image', SOCIAL_IMAGE);
+  html = replaceMeta(html, 'property', 'og:image', socialImage);
   html = replaceMeta(html, 'name', 'twitter:card', 'summary_large_image');
   html = replaceMeta(html, 'name', 'twitter:title', meta.title);
   html = replaceMeta(html, 'name', 'twitter:url', canonical);
   html = replaceMeta(html, 'name', 'twitter:description', meta.description);
-  html = replaceMeta(html, 'name', 'twitter:image', SOCIAL_IMAGE);
+  html = replaceMeta(html, 'name', 'twitter:image', socialImage);
   html = replaceCanonical(html, canonical);
   const structured = item.tur === 'profil'
     ? { '@context': 'https://schema.org', '@type': 'ProfilePage', name: cleanText(item.gorunen_ad || item.kullanici_adi, 80), description: meta.description, url: canonical }
@@ -308,9 +332,11 @@ export function renderNoindexAppRoute(indexHtml, route) {
   html = replaceMeta(html, 'property', 'og:title', title);
   html = replaceMeta(html, 'property', 'og:description', description);
   html = replaceMeta(html, 'property', 'og:url', canonical);
+  html = replaceMeta(html, 'property', 'og:image', socialImageFor(route.path));
   html = replaceMeta(html, 'name', 'twitter:title', title);
   html = replaceMeta(html, 'name', 'twitter:description', description);
   html = replaceMeta(html, 'name', 'twitter:url', canonical);
+  html = replaceMeta(html, 'name', 'twitter:image', socialImageFor(route.path));
   html = replaceCanonical(html, canonical);
   return html;
 }
