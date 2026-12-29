@@ -86,7 +86,8 @@ const tests = [
   'tests/test-runner-exit-code.mjs',
   'tests/domain-brand-regression.mjs',
   'tests/ux-return-routing.mjs',
-  'tests/ui-audit-regression.mjs'
+  'tests/ui-audit-regression.mjs',
+  'tests/atolye-cok-seviyeli-harita-playwright.mjs'
 ];
 
 const server = spawn(process.execPath, ['server.js'], { stdio: ['ignore', 'pipe', 'pipe'] });
