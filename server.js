@@ -41,7 +41,8 @@ const server = http.createServer((req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
-  res.setHeader('Content-Security-Policy-Report-Only', "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; script-src 'self' 'unsafe-inline' https://*.supabase.co https://static.cloudflareinsights.com https://pagead2.googlesyndication.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cloudflareinsights.com; worker-src 'self' blob:; frame-src 'self' https://*.supabase.co https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com");
+  res.setHeader('Content-Security-Policy', "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'");
+  res.setHeader('Content-Security-Policy-Report-Only', "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; script-src 'self' 'unsafe-inline' https://*.supabase.co https://static.cloudflareinsights.com https://pagead2.googlesyndication.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cloudflareinsights.com; worker-src 'self' blob:; frame-src 'self' https://*.supabase.co https://googleads.g.doubleclick.net https://tpc.googlesyndication.com");
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
@@ -51,7 +52,19 @@ const server = http.createServer((req, res) => {
 
   // Parse URL
   const reqUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  let pathname = decodeURIComponent(reqUrl.pathname);
+  let pathname;
+  try {
+    pathname = decodeURIComponent(reqUrl.pathname);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end('Bad Request');
+    return;
+  }
+  if (pathname.split('/').some((seg) => seg.startsWith('.') && seg !== '.well-known')) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end('Not Found');
+    return;
+  }
   if (isHiddenUniversePath(pathname)) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end('Not Found');
@@ -131,10 +144,13 @@ const server = http.createServer((req, res) => {
       list.push(path.join(PUBLIC_DIR, `${target.replace(/\/+$/, '')}.html`));
     }
 
+    const publicPrefix = path.resolve(PUBLIC_DIR) + path.sep;
     for (const cand of list) {
       try {
-        if (fs.existsSync(cand) && fs.statSync(cand).isFile()) {
-          return cand;
+        const resolved = path.resolve(cand);
+        if (!resolved.startsWith(publicPrefix)) continue;
+        if (fs.existsSync(resolved) && fs.statSync(resolved).isFile()) {
+          return resolved;
         }
       } catch {}
     }

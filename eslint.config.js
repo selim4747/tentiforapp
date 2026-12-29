@@ -33,9 +33,20 @@ export default [
       'no-unexpected-multiline': 'error',
       'no-unmodified-loop-condition': 'warn',
       'valid-typeof': 'error',
+      'no-eval': 'error',
+      'no-implied-eval': 'error',
+      'no-new-func': 'error',
+      'no-script-url': 'error',
       'no-empty': ['warn', { allowEmptyCatch: true }],
       'no-unused-vars': 'off',
       'no-undef': 'off'
+    }
+  },
+  {
+    files: ['tests/**/*.mjs'],
+    rules: {
+      'no-new-func': 'off',
+      'no-script-url': 'off'
     }
   }
 ];

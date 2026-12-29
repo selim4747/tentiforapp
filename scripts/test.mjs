@@ -1,8 +1,17 @@
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import { setTimeout as wait } from 'node:timers/promises';
+
+// uygulama/kabuk/www ve dist git'te tutulmaz; build çıktısı yoksa önce üret.
+if (fs.existsSync('scripts/paketle.mjs') && (!fs.existsSync('uygulama/kabuk/www/index.html') || !fs.existsSync('dist/index.html'))) {
+  console.log('Build çıktısı bulunamadı; testlerden önce `npm run build` çalıştırılıyor...');
+  const build = spawnSync(process.execPath, ['scripts/paketle.mjs'], { stdio: 'inherit' });
+  if (build.status !== 0) process.exit(build.status || 1);
+}
 
 const tests = [
   'tests/calistir.mjs',
+  'tests/bakim-middleware.mjs',
   'tests/kanon-takvim.mjs',
   'tests/kanon-kitap-422.mjs',
   'tests/kanon-celiski-422.mjs',

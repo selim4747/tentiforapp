@@ -11,3 +11,6 @@ dist/
 bun.lock
 deno.lock
 .eslintcache
+
+# Capacitor web varlıkları `npm run build` ile kökten üretilir; elle düzenlenmez.
+uygulama/kabuk/www/

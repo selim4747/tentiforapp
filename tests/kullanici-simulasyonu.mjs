@@ -1,4 +1,4 @@
-import { JSDOM, VirtualConsole } from 'jsdom';
+import { JSDOM, VirtualConsole, requestInterceptor } from 'jsdom';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -22,13 +22,25 @@ virtualConsole.on('log', (msg) => {
 });
 
 async function main() {
-  const dom = await JSDOM.fromURL('http://localhost:3000/', {
+  const YEREL_ORIGIN = 'http://localhost:3000';
+  // Test hermetik olmalı: üçüncü taraf script'ler (AdSense, analitik, Supabase CDN)
+  // ağdan indirilmez; aksi halde jsdom'un desteklemediği API'ler yüzünden
+  // uygulamayla ilgisiz "kritik" hatalar oluşur ve test ağ durumuna bağlı kalır.
+  const disIstekEngelle = requestInterceptor((request) => {
+    if (new URL(request.url).origin === YEREL_ORIGIN) return undefined;
+    return new Response('', { status: 204, headers: { 'Content-Type': 'application/javascript' } });
+  });
+  const dom = await JSDOM.fromURL(`${YEREL_ORIGIN}/`, {
     runScripts: 'dangerously',
-    resources: 'usable',
+    resources: { interceptors: [disIstekEngelle] },
     virtualConsole,
     pretendToBeVisual: true,
     beforeParse(window) {
-      window.fetch = (input, init) => globalThis.fetch(new URL(String(input), window.location.href), init);
+      window.fetch = (input, init) => {
+        const hedef = new URL(String(input), window.location.href);
+        if (hedef.origin !== YEREL_ORIGIN) return Promise.reject(new TypeError('fetch: test ortamında dış ağ kapalı'));
+        return globalThis.fetch(hedef, init);
+      };
       window.scrollTo = () => {};
       window.matchMedia = window.matchMedia || function() {
         return { matches: false, addListener() {}, removeListener() {} };

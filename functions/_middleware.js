@@ -1,23 +1,44 @@
 const CEREZ = "tf_bakim_izin";
 const DENEME_PENCERE_MS = 10 * 60 * 1000;
 const MAX_DENEME = 8;
+const IZIN_SURESI_SN = 7 * 24 * 60 * 60;
+// Yedek sayaç: yalnızca tek isolate içinde geçerlidir. Kalıcı ve isolate'ler arası
+// sınırlama için Pages projesine `BAKIM_KV` adlı bir KV namespace bağlayın.
 const basarisizDenemeler = new Map();
 
 function istemciIp(request) {
-  return (request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For") || "bilinmiyor").split(",")[0].trim();
+  // Cloudflare her istekte CF-Connecting-IP ekler; istemcinin sahteleyebileceği
+  // X-Forwarded-For'a güvenilmez.
+  return (request.headers.get("CF-Connecting-IP") || "bilinmiyor").trim();
 }
-function denemeSinirliMi(ip) {
+function bellekDenemeleri(ip) {
   const simdi = Date.now();
   const liste = (basarisizDenemeler.get(ip) || []).filter((t) => simdi - t < DENEME_PENCERE_MS);
   if (liste.length) basarisizDenemeler.set(ip, liste);
   else basarisizDenemeler.delete(ip);
-  return liste.length >= MAX_DENEME;
+  return liste;
 }
-function basarisizKaydet(ip) {
-  const simdi = Date.now();
-  const liste = (basarisizDenemeler.get(ip) || []).filter((t) => simdi - t < DENEME_PENCERE_MS);
-  liste.push(simdi);
+async function denemeSinirliMi(env, ip) {
+  if (env.BAKIM_KV) {
+    const sayi = Number(await env.BAKIM_KV.get(`bakim-deneme:${ip}`)) || 0;
+    return sayi >= MAX_DENEME;
+  }
+  return bellekDenemeleri(ip).length >= MAX_DENEME;
+}
+async function basarisizKaydet(env, ip) {
+  if (env.BAKIM_KV) {
+    const anahtar = `bakim-deneme:${ip}`;
+    const sayi = (Number(await env.BAKIM_KV.get(anahtar)) || 0) + 1;
+    await env.BAKIM_KV.put(anahtar, String(sayi), { expirationTtl: DENEME_PENCERE_MS / 1000 });
+    return;
+  }
+  const liste = bellekDenemeleri(ip);
+  liste.push(Date.now());
   basarisizDenemeler.set(ip, liste);
+}
+async function denemeleriSifirla(env, ip) {
+  basarisizDenemeler.delete(ip);
+  if (env.BAKIM_KV) await env.BAKIM_KV.delete(`bakim-deneme:${ip}`);
 }
 
 function kacir(s) {
@@ -51,12 +72,38 @@ function cerezOku(request, ad) {
   return "";
 }
 
-async function imzaUret(kod) {
-  const baytlar = new TextEncoder().encode("tf-bakim-v1:" + String(kod));
-  const ozet = await crypto.subtle.digest("SHA-256", baytlar);
-  return Array.from(new Uint8Array(ozet))
+function onaltilik(tampon) {
+  return Array.from(new Uint8Array(tampon))
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
+}
+
+async function kodOzeti(kod) {
+  // Girilen kod ile beklenen kodu sabit uzunlukta, sabit zamanlı karşılaştırmak için.
+  return onaltilik(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("tf-bakim-kod:" + String(kod))));
+}
+
+async function hmac(anahtar, mesaj) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(anahtar)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return onaltilik(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(mesaj)));
+}
+
+// Cookie bakım kodunun kendisini veya sabit özetini taşımaz. `BAKIM_IMZA_ANAHTARI`
+// tanımlıysa imza ondan, değilse koddan türetilir. Kodu değiştirmek tüm izinleri iptal eder.
+function imzaAnahtari(env) {
+  return String(env.BAKIM_IMZA_ANAHTARI || "") + "|" + String(env.BAKIM_KODU);
+}
+
+async function izinTokeniUret(env) {
+  const bitis = Math.floor(Date.now() / 1000) + IZIN_SURESI_SN;
+  return `${bitis}.${await hmac(imzaAnahtari(env), "tf-bakim-v2:" + bitis)}`;
+}
+
+async function izinTokeniGecerliMi(env, token) {
+  const [bitisHam, imza] = String(token || "").split(".");
+  const bitis = Number(bitisHam);
+  if (!Number.isInteger(bitis) || bitis < Math.floor(Date.now() / 1000) || !imza) return false;
+  return esitMi(imza, await hmac(imzaAnahtari(env), "tf-bakim-v2:" + bitis));
 }
 
 function esitMi(a, b) {
@@ -206,11 +253,9 @@ export async function onRequest(context) {
     return nextWithSpaFallback(context);
   }
 
-  const beklenenImza = await imzaUret(env.BAKIM_KODU);
-
   if (yol === "/__bakim-giris" && request.method === "POST") {
     const ip = istemciIp(request);
-    if (denemeSinirliMi(ip)) {
+    if (await denemeSinirliMi(env, ip)) {
       return bakimSayfasi("Çok fazla deneme. 10 dakika sonra tekrar dene.", "/", 429);
     }
     let form;
@@ -221,20 +266,19 @@ export async function onRequest(context) {
     }
     const girilen = String(form.get("kod") || "").trim();
     const hedef = guvenliYol(form.get("hedef"));
-    const girilenImza = await imzaUret(girilen);
 
-    if (esitMi(girilenImza, beklenenImza)) {
-      basarisizDenemeler.delete(ip);
+    if (esitMi(await kodOzeti(girilen), await kodOzeti(env.BAKIM_KODU))) {
+      await denemeleriSifirla(env, ip);
       return new Response(null, {
         status: 303,
         headers: {
           Location: hedef,
-          "Set-Cookie": `${CEREZ}=${beklenenImza}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800${secure}`,
+          "Set-Cookie": `${CEREZ}=${await izinTokeniUret(env)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${IZIN_SURESI_SN}${secure}`,
           "Cache-Control": "no-store",
         },
       });
     }
-    basarisizKaydet(ip);
+    await basarisizKaydet(env, ip);
     await new Promise((r) => setTimeout(r, 400));
     return bakimSayfasi("Kod tutmadı, hâlâ bakımdayız.", hedef, 403);
   }
@@ -253,8 +297,7 @@ export async function onRequest(context) {
     });
   }
 
-  const mevcutImza = cerezOku(request, CEREZ);
-  if (mevcutImza && esitMi(mevcutImza, beklenenImza)) {
+  if (await izinTokeniGecerliMi(env, cerezOku(request, CEREZ))) {
     return nextWithSpaFallback(context);
   }
 
