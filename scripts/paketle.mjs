@@ -354,6 +354,11 @@ const mapPreset = mapPresetSource.slice(mapPresetSourceRange.start, mapPresetSou
 if (updateBundle.slice(mapPresetBundleRange.start, mapPresetBundleRange.end) !== mapPreset) {
   updateBundle = updateBundle.slice(0, mapPresetBundleRange.start) + mapPreset + updateBundle.slice(mapPresetBundleRange.end);
 }
+const oldMapPinScroll = 'EVS.secili=EVS.secili===e.getAttribute("data-evh-yer")?null:e.getAttribute("data-evh-yer"),evrenSayfaCiz();const a=document.querySelector("#evrenSayfa .evh-bilgi");a&&a.scrollIntoView({block:"nearest",behavior:"smooth"})';
+const newMapPinScroll = 'EVS.secili=EVS.secili===e.getAttribute("data-evh-yer")?null:e.getAttribute("data-evh-yer"),evrenSayfaCiz()';
+if (updateBundle.includes(oldMapPinScroll)) {
+  updateBundle = updateBundle.replace(oldMapPinScroll, newMapPinScroll);
+}
 const quickStartSource = fs.readFileSync(path.join(ROOT_DIR, 'js/studio/53-evren-kurulum.js'), 'utf8');
 const quickStartSignature = 'function evkKartHtml(a,n)';
 const quickStartSourceRange = functionRange(quickStartSource, quickStartSignature, 'Quick-start source profile card');
