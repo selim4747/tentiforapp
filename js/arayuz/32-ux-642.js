@@ -138,13 +138,17 @@
       '<button class="dugme dugme-sade" data-tf642-reading="sepya">' + (state.readingTheme === 'sepya' ? 'Normal zemin' : 'Sepya zemin') + '</button>' +
       '</div></section>' +
       '<section class="tf642-card"><h3>Koleksiyonum</h3><p class="tf642-muted">Favori rotalarını cihazında tut.</p><div class="tf642-collection">' + (collection.length ? collection.map(function (x) { return '<a class="tf642-result" href="' + esc(x.route) + '"><strong>' + esc(x.title) + '</strong><small>' + esc(x.route) + '</small></a>'; }).join('') : '<p class="tf642-muted">Henüz kayıt yok.</p>') + '</div><button class="dugme dugme-sade" data-tf642-save-current>Bu sayfayı koleksiyona ekle</button></section>' +
-      '<section class="tf642-card tf642-actions"><button class="dugme dugme-sade" data-tf642-share>Bağlantıyı kopyala</button><a class="dugme dugme-sade" href="mailto:destek@tentifor.com?subject=TentiFor%206.6.2%20hata%20bildirimi">Hata bildir</a><span class="tf642-muted">Sürüm 6.6.2</span></section>';
+      '<section class="tf642-card tf642-actions"><button class="dugme dugme-sade" data-tf642-share>Bağlantıyı kopyala</button><button class="dugme dugme-sade" type="button" data-tf642-backup>Yedek al</button><a class="dugme dugme-sade" href="mailto:destek@tentifor.com?subject=TentiFor%206.6.2%20hata%20bildirimi">Hata bildir</a><span class="tf642-muted">Sürüm 6.6.2</span></section>';
     panel.querySelector('[data-tf642-search]').addEventListener('input', function (e) { renderSearch(e.target.value); });
     panel.querySelectorAll('[data-tf642-font]').forEach(function (button) { button.addEventListener('click', function () { state.fontScale = Math.max(.9, Math.min(1.3, state.fontScale + (button.dataset.tf642Font === '+' ? .1 : -.1))); save(); applyPrefs(); renderPanel(); }); });
     panel.querySelectorAll('[data-tf642-toggle]').forEach(function (button) { button.addEventListener('click', function () { var key = button.dataset.tf642Toggle; state[key] = !state[key]; save(); applyPrefs(); renderPanel(); }); });
     panel.querySelector('[data-tf642-reading]').addEventListener('click', function () { state.readingTheme = state.readingTheme === 'sepya' ? 'normal' : 'sepya'; save(); applyPrefs(); renderPanel(); });
     panel.querySelector('[data-tf642-save-current]').addEventListener('click', function () { var item = currentItem(); if (!state.collection.some(function (x) { return x.route === item.route; })) state.collection.unshift(item); state.collection = state.collection.slice(0, 30); save(); renderPanel(); });
     panel.querySelector('[data-tf642-share]').addEventListener('click', function () { copy(location.href); });
+    var yedek = panel.querySelector('[data-tf642-backup]');
+    if (yedek) yedek.addEventListener('click', function () {
+      if (window.Tentifor6_2 && typeof window.Tentifor6_2.exportBackup === 'function') window.Tentifor6_2.exportBackup();
+    });
   }
   function mount() {
     if (document.querySelector('[data-tf642-panel]')) return;

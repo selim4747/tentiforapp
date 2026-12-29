@@ -18,16 +18,19 @@ addEventListener('hashchange',okumaBaslangic);addEventListener('popstate',okumaB
 /* TentiFor 4 Sekmeli Gezinme (v6.3.0) */
 (function(){
   const GRUPLAR = [
-    { id: "kesif", ad: "Keşfet", hedef: "#kesif", uyumlu: ["kesif","delilik","arsiv","evren","sira","olaylar","kisaHikayeler","alintilar","bilinmeyenler","yankilar","tomye","okuma"] },
+    { id: "kesif", ad: "Keşfet", hedef: "#kesif", uyumlu: ["kesif","delilik","arsiv","evren","sira","olaylar","kisaHikayeler","alintilar","bilinmeyenler","yankilar","tomye","okuma","e24","karakter"] },
     { id: "dunya", ad: "Dünya", hedef: "#harita", uyumlu: ["harita","takvim","zaman","ag","aile","isim","yazi","moodboard","kayip","hikaye","mektuplar","dunya","baglar","belgeler"] },
     { id: "oyna", ad: "Oyna", hedef: "#oyunlar", uyumlu: ["oyunlar","yarislar","liderlik","galeri","test","kimlik","sohbet","av","kartpostal","okurBulmaca","testler"] },
     { id: "atolye", ad: "Atölye & Sen", hedef: "#atolye", uyumlu: ["evrenAtolye","fanHikaye","fanEvren","fanAc","hesap","arsivci","yilim","koleksiyon","defter","bag","ortakDefter","yazaraSor","kulup","basarim","dosyalar","yapimlar","basin","notlar","gizlilik","atolye","fan","sen","araclar","proje"] }
   ];
 
   function aktifGrupId(){
+    const yolParca = String(location.pathname || "/").replace(/^\//, "").split(/[/?#]/)[0];
     const h = String((typeof rota === "function" ? rota() : location.pathname) || "").replace(/^#\/?/, "").replace(/^\//, "").split(/[/?#]/)[0];
-    if (h) {
-      const es = GRUPLAR.find(g => g.uyumlu.includes(h) || g.id === h);
+    const adaylar = [h, yolParca].filter(Boolean);
+    for (const aday of adaylar) {
+      if (aday === "ev" || aday === "evren" || aday === "e24" || aday === "tomye" || aday === "karakter") return "kesif";
+      const es = GRUPLAR.find(g => g.uyumlu.includes(aday) || g.id === aday);
       if (es) return es.id;
     }
     const aktif = document.querySelector("section.bolum:not([hidden])");

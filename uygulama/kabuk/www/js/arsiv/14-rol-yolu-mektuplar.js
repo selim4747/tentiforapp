@@ -19,8 +19,23 @@ function turCiz() {
     return;
   }
 
+  if (document.querySelector("#evrenSayfa")) {
+    const mevcut = document.querySelector("#turIpucu");
+    if (mevcut) mevcut.remove();
+    return;
+  }
+  if (!window.__tfTurEvrenGozlem) {
+    window.__tfTurEvrenGozlem = new MutationObserver(function () {
+      if (!document.querySelector("#evrenSayfa")) return;
+      const mevcut = document.querySelector("#turIpucu");
+      if (mevcut) mevcut.remove();
+    });
+    window.__tfTurEvrenGozlem.observe(document.documentElement, { childList: true, subtree: true });
+  }
+  const hero = document.querySelector(".hero");
+  const heroVisible = !!(hero && !hero.hidden && getComputedStyle(hero).display !== "none");
   const tourHost = document.querySelector(".hero .ana-tomye .hero-eylem");
-  if (!tourHost || tourHost.getBoundingClientRect().width === 0 || tourHost.getBoundingClientRect().height === 0) return;
+  const hostReady = heroVisible && tourHost && tourHost.getBoundingClientRect().width > 0 && tourHost.getBoundingClientRect().height > 0;
   let dialog = document.querySelector("#turIpucu");
   const yeni = !dialog;
   if (yeni) {
@@ -32,14 +47,16 @@ function turCiz() {
       event.preventDefault();
       turBitir();
     });
-    const host = tourHost;
+    const host = hostReady ? tourHost : null;
     if (host) host.insertAdjacentElement("beforebegin", dialog);
     else {
       document.body.appendChild(dialog);
       const observer = new MutationObserver(function() {
         if (!dialog.isConnected) { observer.disconnect(); return; }
         const readyHost = document.querySelector(".hero .ana-tomye .hero-eylem");
-        if (readyHost) { readyHost.insertAdjacentElement("beforebegin", dialog); observer.disconnect(); }
+        const liveHero = document.querySelector(".hero");
+        const liveHeroVisible = liveHero && !liveHero.hidden && getComputedStyle(liveHero).display !== "none" && readyHost && readyHost.getBoundingClientRect().width > 0;
+        if (liveHeroVisible) { readyHost.insertAdjacentElement("beforebegin", dialog); observer.disconnect(); }
       });
       observer.observe(document.documentElement, { childList: true, subtree: true });
     }
@@ -58,6 +75,18 @@ function turCiz() {
     '<p>' + kacir(adim.metin) + '</p>' +
     '<button type="button" class="dugme" data-tur="ileri">' + eylem + '</button>';
 
+  if (!heroVisible && dialog.parentElement !== document.body) document.body.appendChild(dialog);
+  if (!window.__tfTurHeroGozlem) {
+    window.__tfTurHeroGozlem = new MutationObserver(function () {
+      const liveHero = document.querySelector(".hero");
+      const liveTour = document.querySelector("#turIpucu");
+      if (!liveTour || !liveHero) return;
+      if ((liveHero.hidden || getComputedStyle(liveHero).display === "none") && liveTour.parentElement !== document.body) {
+        document.body.appendChild(liveTour);
+      }
+    });
+    window.__tfTurHeroGozlem.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "style", "class"] });
+  }
   if (yeni) {
     // Keep the guide non-modal: the primary map CTA stays visible and usable underneath it.
     if (typeof dialog.show === "function") dialog.show();

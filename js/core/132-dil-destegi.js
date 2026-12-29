@@ -90,6 +90,11 @@
 
     // Okur UX modülleri (126-131)
     "Kaldığın yer": "Continue reading",
+    "Okuma araçları": "Reading tools",
+    "Yedek al": "Download backup",
+    "Sonra": "Later",
+    "Bir daha gösterme": "Don't show again",
+    "Hesap aç": "Create account",
     "Devam et →": "Resume →",
     "Kapat": "Close",
     "↑ Başa": "↑ Top",

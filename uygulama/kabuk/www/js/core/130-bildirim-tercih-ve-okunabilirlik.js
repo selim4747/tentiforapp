@@ -104,6 +104,7 @@
   // --- 1) Bağlamsal Bildirim Daveti ---
   function davetUygunMu() {
     if (davetGosterildi || yoneticiMi()) return false;
+    if (document.querySelector("#hesapHatirlat, .hesap-hatirlat")) return false;
     if (typeof Notification === "undefined" || Notification.permission !== "default") return false;
     if (typeof bildirimAboneMi === "function" && bildirimAboneMi()) return false;
     if (typeof bildirimDestek === "function" && !bildirimDestek()) return false;
@@ -119,7 +120,7 @@
     davetGosterildi = true;
     const kutu = document.createElement("aside");
     kutu.id = "tfBildirimDavet";
-    kutu.className = "tf-davet-kutu";
+    kutu.className = "tf-davet-kutu tf-serit";
     kutu.setAttribute("role", "dialog");
     kutu.setAttribute("aria-label", "Bildirim daveti");
     kutu.innerHTML =

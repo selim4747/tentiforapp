@@ -61,14 +61,19 @@
 .tf-basparmak-bar {
   position: fixed;
   left: 50%;
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--alt-h, 0px) + 12px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
-  z-index: 45;
+  z-index: 46;
   display: flex;
   gap: 8px;
   padding: 6px 10px;
   border-radius: 999px;
   backdrop-filter: blur(10px);
+}
+@media (max-width: 1024px) {
+  body:has(#tfBasparmakBar) {
+    padding-bottom: calc(var(--alt-h, 0px) + 76px + env(safe-area-inset-bottom, 0px));
+  }
 }
 .tf-bp-btn { min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 0.9rem; white-space: nowrap; }
 
@@ -185,8 +190,7 @@ html[data-tf-okuma-mod="kontrast"] .tf-davet-kutu {
   backdrop-filter: blur(10px);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
 }
-.tf-okuma-panel,
-.tf-davet-kutu {
+.tf-okuma-panel {
   position: fixed;
   right: 14px;
   bottom: calc(120px + env(safe-area-inset-bottom, 0px));
@@ -197,6 +201,20 @@ html[data-tf-okuma-mod="kontrast"] .tf-davet-kutu {
   backdrop-filter: blur(12px);
   border: 1px solid rgba(128, 128, 128, 0.3);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+}
+.tf-davet-kutu {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  top: calc(var(--ust-h, 62px) + 8px);
+  bottom: auto;
+  z-index: 48;
+  width: auto;
+  padding: 8px 10px;
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
 }
 .tf-ok-ust, .tf-dv-ust { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .tf-dv-kapat { min-width: 30px; min-height: 30px; border-radius: 8px; }

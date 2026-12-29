@@ -83,7 +83,12 @@
   }
   function menuTools() {
     var menu = document.querySelector('#mobilMenu .mm-eylemler'); if (!menu || menu.querySelector('[data-tf62-action]')) return;
-    var box = document.createElement('div'); box.className = 'tf62-tools'; box.innerHTML = '<button class="mm-eylem" type="button" data-tf62-action="search">⌕ Her yerde ara</button><button class="mm-eylem" type="button" data-tf62-action="backup">⇩ Yedek al</button><button class="mm-eylem" type="button" data-tf62-action="lock">▣ Gizli içeriği kilitle</button><label class="mm-eylem tf62-import">⇧ Yedek yükle<input type="file" accept="application/json,.json" data-tf62-import hidden></label>'; menu.appendChild(box);
+    var girisli = typeof hesapKullanici !== 'undefined' && hesapKullanici;
+    var yetkili = (typeof panelAcik === 'function' && panelAcik()) || (typeof yoneticiAcik === 'function' && yoneticiAcik());
+    var box = document.createElement('div'); box.className = 'tf62-tools';
+    box.innerHTML = '<button class="mm-eylem" type="button" data-tf62-action="search">⌕ Her yerde ara</button>' +
+      (girisli || yetkili ? '<button class="mm-eylem" type="button" data-tf62-action="backup">⇩ Yedek al</button><button class="mm-eylem" type="button" data-tf62-action="lock">▣ Gizli içeriği kilitle</button><label class="mm-eylem tf62-import">⇧ Yedek yükle<input type="file" accept="application/json,.json" data-tf62-import hidden></label>' : '');
+    menu.appendChild(box);
   }
   read();
   try { if (sessionStorage.getItem('tentiforapp_6_2_unlocked') === '1') unlock(); } catch (_) {}

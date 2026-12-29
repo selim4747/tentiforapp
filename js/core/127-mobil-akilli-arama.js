@@ -77,14 +77,15 @@
   }
 
   function basparmakBariCiz() {
-    if (window.innerWidth > 820) {
+    if (window.innerWidth > 1024) {
       const varolan = document.querySelector("#tfBasparmakBar");
       if (varolan) varolan.remove();
       return;
     }
     const uzunSayfa = (document.documentElement.scrollHeight || 0) > window.innerHeight * 1.45;
+    const kaydirildi = (window.scrollY || document.documentElement.scrollTop || 0) > 96;
     let bar = document.querySelector("#tfBasparmakBar");
-    if (!uzunSayfa) {
+    if (!uzunSayfa || !kaydirildi) {
       if (bar) bar.remove();
       return;
     }

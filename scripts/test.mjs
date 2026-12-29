@@ -76,7 +76,8 @@ const tests = [
   'tests/terminal-integration-regression.mjs',
   'tests/test-runner-exit-code.mjs',
   'tests/domain-brand-regression.mjs',
-  'tests/ux-return-routing.mjs'
+  'tests/ux-return-routing.mjs',
+  'tests/ui-audit-regression.mjs'
 ];
 
 const server = spawn(process.execPath, ['server.js'], { stdio: ['ignore', 'pipe', 'pipe'] });

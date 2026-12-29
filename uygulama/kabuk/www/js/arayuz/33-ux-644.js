@@ -52,7 +52,7 @@
     if (mevcut) return;
     var host = find('#okuma') || find('#evrenSayfa') || find('main'); if (!host) return;
     var bar = document.createElement('div'); bar.id = 'tf644ReadingToolbar'; bar.className = 'tf644-reading-toolbar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Okuma araçları');
-    bar.innerHTML = '<span class="tf644-reading-label">Okuma araçları</span><button type="button" data-tf644-reading="minus" aria-label="Yazıyı küçült">A−</button><button type="button" data-tf644-reading="plus" aria-label="Yazıyı büyüt">A+</button><button type="button" data-tf644-reading="sepya" aria-pressed="' + (state.reading.sepya ? 'true' : 'false') + '">Sepya</button><button type="button" data-tf644-reading="save">Kaldığım yeri kaydet</button><span class="tf644-reading-progress" data-tf644-reading-progress role="status">İlerleme: 0%</span><span class="tf644-reading-status" data-tf644-reading-status></span>';
+    bar.innerHTML = '<button type="button" class="tf644-reading-toggle" data-tf644-reading-toggle aria-expanded="false" aria-controls="tf644ReadingPanel">Okuma araçları</button><div class="tf644-reading-panel" id="tf644ReadingPanel"><span class="tf644-reading-label">Okuma araçları</span><button type="button" data-tf644-reading="minus" aria-label="Yazıyı küçült">A−</button><button type="button" data-tf644-reading="plus" aria-label="Yazıyı büyüt">A+</button><button type="button" data-tf644-reading="sepya" aria-pressed="' + (state.reading.sepya ? 'true' : 'false') + '">Sepya</button><button type="button" data-tf644-reading="save">Kaldığım yeri kaydet</button><span class="tf644-reading-progress" data-tf644-reading-progress role="status">İlerleme: 0%</span><span class="tf644-reading-status" data-tf644-reading-status></span></div>';
     host.insertBefore(bar, host.firstChild);
     applyReading();
   }
@@ -93,6 +93,14 @@
   }
   function refresh() { clearTimeout(timer); timer = setTimeout(function () { onboarding(); readingToolbar(); breadcrumb(); searchEnhancement(); wizardDraft(); syncConflict(); notificationTools(); }, 80); }
   document.addEventListener('click', function (e) {
+    var toggle = e.target.closest && e.target.closest('[data-tf644-reading-toggle]');
+    if (toggle) {
+      var bar = toggle.closest('.tf644-reading-toolbar');
+      var open = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', open ? 'false' : 'true');
+      if (bar) bar.classList.toggle('acik', !open);
+      return;
+    }
     var t = e.target.closest && e.target.closest('[data-tf644-reading], [data-tf644-conflict], [data-tf644-conflict-action], [data-tf644-read-all]'); if (!t) return;
     if (t.dataset.tf644Reading) {
       var action = t.dataset.tf644Reading;

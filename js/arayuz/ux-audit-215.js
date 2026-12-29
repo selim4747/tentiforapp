@@ -127,7 +127,7 @@
     kutu.className = 'kutu-y tf-e24-ozet';
     kutu.innerHTML =
       '<p class="oyun-etiket">Varsayılan başlangıç evreni</p>' +
-      '<h2>E24</h2>' +
+      '<h2 class="tf-e24-ozet-baslik">E24</h2>' +
       '<p>E24, evren seçmeden gezindiğinde açılan hazır evrendir. Karakterleri, haritayı ve okuma içeriklerini buradan açabilirsin.</p>' +
       '<p class="oyun-not"><b data-e24-sayi>' + n + '</b> karakter</p>' +
       '<div class="oyun-sira">' +
