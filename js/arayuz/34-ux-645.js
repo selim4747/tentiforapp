@@ -8,7 +8,10 @@
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]); }); }
   function load() { try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) { state = {}; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {} }
-  function route() { return location.hash || '#/arsiv'; }
+  function route() {
+    try { if (typeof window.rota === 'function') return String(window.rota() || '#/arsiv'); } catch (_) {}
+    return location.hash || (location.pathname && location.pathname !== '/' ? '#' + location.pathname : '#/arsiv');
+  }
   function isReading() {
     var r = '';
     try { r = typeof window.rota === 'function' ? String(window.rota() || '') : String(location.hash || ''); } catch (_) { r = String(location.hash || ''); }

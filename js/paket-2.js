@@ -215,31 +215,27 @@ const E99_KATKI_ID="e99-katkim",E99_GONDERILEN_ANAHTAR="tentiforapp_e99_gonderil
     if (document.documentElement.hasAttribute("data-standalone-admin")) return;
     const aktif = aktifGrupId();
     const mevcut = Array.from(nav.querySelectorAll("[data-tf-gez-sekme]")).map(el => el.dataset.tfGezSekme);
-    const zaten4 = mevcut.length === 4 && GRUPLAR.every((g, i) => mevcut[i] === g.id);
+    const zaten4 = mevcut.length === 4 && GRUPLAR.every((g, i) => mevcut[i] === g.id) && !!nav.querySelector("#icindekilerBtn");
 
     if (!zaten4) {
-      nav.innerHTML = GRUPLAR.map(g =>
-        '<a class="gez-btn" href="/' + g.hedef.slice(1) + '/" data-tf-gez-sekme="' + g.id + '" data-gez-git="' + g.hedef.slice(1) + '">' + g.ad + '</a>'
-      ).join("");
+      nav.innerHTML =
+        '<button class="gez-btn" id="icindekilerBtn" type="button" aria-label="Tüm sayfalar ve içindekiler" aria-haspopup="dialog">☰ Tüm sayfalar</button>' +
+        GRUPLAR.map(g =>
+          '<a class="gez-btn" href="/' + g.hedef.slice(1) + '/" data-tf-gez-sekme="' + g.id + '" data-gez-git="' + g.hedef.slice(1) + '">' + g.ad + '</a>'
+        ).join("");
     }
     nav.querySelectorAll("[data-tf-gez-sekme]").forEach(el => {
       const secili = el.dataset.tfGezSekme === aktif;
       el.classList.toggle("bu-sayfa", secili);
-      el.setAttribute("aria-current", secili ? "page" : "false");
+      if (secili) el.setAttribute("aria-current", "page");
+      else el.removeAttribute("aria-current");
     });
   }
 
-  const nav = document.querySelector("#gezinme");
-  if (nav && typeof MutationObserver === "function") {
-    let zaman = 0;
-    new MutationObserver(() => {
-      clearTimeout(zaman);
-      zaman = setTimeout(gezinme4Ciz, 20);
-    }).observe(nav, { childList: true });
+  window.tf4SekmeCiz = gezinme4Ciz;
+  for (const ev of ["DOMContentLoaded", "hashchange", "popstate", "tf-veri-hazir"]) {
+    window.addEventListener(ev, gezinme4Ciz);
   }
-  for (const ev of ["DOMContentLoaded", "hashchange", "tf-veri-hazir"]) {
-    window.addEventListener(ev, () => setTimeout(gezinme4Ciz, 40));
-  }
-  setTimeout(gezinme4Ciz, 80);
+  gezinme4Ciz();
 })();
 
