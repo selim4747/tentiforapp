@@ -269,4 +269,73 @@ assert.ok(tumDugumler.some((d) => d.id === yeniYer.id), 'Yeni nokta toplanmalı'
 assert.ok(!tumDugumler.some((d) => d.id === 'tesru'), 'Silinen nokta çıkarılmalı');
 assert.ok(cevrilen.dugumler.some((d) => d.id === 'tesru'), 'Orijinal harita bozulmamalı');
 
-console.log('✓ tests/macera-motor.mjs geçti (35 metot, CSP/Turso, 3 senaryo, komşu kısıtı, site haritası, harita editörü, özel para birimi, sis perdesi, NPC, devriye düşman, görev ve süreli kurallar).');
+// 7. Genişletilmiş Olay Motoru (v2): çok seçenekli, riskli deneme, cooldown, tekSeferlik, işbirliği, grupEtkisi, oyuncuTasi, dusmanEkle
+const v2Sablon = await motor.sablonOlustur({
+  ad: 'Olay Motoru v2 Test',
+  dugumler: [
+    { id: 'd1', ad: 'Giriş' },
+    { id: 'd2', ad: 'Gizli Mahzen' }
+  ],
+  baslangicDugumuId: 'd1',
+  baslangicStatlari: { can: 8, guc: 2, bilgi: 2, beyazTasEnerjisi: 2, egca: 20 }
+});
+const v2Oda = await motor.odaKur(v2Sablon.id, { oyuncular: [{ ad: 'A' }, { ad: 'B' }] });
+const [oA, oB] = Object.keys(v2Oda.oyuncular);
+const simdi0 = Date.now();
+
+// 7a. Çok seçenekli + riskli deneme (Güç 2 < 5 -> basarisizSonuc çalışmalı) + tekSeferlik ("oda")
+const secenekliOlay = {
+  id: 'sandik_v2',
+  ad: 'Mühürlü Sandık',
+  dugumId: 'd1',
+  tekSeferlik: 'oda',
+  secenekler: [
+    {
+      id: 'zorla',
+      metin: 'Zorla Kır',
+      statEsik: { guc: 5 },
+      riskli: true,
+      basarisizSonuc: { statDegisim: { can: -2 }, bayrakEkle: 'sandik_tuzagi', mesaj: 'Tuzak patladı!' },
+      paraDegisim: 50
+    },
+    {
+      id: 'coz',
+      metin: 'Kilidi Çöz',
+      statEsik: { bilgi: 2 },
+      paraDegisim: 25
+    }
+  ]
+};
+const rRisk = await motor.olayUygula(v2Oda.kod, oA, secenekliOlay, { secenekId: 'zorla', simdiMs: simdi0 });
+assert.equal(rRisk.uygulandi, true);
+assert.equal(rRisk.riskBasarisiz, true);
+assert.equal((await motor.oyuncuGetir(v2Oda.kod, oA)).statlar.can, 6);
+// Tek seferlik olduğu için 2. deneme reddedilmeli
+const rTekrar = await motor.olayUygula(v2Oda.kod, oB, secenekliOlay, { secenekId: 'coz', simdiMs: simdi0 + 1000 });
+assert.equal(rTekrar.uygulandi, false);
+
+// 7b. İşbirliği (ayniDugumdeMinOyuncu: 2) + grupEtkisi + beklemeSuresiSn + oyuncuTasi + dusmanEkle
+const grupOlay = {
+  id: 'isbirligi_gecit',
+  ad: 'İkili Geçit',
+  dugumId: 'd1',
+  ayniDugumdeMinOyuncu: 2,
+  grupEtkisi: true,
+  beklemeSuresiSn: 60,
+  statDegisim: { odak: 2 },
+  oyuncuTasi: 'd2',
+  dusmanEkle: { id: 'pusu_d1', ad: 'Mahzen Bekçisi', dugumId: 'd2', yaklasimlar: { yuzles: { statEsik: { guc: 2 } } } }
+};
+const rGrup = await motor.olayUygula(v2Oda.kod, oA, grupOlay, { simdiMs: simdi0 + 2000 });
+assert.equal(rGrup.uygulandi, true);
+assert.equal((await motor.oyuncuGetir(v2Oda.kod, oA)).dugumId, 'd2');
+assert.equal((await motor.oyuncuGetir(v2Oda.kod, oB)).dugumId, 'd2');
+assert.equal((await motor.oyuncuGetir(v2Oda.kod, oB)).statlar.odak, 2);
+const v2OdaGuncel = await motor.odaGetir(v2Oda.kod);
+assert.ok(v2OdaGuncel.evren.dusmanlar.some((d) => d.id === 'pusu_d1'), 'Pusu düşmanı eklenmeli');
+
+// Bekleme süresi dolmadan tekrar tetiklenememeli
+const rCooldown = await motor.olayUygula(v2Oda.kod, oA, { ...grupOlay, dugumId: 'd2' }, { simdiMs: simdi0 + 10000 });
+assert.equal(rCooldown.uygulandi, false);
+
+console.log('✓ tests/macera-motor.mjs geçti (35 metot, CSP/Turso, 3 senaryo, komşu kısıtı, site haritası, harita editörü, özel para birimi, sis perdesi, NPC, devriye düşman, görev, süreli kurallar ve Olay Motoru v2).');

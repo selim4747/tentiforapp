@@ -466,13 +466,48 @@
               </details>
 
               <details style="margin-top:8px;">
-                <summary style="cursor:pointer; font-size:13px; font-weight:600; color:var(--v);">+ Bu Noktaya Olay Ekle</summary>
+                <summary style="cursor:pointer; font-size:13px; font-weight:600; color:var(--v);">+ Bu Noktaya Olay Ekle (v2)</summary>
                 <div style="margin-top:8px;">
-                  <label>Olay Başlığı <input id="fOlAd" placeholder="Örn: Eski Sandığı Aç"></label>
+                  <label>Olay Kalıbı
+                    <select id="fOlKalip">
+                      <option value="kesif">Keşif / Ganimet</option>
+                      <option value="secenekli">Çok Seçenekli Karar (2 Dal)</option>
+                      <option value="isbirligi">İşbirliği (2+ Gezgin Gerekli)</option>
+                      <option value="pusu">Pusu (Yeni Düşman Çıkarır)</option>
+                      <option value="gecit">Gizli Geçit (Başka Noktaya Taşı)</option>
+                      <option value="riskli">Riskli Deneme (Başarısızlık Cezalı)</option>
+                    </select>
+                  </label>
+                  <label>Olay Başlığı <input id="fOlAd" placeholder="Örn: Mühürlü Sandık"></label>
                   <div class="grid-3">
                     <label>Gerekli Bilgi <input id="fOlBilgi" type="number" value="0" min="0"></label>
                     <label>Ödül Para <input id="fOlPara" type="number" value="10"></label>
                     <label>Ödül Odak <input id="fOlOdak" type="number" value="1"></label>
+                  </div>
+                  <div class="grid-3">
+                    <label>Tek Seferlik
+                      <select id="fOlTek">
+                        <option value="">Sınırsız</option>
+                        <option value="oda">Oda Başına 1 Kez</option>
+                        <option value="oyuncu">Gezgin Başına 1 Kez</option>
+                      </select>
+                    </label>
+                    <label>Bekleme (sn) <input id="fOlBekleme" type="number" value="0" min="0"></label>
+                    <label>Işınlama Hedefi <select id="fOlTasi"></select></label>
+                  </div>
+                  <div class="grid-2">
+                    <label>Gerekli Bayrak <input id="fOlBayrakGer" placeholder="opsiyonel"></label>
+                    <label>Verilecek Bayrak <input id="fOlBayrakVer" placeholder="opsiyonel"></label>
+                  </div>
+                  <label class="kural-secenek">
+                    <input type="checkbox" id="fOlGrup">
+                    <span>Grup Etkisi (Aynı noktadaki tüm gezginlere uygula)</span>
+                  </label>
+                  <div id="fOlSecenekAlan" class="gizli" style="margin-top:6px;">
+                    <div class="grid-2">
+                      <label>Seçenek 1 (Güç ≥ 3) <input id="fOlSec1" placeholder="Örn: Zorla kır"></label>
+                      <label>Seçenek 2 (Bilgi ≥ 3) <input id="fOlSec2" placeholder="Örn: Kilidi çöz"></label>
+                    </div>
                   </div>
                   <label>Sonuç Mesajı <input id="fOlMesaj" placeholder="Olay uygulandığında görünecek metin"></label>
                   <button id="btnYerOlayEkle" class="kucuk ana" type="button">Olayı Bu Noktaya Ekle</button>
@@ -745,6 +780,7 @@
       aktifDusmanlariListele,
       dugumdekiDusmanlar,
       kosulSaglandiMi,
+      olayKullanimKontrol,
       eksikStatHesapla as dunyaEksikStat
     } from "./../js/macera/macera-dunya.js";
 
@@ -885,6 +921,7 @@
       doldur("fGorHedef", "(Konum koşulu yok)");
       doldur("fKurDugum", "(Seçiniz)");
       doldur("fKurMutasyonDugum", "(Seçiniz)");
+      doldur("fOlTasi", "(Işınlama yok)");
     }
 
     function rozetSayilariniHesapla() {
@@ -1225,25 +1262,94 @@
       bildirimGoster(`Düşman eklendi: ${ad}`, "basari", false);
     });
 
+    $("fOlKalip").addEventListener("change", () => {
+      $("fOlSecenekAlan").classList.toggle("gizli", $("fOlKalip").value !== "secenekli");
+    });
+
     $("btnYerOlayEkle").addEventListener("click", () => {
       if (!seciliYerId) return;
       const ad = $("fOlAd").value.trim();
       if (!ad) { bildirimGoster("Olay başlığı gir.", "uyari", false); return; }
+      const kalip = $("fOlKalip").value;
       const bMin = Number($("fOlBilgi").value) || 0;
       const pOdul = Number($("fOlPara").value) || 0;
       const oOdul = Number($("fOlOdak").value) || 0;
-      taslak.olaylar.push({
+      const tek = $("fOlTek").value || false;
+      const bekleme = Number($("fOlBekleme").value) || 0;
+      const tasi = $("fOlTasi").value || null;
+      const bGer = $("fOlBayrakGer").value.trim() || null;
+      const bVer = $("fOlBayrakVer").value.trim() || null;
+      const grup = $("fOlGrup").checked;
+      const mesaj = $("fOlMesaj").value.trim() || `${ad} tamamlandı.`;
+
+      const olay = {
         id: "ol_" + Date.now().toString(36).slice(-4),
         ad,
         dugumId: seciliYerId,
-        ...(bMin > 0 ? { statEsik: { bilgi: bMin } } : {}),
-        ...(oOdul !== 0 ? { statDegisim: { odak: oOdul } } : {}),
-        ...(pOdul !== 0 ? { paraDegisim: pOdul } : {}),
-        mesaj: $("fOlMesaj").value.trim() || `${ad} tamamlandı.`
-      });
+        ...(tek ? { tekSeferlik: tek } : {}),
+        ...(bekleme > 0 ? { beklemeSuresiSn: bekleme } : {}),
+        ...(bGer ? { bayrakGerekli: bGer } : {}),
+        ...(grup ? { grupEtkisi: true } : {}),
+        mesaj
+      };
+
+      if (kalip === "secenekli") {
+        const s1 = $("fOlSec1").value.trim() || "Zorla aç (Güç)";
+        const s2 = $("fOlSec2").value.trim() || "İnceleyerek çöz (Bilgi)";
+        olay.secenekler = [
+          {
+            id: "sec_1",
+            metin: s1,
+            statEsik: { guc: 3 },
+            ...(pOdul !== 0 ? { paraDegisim: pOdul } : {}),
+            ...(bVer ? { bayrakEkle: bVer } : {}),
+            riskli: true,
+            basarisizSonuc: { statDegisim: { can: -2 }, mesaj: `${s1} başarısız oldu (-2 Can)!` },
+            mesaj: `${s1} başarılı oldu!`
+          },
+          {
+            id: "sec_2",
+            metin: s2,
+            statEsik: { bilgi: 3 },
+            ...(oOdul !== 0 ? { statDegisim: { odak: oOdul } } : {}),
+            ...(bVer ? { bayrakEkle: bVer } : {}),
+            mesaj: `${s2} ustalıkla çözüldü!`
+          }
+        ];
+      } else {
+        if (bMin > 0) olay.statEsik = { bilgi: bMin };
+        if (oOdul !== 0) olay.statDegisim = { odak: oOdul };
+        if (pOdul !== 0) olay.paraDegisim = pOdul;
+        if (bVer) olay.bayrakEkle = bVer;
+        if (tasi) olay.oyuncuTasi = tasi;
+
+        if (kalip === "isbirligi") {
+          olay.ayniDugumdeMinOyuncu = 2;
+          olay.grupEtkisi = true;
+        } else if (kalip === "pusu") {
+          olay.tekSeferlik = olay.tekSeferlik || "oda";
+          olay.dusmanEkle = {
+            id: "pusu_" + Date.now().toString(36).slice(-4),
+            ad: `${ad} Pususu`,
+            tur: "Pusu",
+            dugumId: seciliYerId,
+            yaklasimlar: {
+              yuzles: { statEsik: { guc: 3 }, basariMesaj: "Pusu yarıldı!" },
+              siz: { statEsik: { odak: 3 }, basariMesaj: "Pusudan sıyrıldın!" }
+            },
+            basarisizlik: { statDegisim: { can: -2 }, mesaj: "Pusu seni yaraladı (-2 Can)!" }
+          };
+        } else if (kalip === "riskli") {
+          olay.riskli = true;
+          olay.statEsik = olay.statEsik || { bilgi: 3 };
+          olay.basarisizSonuc = { statDegisim: { can: -2 }, mesaj: `${ad} denemesi ters tepti (-2 Can)!` };
+        }
+      }
+
+      taslak.olaylar.push(olay);
       $("fOlAd").value = ""; $("fOlMesaj").value = "";
       editoruYenile();
-      bildirimGoster(`Olay eklendi: ${ad}`, "basari", false);
+      bildirimGoster(`v2 Olay eklendi: ${ad}`, "basari", false);
     });
 
     $("btnGorevEkle").addEventListener("click", () => {
@@ -1616,44 +1722,93 @@
       tum.filter((o) => !o.dugumId || o.dugumId === oyuncu.dugumId).forEach(ekle);
       if (!gosterilecek.length) { const b = document.createElement("div"); b.className = "envanter-bos"; b.textContent = "Bu noktada olay yok."; kutu.appendChild(b); return; }
 
-      const dSet = new Set(dogrudan.map((o) => o.id || o.ad || JSON.stringify(o)));
-      const lSet = new Set(lehine.map((o) => o.id || o.ad || JSON.stringify(o)));
       const st = oyuncu.statlar || {};
       const en = typeof st.beyazTasEnerjisi === "number" ? st.beyazTasEnerjisi : 0;
+      const pb = (oda.evren && oda.evren.paraBirimi) || "egca";
+
+      const aksiyonCalistir = async (olay, secenekler) => {
+        try {
+          const r = await motor.olayUygula(odaKod, oyuncuId, olay, secenekler);
+          const tur = !r.uygulandi ? "uyari" : (r.riskBasarisiz ? "hata" : "basari");
+          bildirimGoster(r.mesaj || (r.uygulandi ? "Uygulandı." : (r.sebep || "Başarısız.")), tur);
+          for (const dm of r.dunyaMesajlari || []) bildirimGoster(dm, "uyari");
+          await gezerGuncelle();
+        } catch (e) { bildirimGoster(e.message, "hata"); }
+      };
 
       for (const ol of gosterilecek) {
-        const k = ol.id || ol.ad || JSON.stringify(ol);
-        const dHazir = dSet.has(k), lHazir = lSet.has(k);
-        const eksik = dunyaEksikStat(ol.statEsik, st);
+        const kullanim = olayKullanimKontrol(oda, oyuncuId, ol, Date.now());
         const kart = document.createElement("div");
-        kart.className = "olay-kart" + (!dHazir && !lHazir ? " kilitli" : "");
-        const bas = document.createElement("div"); bas.style.fontWeight = "600"; bas.textContent = ol.ad || ol.id || "Olay";
-        kart.appendChild(bas);
-        const aks = document.createElement("div"); aks.className = "olay-aksiyonlar";
-        const b1 = document.createElement("button"); b1.type = "button"; b1.className = dHazir ? "ana kucuk" : "kucuk"; b1.disabled = !dHazir;
-        b1.textContent = dHazir ? "Uygula" : "Koşul Eksik";
-        b1.addEventListener("click", async () => {
-          try {
-            const r = await motor.olayUygula(odaKod, oyuncuId, ol, { lehineCevir: false });
-            bildirimGoster(r.mesaj || (r.uygulandi ? "Uygulandı." : "Başarısız."), r.uygulandi ? "basari" : "uyari");
-            for (const dm of r.dunyaMesajlari || []) bildirimGoster(dm, "uyari");
-            await gezerGuncelle();
-          } catch (e) { bildirimGoster(e.message, "hata"); }
-        });
-        aks.appendChild(b1);
-        if (eksik > 0) {
-          const b2 = document.createElement("button"); b2.type = "button"; b2.className = "altin kucuk"; b2.disabled = !(en >= eksik && lHazir);
-          b2.textContent = `Lehine Çevir (-${eksik} Enerji)`;
-          b2.addEventListener("click", async () => {
-            try {
-              const r = await motor.olayUygula(odaKod, oyuncuId, ol, { lehineCevir: true });
-              bildirimGoster(r.mesaj || "Lehine çevrildi.", r.uygulandi ? "basari" : "uyari");
-              for (const dm of r.dunyaMesajlari || []) bildirimGoster(dm, "uyari");
-              await gezerGuncelle();
-            } catch (e) { bildirimGoster(e.message, "hata"); }
-          });
-          aks.appendChild(b2);
+        kart.className = "olay-kart" + (!kullanim.uygun ? " kilitli" : "");
+
+        const ust = document.createElement("div");
+        const bas = document.createElement("div");
+        bas.style.fontWeight = "600";
+        bas.textContent = ol.ad || ol.id || "Olay";
+        ust.appendChild(bas);
+
+        // Meta rozetler (tek seferlik, bekleme, işbirliği, grup, pusu, ışınlama)
+        const metaKutu = document.createElement("div");
+        metaKutu.className = "olay-kosullar";
+        const ekleRozet = (yazi, sinif = "") => {
+          const sp = document.createElement("span");
+          sp.className = "kosul-hap " + sinif;
+          sp.textContent = yazi;
+          metaKutu.appendChild(sp);
+        };
+        if (ol.tekSeferlik) ekleRozet(ol.tekSeferlik === "oyuncu" ? "Gezgin Başına 1×" : "Tek Seferlik");
+        if (ol.beklemeSuresiSn) ekleRozet(kullanim.kalanSn > 0 ? `Bekleme: ${kullanim.kalanSn}sn` : `Cooldown ${ol.beklemeSuresiSn}sn`, kullanim.kalanSn > 0 ? "eksik" : "");
+        if (ol.ayniDugumdeMinOyuncu > 1) ekleRozet(`Min ${ol.ayniDugumdeMinOyuncu} Gezgin`, "etki");
+        if (ol.grupEtkisi) ekleRozet("Grup Etkisi", "etki");
+        if (ol.oyuncuTasi) ekleRozet(`Işınlama → ${dugumAdiBul(oda, ol.oyuncuTasi)}`, "etki");
+        if (ol.dusmanEkle) ekleRozet("Pusu Riski", "eksik");
+        if (ol.bayrakGerekli) ekleRozet(`Bayrak: ${ol.bayrakGerekli}`);
+        if (!kullanim.uygun && kullanim.sebep) ekleRozet(kullanim.sebep, "eksik");
+        if (metaKutu.children.length > 0) ust.appendChild(metaKutu);
+        kart.appendChild(ust);
+
+        const aks = document.createElement("div");
+        aks.className = "olay-aksiyonlar";
+
+        const secenekListesi = (Array.isArray(ol.secenekler) && ol.secenekler.length > 0)
+          ? ol.secenekler
+          : [{ ...ol, id: null, metin: "Uygula" }];
+
+        for (const sec of secenekListesi) {
+          const birlesik = {
+            ...sec,
+            dugumId: sec.dugumId || ol.dugumId,
+            ayniDugumdeMinOyuncu: sec.ayniDugumdeMinOyuncu ?? ol.ayniDugumdeMinOyuncu,
+            dugumDurumuGerekli: sec.dugumDurumuGerekli || ol.dugumDurumuGerekli
+          };
+          const kosulTamam = kullanim.uygun && kosulSaglandiMi(birlesik, oda, oyuncu, { lehineCevir: false });
+          const lehineTamam = kullanim.uygun && kosulSaglandiMi(birlesik, oda, oyuncu, { lehineCevir: true });
+          const eksik = dunyaEksikStat(birlesik.statEsik, st);
+          const ipucuParca = [];
+          if (birlesik.statEsik) ipucuParca.push(Object.entries(birlesik.statEsik).map(([k, v]) => `${k}≥${v}`).join(","));
+          if (birlesik.bedelPara) ipucuParca.push(`${birlesik.bedelPara} ${pb}`);
+          const ipucu = ipucuParca.length ? ` (${ipucuParca.join(" · ")})` : "";
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const riskliDeneme = !kosulTamam && kullanim.uygun && !!birlesik.riskli && !!birlesik.basarisizSonuc;
+          btn.className = kosulTamam ? "ana kucuk" : (riskliDeneme ? "tehlike kucuk" : "kucuk");
+          btn.disabled = !(kosulTamam || riskliDeneme);
+          btn.textContent = riskliDeneme ? `${sec.metin || "Dene"} · Riskli${ipucu}` : `${sec.metin || "Uygula"}${ipucu}`;
+          btn.addEventListener("click", () => aksiyonCalistir(ol, { secenekId: sec.id || undefined, lehineCevir: false }));
+          aks.appendChild(btn);
+
+          if (eksik > 0 && kullanim.uygun) {
+            const bLeh = document.createElement("button");
+            bLeh.type = "button";
+            bLeh.className = "altin kucuk";
+            bLeh.disabled = !(en >= eksik && lehineTamam);
+            bLeh.textContent = `${sec.id ? (sec.metin + " · ") : ""}Lehine (-${eksik} Enerji)`;
+            bLeh.addEventListener("click", () => aksiyonCalistir(ol, { secenekId: sec.id || undefined, lehineCevir: true }));
+            aks.appendChild(bLeh);
+          }
         }
+
         kart.appendChild(aks);
         kutu.appendChild(kart);
       }

@@ -21,6 +21,8 @@ export function evrenDurumunuHazirla(evren, sablon = {}) {
   e.bayrakZamanlari = (e.bayrakZamanlari && typeof e.bayrakZamanlari === "object") ? e.bayrakZamanlari : {};
   e.acikDugumler = Array.isArray(e.acikDugumler) ? e.acikDugumler : [];
   e.tetiklenenKurallar = Array.isArray(e.tetiklenenKurallar) ? e.tetiklenenKurallar : [];
+  e.tetiklenenOlaylar = (e.tetiklenenOlaylar && typeof e.tetiklenenOlaylar === "object") ? e.tetiklenenOlaylar : {};
+  e.olayZamanlari = (e.olayZamanlari && typeof e.olayZamanlari === "object") ? e.olayZamanlari : {};
   e.kurallar = Array.isArray(e.kurallar) ? e.kurallar : (Array.isArray(sablon.kurallar) ? kopya(sablon.kurallar) : []);
   e.gorevler = Array.isArray(e.gorevler) ? e.gorevler : (Array.isArray(sablon.gorevler) ? kopya(sablon.gorevler) : []);
   e.npcler = Array.isArray(e.npcler) ? e.npcler : (Array.isArray(sablon.npcler) ? kopya(sablon.npcler) : []);
@@ -86,6 +88,44 @@ export function eksikStatHesapla(statEsik, statlar) {
   return eksik;
 }
 
+export function olayAnahtari(olay, oyuncuId) {
+  const oId = (olay && (olay.id || olay.ad)) || "olay";
+  if (olay && olay.tekSeferlik === "oyuncu") return `${oId}::${oyuncuId || ""}`;
+  return String(oId);
+}
+
+export function olayKullanimKontrol(oda, oyuncuId, olay, simdiMs = Date.now()) {
+  if (!oda || !olay) return { uygun: true, sebep: null, kalanSn: 0 };
+  const evren = evrenDurumunuHazirla(oda.evren);
+  const anahtar = olayAnahtari(olay, oyuncuId);
+
+  if (olay.tekSeferlik && evren.tetiklenenOlaylar[anahtar]) {
+    return { uygun: false, sebep: "Bu olay zaten tamamlandı (tek seferlik).", kalanSn: 0 };
+  }
+  if (typeof olay.beklemeSuresiSn === "number" && olay.beklemeSuresiSn > 0) {
+    const sonIso = evren.olayZamanlari[anahtar];
+    if (sonIso) {
+      const sonMs = Date.parse(sonIso);
+      const gecenSn = (simdiMs - sonMs) / 1000;
+      if (!Number.isNaN(sonMs) && gecenSn < olay.beklemeSuresiSn) {
+        const kalanSn = Math.ceil(olay.beklemeSuresiSn - gecenSn);
+        return { uygun: false, sebep: `Bekleme süresinde (${kalanSn} sn kaldı).`, kalanSn };
+      }
+    }
+  }
+  return { uygun: true, sebep: null, kalanSn: 0 };
+}
+
+export function olayKullanimKaydet(oda, oyuncuId, olay, simdiMs = Date.now()) {
+  if (!oda || !olay) return;
+  const evren = evrenDurumunuHazirla(oda.evren);
+  const anahtar = olayAnahtari(olay, oyuncuId);
+  if (olay.tekSeferlik) evren.tetiklenenOlaylar[anahtar] = simdiIso(simdiMs);
+  if (typeof olay.beklemeSuresiSn === "number" && olay.beklemeSuresiSn > 0) {
+    evren.olayZamanlari[anahtar] = simdiIso(simdiMs);
+  }
+}
+
 export function kosulSaglandiMi(kosul, oda, oyuncu, secenekler = {}) {
   if (!kosul || typeof kosul !== "object") return true;
   const lehineCevir = !!(secenekler && secenekler.lehineCevir);
@@ -94,6 +134,17 @@ export function kosulSaglandiMi(kosul, oda, oyuncu, secenekler = {}) {
   const bayraklar = (oda && oda.evren && oda.evren.bayraklar) || {};
 
   if (kosul.dugumId && (!oyuncu || oyuncu.dugumId !== kosul.dugumId)) return false;
+
+  if (typeof kosul.ayniDugumdeMinOyuncu === "number" && kosul.ayniDugumdeMinOyuncu > 1 && oyuncu) {
+    const ayniSayisi = Object.values((oda && oda.oyuncular) || {}).filter((o) => o && o.dugumId === oyuncu.dugumId).length;
+    if (ayniSayisi < kosul.ayniDugumdeMinOyuncu) return false;
+  }
+
+  if (kosul.dugumDurumuGerekli && oyuncu) {
+    const dDurum = (oda && oda.evren && oda.evren.dugumDurumlari && oda.evren.dugumDurumlari[oyuncu.dugumId] && oda.evren.dugumDurumlari[oyuncu.dugumId].durum) || "sakin";
+    const izinli = Array.isArray(kosul.dugumDurumuGerekli) ? kosul.dugumDurumuGerekli : [kosul.dugumDurumuGerekli];
+    if (!izinli.includes(dDurum)) return false;
+  }
 
   if (kosul.statEsik && typeof kosul.statEsik === "object") {
     const eksik = eksikStatHesapla(kosul.statEsik, statlar);
@@ -158,53 +209,77 @@ export function dugumGorunurMu(evren, dugum) {
   return false;
 }
 
-function etkileriUygula(oda, oyuncu, etki = {}, simdiMs = Date.now()) {
+export function etkileriUygula(oda, oyuncu, etki = {}, simdiMs = Date.now()) {
   const kayitlar = [];
   if (!etki || typeof etki !== "object") return kayitlar;
   const evren = evrenDurumunuHazirla(oda.evren);
+  const pb = evren.paraBirimi || "egca";
 
-  if (oyuncu && etki.statDegisim && typeof etki.statDegisim === "object") {
-    oyuncu.statlar = oyuncu.statlar || {};
-    for (const [stat, delta] of Object.entries(etki.statDegisim)) {
-      const mevcut = typeof oyuncu.statlar[stat] === "number" ? oyuncu.statlar[stat] : 0;
-      let yeni = mevcut + delta;
-      if (stat === "can" && typeof oyuncu.maxCan === "number" && oyuncu.maxCan > 0) {
-        yeni = Math.min(oyuncu.maxCan, Math.max(0, yeni));
+  // Grup etkisi: aynı düğümdeki tüm oyunculara uygula
+  const kaynakDugum = oyuncu ? oyuncu.dugumId : null;
+  const hedefOyuncular = (etki.grupEtkisi && kaynakDugum)
+    ? Object.values(oda.oyuncular || {}).filter((o) => o && o.dugumId === kaynakDugum)
+    : (oyuncu ? [oyuncu] : []);
+
+  for (const hedef of hedefOyuncular) {
+    if (etki.statDegisim && typeof etki.statDegisim === "object") {
+      hedef.statlar = hedef.statlar || {};
+      for (const [stat, delta] of Object.entries(etki.statDegisim)) {
+        const mevcut = typeof hedef.statlar[stat] === "number" ? hedef.statlar[stat] : 0;
+        let yeni = mevcut + delta;
+        if (stat === "can" && typeof hedef.maxCan === "number" && hedef.maxCan > 0) {
+          yeni = Math.min(hedef.maxCan, Math.max(0, yeni));
+        }
+        hedef.statlar[stat] = yeni;
+        kayitlar.push(`stat:${stat}:${delta}`);
       }
-      oyuncu.statlar[stat] = yeni;
-      kayitlar.push(`stat:${stat}:${delta}`);
+    }
+    if (typeof etki.paraDegisim === "number" && etki.paraDegisim !== 0) {
+      hedef.statlar = hedef.statlar || {};
+      const mevcut = typeof hedef.statlar[pb] === "number" ? hedef.statlar[pb] : 0;
+      hedef.statlar[pb] = Math.max(0, mevcut + etki.paraDegisim);
+      kayitlar.push(`para:${pb}:${etki.paraDegisim}`);
+    }
+    if (etki.esyaEkle) {
+      hedef.beyazTasEsyalari = Array.isArray(hedef.beyazTasEsyalari) ? hedef.beyazTasEsyalari : [];
+      hedef.beyazTasEsyalari.push(kopya(etki.esyaEkle));
+      kayitlar.push("esyaEkle");
+    }
+    if (etki.esyaAlId && hedef === oyuncu) {
+      const liste = Array.isArray(hedef.beyazTasEsyalari) ? hedef.beyazTasEsyalari : [];
+      const idx = liste.findIndex((x) => (x && typeof x === "object" ? x.id === etki.esyaAlId : x === etki.esyaAlId));
+      if (idx >= 0) {
+        liste.splice(idx, 1);
+        kayitlar.push(`esyaAl:${etki.esyaAlId}`);
+      }
+    }
+    if (Array.isArray(etki.etiketEkle)) {
+      hedef.etiketler = Array.isArray(hedef.etiketler) ? hedef.etiketler : [];
+      for (const et of etki.etiketEkle) if (!hedef.etiketler.includes(et)) hedef.etiketler.push(et);
+    }
+    if (Array.isArray(etki.etiketKaldir)) {
+      hedef.etiketler = Array.isArray(hedef.etiketler) ? hedef.etiketler.filter((x) => !etki.etiketKaldir.includes(x)) : [];
+    }
+    if (etki.tutsakEt) {
+      hedef.haritaKilidi = true;
+      hedef.etiketler = Array.isArray(hedef.etiketler) ? hedef.etiketler : [];
+      if (!hedef.etiketler.includes("esir_kole")) hedef.etiketler.push("esir_kole");
+      kayitlar.push("tutsakEt");
+    }
+    if (etki.tutsakKaldir) {
+      hedef.haritaKilidi = false;
+      hedef.etiketler = Array.isArray(hedef.etiketler) ? hedef.etiketler.filter((x) => x !== "esir_kole") : [];
+      kayitlar.push("tutsakKaldir");
+    }
+    if (etki.oyuncuTasi) {
+      const varMi = (evren.dugumler || []).some((d) => (typeof d === "string" ? d : d.id) === etki.oyuncuTasi);
+      if (varMi) {
+        hedef.dugumId = etki.oyuncuTasi;
+        kayitlar.push(`oyuncuTasi:${etki.oyuncuTasi}`);
+      }
     }
   }
-  if (oyuncu && typeof etki.paraDegisim === "number" && etki.paraDegisim !== 0) {
-    const pb = evren.paraBirimi || "egca";
-    oyuncu.statlar = oyuncu.statlar || {};
-    const mevcut = typeof oyuncu.statlar[pb] === "number" ? oyuncu.statlar[pb] : 0;
-    oyuncu.statlar[pb] = Math.max(0, mevcut + etki.paraDegisim);
-    kayitlar.push(`para:${pb}:${etki.paraDegisim}`);
-  }
-  if (oyuncu && etki.esyaEkle) {
-    oyuncu.beyazTasEsyalari = Array.isArray(oyuncu.beyazTasEsyalari) ? oyuncu.beyazTasEsyalari : [];
-    oyuncu.beyazTasEsyalari.push(kopya(etki.esyaEkle));
-    kayitlar.push("esyaEkle");
-  }
-  if (oyuncu && etki.esyaAlId) {
-    const liste = Array.isArray(oyuncu.beyazTasEsyalari) ? oyuncu.beyazTasEsyalari : [];
-    const idx = liste.findIndex((x) => (x && typeof x === "object" ? x.id === etki.esyaAlId : x === etki.esyaAlId));
-    if (idx >= 0) {
-      liste.splice(idx, 1);
-      kayitlar.push(`esyaAl:${etki.esyaAlId}`);
-    }
-  }
-  if (oyuncu && Array.isArray(etki.etiketEkle)) {
-    oyuncu.etiketler = Array.isArray(oyuncu.etiketler) ? oyuncu.etiketler : [];
-    for (const et of etki.etiketEkle) if (!oyuncu.etiketler.includes(et)) oyuncu.etiketler.push(et);
-  }
-  if (oyuncu && etki.tutsakEt) {
-    oyuncu.haritaKilidi = true;
-    oyuncu.etiketler = Array.isArray(oyuncu.etiketler) ? oyuncu.etiketler : [];
-    if (!oyuncu.etiketler.includes("esir_kole")) oyuncu.etiketler.push("esir_kole");
-    kayitlar.push("tutsakEt");
-  }
+
   if (etki.bayrakEkle) {
     const liste = Array.isArray(etki.bayrakEkle) ? etki.bayrakEkle : [etki.bayrakEkle];
     for (const b of liste) {
@@ -225,7 +300,7 @@ function etkileriUygula(oda, oyuncu, etki = {}, simdiMs = Date.now()) {
   }
   if (etki.dugumMutasyon && typeof etki.dugumMutasyon === "object") {
     const dm = etki.dugumMutasyon;
-    const hedefId = dm.dugumId || (oyuncu && oyuncu.dugumId);
+    const hedefId = dm.dugumId || kaynakDugum;
     if (hedefId && ["sakin", "kaos", "dusman"].includes(dm.durum)) {
       if (!evren.dugumDurumlari[hedefId]) evren.dugumDurumlari[hedefId] = { durum: "sakin", izler: [] };
       evren.dugumDurumlari[hedefId].durum = dm.durum;
@@ -235,6 +310,28 @@ function etkileriUygula(oda, oyuncu, etki = {}, simdiMs = Date.now()) {
       }
       kayitlar.push(`dugumMutasyon:${hedefId}:${dm.durum}`);
     }
+  }
+  if (etki.dusmanEkle && typeof etki.dusmanEkle === "object") {
+    const yeniD = kopya(etki.dusmanEkle);
+    yeniD.id = yeniD.id || `dus_${Date.now().toString(36)}`;
+    yeniD.dugumId = yeniD.dugumId || kaynakDugum;
+    if (!evren.dusmanlar.some((x) => x.id === yeniD.id)) evren.dusmanlar.push(yeniD);
+    evren.dusmanDurumlari[yeniD.id] = { dugumId: yeniD.dugumId, haritaId: yeniD.haritaId || null, durum: "aktif" };
+    kayitlar.push(`dusmanEkle:${yeniD.id}`);
+  }
+  if (etki.npcEkle && typeof etki.npcEkle === "object") {
+    const yeniN = kopya(etki.npcEkle);
+    yeniN.id = yeniN.id || `npc_${Date.now().toString(36)}`;
+    yeniN.dugumId = yeniN.dugumId || kaynakDugum;
+    if (!evren.npcler.some((x) => x.id === yeniN.id)) evren.npcler.push(yeniN);
+    evren.npcDurumlari[yeniN.id] = {
+      dugumId: yeniN.dugumId,
+      haritaId: yeniN.haritaId || null,
+      guven: typeof yeniN.baslangicGuven === "number" ? yeniN.baslangicGuven : 0,
+      aktif: true,
+      kullanilanDiyaloglar: []
+    };
+    kayitlar.push(`npcEkle:${yeniN.id}`);
   }
   if (etki.dusmanTasi && etki.dusmanTasi.dusmanId && etki.dusmanTasi.dugumId) {
     const dd = evren.dusmanDurumlari[etki.dusmanTasi.dusmanId];
