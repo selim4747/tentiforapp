@@ -613,4 +613,62 @@ body.tf-rota-fan .okur-ayar-fab {
   }
 }
 
+/* Araçlar açılır menüsü açıldığında içindeki düğmeler görünür kalsın */
+.ust-araclar.acik .ust-araclar-panel #rastgeleBtn,
+.ust-araclar.acik .ust-araclar-panel #btnTerminalUst {
+  display: inline-flex !important;
+}
+
+/* Gece modu: tanımsız --zemin düzeltmesi ve yüzen Aa düğmesi kontrastı */
+html[data-ayar-tema="gece"] {
+  --zemin: #131A24;
+  --kart: #131A24;
+  --cizgi: #243447;
+}
+html[data-ayar-tema="gece"] #tfOkumaDugme {
+  background: #131A24;
+  color: #E8EEF4;
+  border-color: #33475C;
+}
+
+/* Okuma araç çubuğu üst sabit header'ın altına girmesin */
+.tf644-reading-toolbar {
+  top: calc(var(--ust-h, 62px) + 8px);
+}
+
+/* Evren seç katmanı sabit header'ın üstünde dursun */
+#evrenSecici,
+.es-katman {
+  z-index: 120;
+}
+
+/* #yukariBtn ve #tfHizliDock aynı noktada üst üste binmesin */
+#yukariBtn {
+  bottom: calc(var(--alt-h, 0px) + 74px);
+}
+
+/* Mobil üst bar eçka rozeti ezilmesin ve Hızlı Erişim ekran dışına taşmasın */
+@media (max-width: 720px) {
+  .ust .cuzdan-rozet {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  #tfHizliDock .tf-dock-panel,
+  .tf-hizli-dock .tf-dock-panel {
+    right: 10px;
+    left: auto;
+    max-width: calc(100vw - 20px);
+    box-sizing: border-box;
+  }
+}
+
+/* #oyunGrupSekme #oyunlar dışına taşındığında sayfa konteynerine hizalı dursun */
+main > #oyunGrupSekme {
+  max-width: 1120px;
+  margin: 14px auto 0;
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+
+
 

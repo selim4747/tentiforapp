@@ -12216,7 +12216,7 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
   document.addEventListener("focusout", function () { setTimeout(klavyeOdakKontrol, 120); });
 })();
 
-(function(){const q=()=>document.querySelectorAll('header a, header button, .ust a, .ust button, .ust-bar a, .ust-bar button');const tar=()=>{let etiketli=false;q().forEach(el=>{const t=(el.textContent||"").trim();if(t===">_"){el.classList.add("tf-term-ikon-gizli");el.style.display="none";}else if(/terminal/i.test(t)){if(etiketli)el.style.display="none";etiketli=true;}});};document.addEventListener("DOMContentLoaded",()=>setTimeout(tar,250),{once:true});window.addEventListener("hashchange",()=>setTimeout(tar,250));})();;
+(function(){const q=()=>document.querySelectorAll('header a, header button, .ust a, .ust button, .ust-bar a, .ust-bar button');const tar=()=>{let etiketli=false;q().forEach(el=>{if(el.closest&&el.closest("#ustAraclarPanel"))return;const t=(el.textContent||"").trim();if(t===">_"){el.classList.add("tf-term-ikon-gizli");el.style.display="none";}else if(/terminal/i.test(t)){if(etiketli)el.style.display="none";etiketli=true;}});};document.addEventListener("DOMContentLoaded",()=>setTimeout(tar,250),{once:true});window.addEventListener("hashchange",()=>setTimeout(tar,250));})();;
 /* === js/core/132-dil-destegi.js === */
 (function () {
   "use strict";
@@ -12906,7 +12906,16 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
   }
 
   function oyunGrupUygula() {
-    if (yol() !== '/oyunlar') return;
+    var sekme = document.getElementById('oyunGrupSekme');
+    var oyunBolum = document.getElementById('oyunlar');
+    if (yol() !== '/oyunlar') {
+      if (sekme && oyunBolum && !oyunBolum.contains(sekme)) sekme.hidden = true;
+      return;
+    }
+    if (sekme && oyunBolum && oyunBolum.parentNode) {
+      if (oyunBolum.contains(sekme)) oyunBolum.parentNode.insertBefore(sekme, oyunBolum);
+      sekme.hidden = false;
+    }
     irklarCiz();
     var gruplar = {
       oyunlar: ['oyunlar', 'yarislar'],

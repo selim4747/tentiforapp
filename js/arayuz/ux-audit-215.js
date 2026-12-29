@@ -198,7 +198,16 @@
   }
 
   function oyunGrupUygula() {
-    if (yol() !== '/oyunlar') return;
+    var sekme = document.getElementById('oyunGrupSekme');
+    var oyunBolum = document.getElementById('oyunlar');
+    if (yol() !== '/oyunlar') {
+      if (sekme && oyunBolum && !oyunBolum.contains(sekme)) sekme.hidden = true;
+      return;
+    }
+    if (sekme && oyunBolum && oyunBolum.parentNode) {
+      if (oyunBolum.contains(sekme)) oyunBolum.parentNode.insertBefore(sekme, oyunBolum);
+      sekme.hidden = false;
+    }
     irklarCiz();
     var gruplar = {
       oyunlar: ['oyunlar', 'yarislar'],
