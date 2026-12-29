@@ -189,7 +189,7 @@ const universeSource = fs.readFileSync(path.join(ROOT_DIR, 'js/engine/44-evrenle
 const universeBundlePath = path.join(ROOT_DIR, 'js/paket-2.js');
 let universeBundle = fs.readFileSync(universeBundlePath, 'utf8');
 const mobileSource = fs.readFileSync(path.join(ROOT_DIR, 'js/core/42-mobil.js'), 'utf8');
-for (const sig of ['function mobilMenuCiz()', 'function apkBilgiYukle()']) {
+for (const sig of ['function altMenuCiz()', 'function mobilMenuCiz()', 'function apkBilgiYukle()']) {
   const sR = functionRange(mobileSource, sig, `Mobile source ${sig}`);
   const start = universeBundle.indexOf(sig);
   if (start >= 0 && universeBundle.indexOf(sig, start + sig.length) < 0) {
