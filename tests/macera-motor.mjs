@@ -8,6 +8,17 @@ import { MaceraMotoru } from '../js/macera/macera-motor.js';
 import { HAZIR_SENARYOLAR, senaryoBul, dugumMetniUret } from '../js/macera/macera-senaryolar.js';
 import { haritayiMaceraVerisineCevir } from '../js/macera/macera-harita-baglanti.js';
 import { dusmanKonumuHesapla } from '../js/macera/macera-dunya.js';
+import {
+  bosHaritaOlustur,
+  haritaPaketiniKlonla,
+  haritaNoktaEkle,
+  haritaNoktaSil,
+  haritaBaglantiDegistir,
+  haritaSekilEkle,
+  haritaCizgiEkle,
+  haritaAltGecitEkle,
+  tumOynanabilirDugumleriTopla
+} from '../js/macera/macera-harita-editor.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -238,4 +249,24 @@ assert.equal(sonOda.evren.bayraklar.alarm_aktif, true);
 assert.equal(sonOda.evren.dugumDurumlari.yegim.durum, 'kaos');
 assert.equal(sonOda.evren.sonuc.durum, 'zafer');
 
-console.log('✓ tests/macera-motor.mjs geçti (35 metot, CSP/Turso, 3 senaryo, komşu kısıtı, site haritası, özel para birimi, sis perdesi, NPC, devriye düşman, görev ve süreli kurallar).');
+// 6. Harita Editörü: sıfırdan çizim + hazır haritayı klonlayıp tamamen değiştirme
+const bos = bosHaritaOlustur({ id: 'ozel_dunya', ad: 'Benim Dünyam', seviye: 'dunya' });
+const p1 = haritaNoktaEkle(bos, { x: 25, y: 40, ad: 'Kuzey Kalesi' });
+const p2 = haritaNoktaEkle(bos, { x: 70, y: 60, ad: 'Güney Limanı', gizli: true });
+assert.equal(haritaBaglantiDegistir(bos, p1.id, p2.id), true);
+assert.ok(p1.baglantilar.includes(p2.id) && p2.baglantilar.includes(p1.id));
+assert.ok(haritaSekilEkle(bos, [[10, 10], [50, 10], [50, 50], [10, 50]], { ad: 'Büyük Kara' }));
+assert.ok(haritaCizgiEkle(bos, [[25, 40], [45, 50], [70, 60]], { ad: 'Buz Nehri', tur: 'nehir' }));
+
+const paket = haritaPaketiniKlonla(cevrilen.haritalar, cevrilen.aktifHaritaId);
+const tomyeKlon = paket.haritalar.tomye;
+const yeniYer = haritaNoktaEkle(tomyeKlon, { x: 48, y: 48, ad: 'Özel Gizli Sığınak', gizli: true });
+const altHarita = haritaAltGecitEkle(paket.haritalar, 'tomye', yeniYer.id, { seviye: 'sehir' });
+assert.ok(altHarita && paket.haritalar[altHarita.id], 'Alt harita eklenmeli');
+assert.equal(haritaNoktaSil(tomyeKlon, 'tesru'), true);
+const tumDugumler = tumOynanabilirDugumleriTopla(paket.haritalar);
+assert.ok(tumDugumler.some((d) => d.id === yeniYer.id), 'Yeni nokta toplanmalı');
+assert.ok(!tumDugumler.some((d) => d.id === 'tesru'), 'Silinen nokta çıkarılmalı');
+assert.ok(cevrilen.dugumler.some((d) => d.id === 'tesru'), 'Orijinal harita bozulmamalı');
+
+console.log('✓ tests/macera-motor.mjs geçti (35 metot, CSP/Turso, 3 senaryo, komşu kısıtı, site haritası, harita editörü, özel para birimi, sis perdesi, NPC, devriye düşman, görev ve süreli kurallar).');
