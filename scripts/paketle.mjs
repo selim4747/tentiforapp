@@ -824,6 +824,7 @@ const distDosyalarVeDizinler = [
   'sitemap.xml',
   'paylasim.png',
   'google-dogrulama.txt',
+  'ads.txt',
   '_headers',
   '_redirects',
   'css',
