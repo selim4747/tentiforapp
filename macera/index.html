@@ -24,6 +24,14 @@
       --sinir: rgba(22, 50, 74, 0.14);
       --rozet: rgba(58, 124, 165, 0.12);
       --tehlike: #B83A3A;
+      --tehlike-z: rgba(184, 58, 58, 0.11);
+      --kaos: #B9771D;
+      --kaos-z: rgba(185, 119, 29, 0.13);
+      --sakin: #2E7D6B;
+      --sakin-z: rgba(46, 125, 107, 0.12);
+      --altin: #9A742B;
+      --altin-z: rgba(154, 116, 43, 0.13);
+      --golge: 0 8px 24px rgba(22, 50, 74, 0.08);
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -36,33 +44,45 @@
         --sinir: rgba(227, 238, 247, 0.14);
         --rozet: rgba(95, 163, 206, 0.16);
         --tehlike: #E06C6C;
+        --tehlike-z: rgba(224, 108, 108, 0.16);
+        --kaos: #E5A94C;
+        --kaos-z: rgba(229, 169, 76, 0.16);
+        --sakin: #5AC0A8;
+        --sakin-z: rgba(90, 192, 168, 0.15);
+        --altin: #D8B467;
+        --altin-z: rgba(216, 180, 103, 0.16);
+        --golge: 0 10px 28px rgba(0, 0, 0, 0.35);
       }
     }
 
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--z); color: var(--y); font: 15px/1.55 "Karla", system-ui, -apple-system, sans-serif; }
     header {
-      position: sticky; top: 0; z-index: 10; background: var(--kart);
+      position: sticky; top: 0; z-index: 20; background: var(--kart);
       border-bottom: 1px solid var(--sinir); padding: 12px 16px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .marka { font-family: "Bodoni Moda", Georgia, serif; font-size: 20px; font-weight: 600; color: var(--y); text-decoration: none; }
+    .marka { font-family: "Bodoni Moda", Georgia, serif; font-size: 20px; font-weight: 600; color: var(--y); text-decoration: none; letter-spacing: 0.01em; }
     .nav-linkler { display: flex; gap: 12px; font-size: 13px; }
     .nav-linkler a { color: var(--y2); text-decoration: none; }
     .nav-linkler a:hover { color: var(--v); }
 
-    main { max-width: 860px; margin: 0 auto; padding: 16px; }
+    main { max-width: 920px; margin: 0 auto; padding: 16px 16px 72px; }
     h2, h3 { font-family: "Bodoni Moda", Georgia, serif; margin: 0 0 10px; font-weight: 500; }
-    h2 { font-size: 20px; }
-    h3 { font-size: 16px; margin-top: 16px; color: var(--y2); }
+    h2 { font-size: 21px; }
+    h3 { font-size: 16px; margin-top: 18px; color: var(--y2); }
 
     .durum-seridi {
       background: var(--kart); border: 1px solid var(--sinir); border-radius: 12px;
       padding: 10px 14px; margin-bottom: 14px; display: flex; flex-wrap: wrap;
-      align-items: center; justify-content: space-between; gap: 8px; font-size: 14px;
+      align-items: center; justify-content: space-between; gap: 10px; font-size: 14px;
     }
-    .kod-rozet { font-family: "DM Mono", monospace; background: var(--rozet); color: var(--v); padding: 3px 8px; border-radius: 6px; font-weight: 500; }
-    section { background: var(--kart); border: 1px solid var(--sinir); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+    .kod-grup { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .kod-rozet { font-family: "DM Mono", monospace; background: var(--rozet); color: var(--v); padding: 3px 8px; border-radius: 6px; font-weight: 500; letter-spacing: 0.06em; }
+    .katil-grup { display: flex; gap: 6px; align-items: center; }
+    .katil-grup input { width: 132px; margin: 0; text-transform: uppercase; font-family: "DM Mono", monospace; }
+
+    section { background: var(--kart); border: 1px solid var(--sinir); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
 
@@ -75,30 +95,232 @@
 
     button {
       cursor: pointer; border: 1px solid var(--sinir); background: var(--z); color: var(--y);
-      padding: 9px 14px; border-radius: 9px; font: 600 14px/1.2 "Karla", sans-serif;
+      padding: 8px 13px; border-radius: 9px; font: 600 13.5px/1.2 "Karla", sans-serif;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
+    button:hover:not(:disabled) { border-color: var(--v); }
+    button:active:not(:disabled) { transform: translateY(1px); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.ana { background: var(--v); color: #fff; border-color: var(--v); }
-    button.ana:hover { background: var(--v2); }
+    button.ana:hover:not(:disabled) { background: var(--v2); border-color: var(--v2); }
     button.tehlike { border-color: var(--tehlike); color: var(--tehlike); }
+    button.tehlike:hover:not(:disabled) { background: var(--tehlike-z); }
+    button.kucuk { padding: 5px 10px; font-size: 12.5px; }
+    button.altin { background: var(--altin-z); border-color: var(--altin); color: var(--altin); }
 
-    .dugum-agi { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }
-    .dugum-kart { border: 1px solid var(--sinir); border-radius: 10px; padding: 10px; background: var(--z); text-align: left; }
+    /* Hazır Senaryo Seçici */
+    .senaryo-kutu {
+      background: var(--z); border: 1px solid var(--sinir); border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 14px;
+    }
+    .senaryo-baslik { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .senaryo-baslik strong { font-size: 14px; color: var(--y); }
+    .senaryo-ozet { font-size: 12.5px; color: var(--y2); margin-top: 6px; }
+    .senaryo-kartlar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    @media (max-width: 720px) { .senaryo-kartlar { grid-template-columns: 1fr; } }
+    .senaryo-kart {
+      text-align: left; padding: 10px 11px; border-radius: 10px; border: 1px solid var(--sinir);
+      background: var(--kart); display: flex; flex-direction: column; gap: 4px;
+    }
+    .senaryo-kart.secili { border-color: var(--v); box-shadow: 0 0 0 2px var(--rozet); }
+    .senaryo-kart .s-ad { font-family: "Bodoni Moda", Georgia, serif; font-size: 14px; font-weight: 600; color: var(--y); }
+    .senaryo-kart .s-etiket { font-family: "DM Mono", monospace; font-size: 11px; color: var(--v); }
+
+    /* Canlı oturum başlığı & senkronizasyon */
+    .oturum-ust { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .senkron-grup { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .canli-rozet {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px;
+      font-family: "DM Mono", monospace; color: var(--sakin); background: var(--sakin-z);
+      padding: 4px 9px; border-radius: 999px;
+    }
+    .canli-nokta { width: 7px; height: 7px; border-radius: 50%; background: var(--sakin); animation: nabiz 2s infinite; }
+    @keyframes nabiz { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    /* İnteraktif SVG Harita */
+    .svg-harita-sarici {
+      background: var(--z); border: 1px solid var(--sinir); border-radius: 12px;
+      padding: 10px; margin-top: 8px; overflow: hidden;
+    }
+    .macera-svg-harita { width: 100%; height: auto; display: block; max-height: 360px; }
+    .svg-harita-bos { padding: 24px; text-align: center; color: var(--y2); font-size: 13px; }
+    .svg-baglanti { fill: none; stroke: var(--sinir); stroke-width: 2.2; transition: stroke 0.2s ease, opacity 0.2s ease; }
+    .svg-baglanti--sakin { stroke: var(--v); stroke-opacity: 0.35; }
+    .svg-baglanti--kaos { stroke: var(--kaos); stroke-opacity: 0.55; stroke-dasharray: 6 4; }
+    .svg-baglanti--dusman { stroke: var(--tehlike); stroke-opacity: 0.55; stroke-dasharray: 3 4; }
+    .svg-baglanti--aktif { stroke-opacity: 0.9; stroke-width: 3; }
+
+    .svg-dugum { transition: transform 0.15s ease; }
+    .svg-dugum--tiklanabilir { cursor: pointer; }
+    .svg-dugum--tiklanabilir:hover .svg-dugum-daire,
+    .svg-dugum--tiklanabilir:focus .svg-dugum-daire { stroke-width: 3.2; filter: brightness(1.06); }
+    .svg-dugum:focus { outline: none; }
+    .svg-dugum-daire { fill: var(--kart); stroke: var(--v); stroke-width: 2.2; transition: stroke-width 0.15s ease; }
+    .svg-dugum--sakin .svg-dugum-daire { stroke: var(--sakin); fill: var(--kart); }
+    .svg-dugum--kaos .svg-dugum-daire { stroke: var(--kaos); fill: var(--kart); }
+    .svg-dugum--dusman .svg-dugum-daire { stroke: var(--tehlike); fill: var(--kart); }
+    .svg-dugum--aktif .svg-dugum-daire { stroke-width: 3.2; }
+    .svg-aktif-halka { fill: none; stroke: var(--v); stroke-width: 2; stroke-dasharray: 5 3; opacity: 0.85; }
+    .svg-erisebilir-halka { fill: none; stroke: var(--sakin); stroke-width: 1.8; stroke-dasharray: 4 4; opacity: 0.78; }
+    .svg-dugum--uzak { opacity: 0.42; cursor: not-allowed; }
+
+    .svg-durum-ikon--sakin { color: var(--sakin); }
+    .svg-durum-ikon--kaos { color: var(--kaos); }
+    .svg-durum-ikon--dusman { color: var(--tehlike); }
+
+    .svg-dugum-ad { font: 600 12px "Karla", sans-serif; fill: var(--y); pointer-events: none; }
+    .svg-dugum-alt { font: 500 10.5px "DM Mono", monospace; fill: var(--y2); pointer-events: none; }
+    .svg-oyuncu-hap { fill: var(--y2); stroke: var(--kart); stroke-width: 1.5; }
+    .svg-oyuncu-rozet--aktif .svg-oyuncu-hap { fill: var(--v); }
+    .svg-oyuncu-yazi { font: 700 9.5px "DM Mono", monospace; fill: #fff; pointer-events: none; }
+
+    .harita-lejant {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      font-size: 12px; color: var(--y2); margin-top: 8px; padding: 0 2px;
+    }
+    .lejant-ogeler { display: flex; flex-wrap: wrap; gap: 12px; }
+    .lejant-oge { display: inline-flex; align-items: center; gap: 5px; }
+    .lejant-nokta { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .lejant-nokta.sakin { background: var(--sakin); }
+    .lejant-nokta.kaos { background: var(--kaos); }
+    .lejant-nokta.dusman { background: var(--tehlike); }
+
+    .dugum-agi { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 8px; margin-top: 10px; }
+    .dugum-kart { border: 1px solid var(--sinir); border-radius: 10px; padding: 9px 10px; background: var(--z); text-align: left; }
     .dugum-kart.aktif { border-color: var(--v); box-shadow: 0 0 0 2px var(--rozet); }
-    .dugum-kart .baslik { font-weight: 600; display: block; }
-    .dugum-kart .etiket { font-size: 12px; color: var(--y2); display: block; margin-top: 2px; }
+    .dugum-kart.durum-kaos { border-left: 3px solid var(--kaos); }
+    .dugum-kart.durum-dusman { border-left: 3px solid var(--tehlike); }
+    .dugum-kart.durum-sakin { border-left: 3px solid var(--sakin); }
+    .dugum-kart .baslik { font-weight: 600; display: block; font-size: 13.5px; }
+    .dugum-kart .etiket { font-size: 11.5px; color: var(--y2); display: block; margin-top: 2px; }
 
+    /* Statlar & Oyuncu sekmeleri */
     .stat-seridi { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
-    .stat-hap { background: var(--rozet); border-radius: 8px; padding: 6px 10px; font-family: "DM Mono", monospace; font-size: 13px; }
-    .oyuncu-sekmeler { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .stat-hap { background: var(--rozet); border-radius: 8px; padding: 6px 10px; font-family: "DM Mono", monospace; font-size: 12.5px; }
+    .stat-hap.enerji { background: var(--altin-z); color: var(--altin); border: 1px solid rgba(154, 116, 43, 0.25); }
+    .oyuncu-sekmeler { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .oyuncu-sekmeler button.secili { background: var(--v); color: #fff; border-color: var(--v); }
 
+    /* Olay Kartları */
+    .olay-izgara { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; margin-top: 10px; }
+    .olay-kart {
+      background: var(--z); border: 1px solid var(--sinir); border-radius: 11px; padding: 12px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .olay-kart.kilitli { opacity: 0.72; }
+    .olay-kart-baslik { font-weight: 600; font-size: 14.5px; color: var(--y); }
+    .olay-kosullar, .olay-etkiler { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .kosul-hap {
+      font-family: "DM Mono", monospace; font-size: 11px; padding: 2px 7px; border-radius: 6px;
+      background: var(--kart); border: 1px solid var(--sinir); color: var(--y2);
+    }
+    .kosul-hap.tamam { border-color: var(--sakin); color: var(--sakin); background: var(--sakin-z); }
+    .kosul-hap.eksik { border-color: var(--kaos); color: var(--kaos); background: var(--kaos-z); }
+    .kosul-hap.etki { border-color: var(--v); color: var(--v); background: var(--rozet); }
+    .olay-aksiyonlar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    /* Görsel Envanter & Beyaz Taş Eşya Kartları */
+    .envanter-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 8px 0 12px; }
+    .esya-kart {
+      text-align: left; background: var(--z); border: 1px solid var(--sinir); border-radius: 10px;
+      padding: 10px 11px; display: flex; flex-direction: column; gap: 4px; cursor: pointer;
+    }
+    .esya-kart.secili { border-color: var(--v); box-shadow: 0 0 0 2px var(--rozet); background: var(--kart); }
+    .esya-kart-ust { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .esya-kart .e-ad { font-weight: 600; font-size: 13.5px; color: var(--y); }
+    .esya-kart .e-rez { font-family: "DM Mono", monospace; font-size: 11px; background: var(--altin-z); color: var(--altin); padding: 2px 6px; border-radius: 999px; white-space: nowrap; }
+    .esya-kart .e-id { font-family: "DM Mono", monospace; font-size: 11px; color: var(--v); }
+    .esya-kart .e-acik { font-size: 12px; color: var(--y2); line-height: 1.35; }
+    .envanter-bos { font-size: 13px; color: var(--y2); background: var(--z); border: 1px dashed var(--sinir); border-radius: 10px; padding: 10px 12px; margin: 8px 0 12px; }
+
+    /* Fısıltı & Günlük Çekmecesi */
     .mesaj-kutusu { background: var(--z); border: 1px solid var(--sinir); border-radius: 10px; padding: 10px; max-height: 220px; overflow-y: auto; margin: 8px 0; }
     .mesaj-satir { padding: 6px 8px; border-bottom: 1px solid var(--sinir); font-size: 13px; }
     .mesaj-satir:last-child { border-bottom: none; }
+    .gunluk-cekmece {
+      margin-top: 14px; background: var(--z); border: 1px solid var(--sinir); border-radius: 11px;
+      padding: 10px 12px;
+    }
+    .gunluk-ust { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; color: var(--y2); }
+    .gunluk-liste { max-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+    .gunluk-satir { font-size: 12.5px; display: flex; gap: 8px; align-items: baseline; padding: 4px 6px; border-radius: 6px; background: var(--kart); border: 1px solid var(--sinir); }
+    .gunluk-satir.hata { border-left: 3px solid var(--tehlike); }
+    .gunluk-satir.basari { border-left: 3px solid var(--sakin); }
+    .gunluk-satir.uyari { border-left: 3px solid var(--kaos); }
+    .gunluk-saat { font-family: "DM Mono", monospace; font-size: 11px; color: var(--y2); flex-shrink: 0; }
+
+    /* Toast Bildirimleri */
+    .toast-yigin {
+      position: fixed; right: 16px; bottom: 16px; z-index: 60;
+      display: flex; flex-direction: column; gap: 8px; max-width: min(360px, calc(100vw - 32px));
+      pointer-events: none;
+    }
+    .toast-kart {
+      pointer-events: auto; background: var(--kart); color: var(--y);
+      border: 1px solid var(--sinir); border-left: 4px solid var(--v);
+      border-radius: 10px; padding: 10px 12px; box-shadow: var(--golge);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      font-size: 13.5px; line-height: 1.4; animation: toastGir 0.18s ease-out;
+    }
+    .toast-kart.basari { border-left-color: var(--sakin); }
+    .toast-kart.uyari { border-left-color: var(--kaos); }
+    .toast-kart.hata { border-left-color: var(--tehlike); }
+    .toast-kapat { border: none; background: transparent; color: var(--y2); padding: 0 4px; font-size: 16px; line-height: 1; }
+    @keyframes toastGir { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Mühürlü Anı Sertifikası */
+    .sertifika {
+      background: linear-gradient(180deg, var(--kart) 0%, var(--z) 100%);
+      border: 2px double var(--altin); border-radius: 14px; padding: 20px; position: relative;
+    }
+    .sertifika-ust {
+      text-align: center; border-bottom: 1px solid var(--sinir); padding-bottom: 14px; margin-bottom: 16px;
+    }
+    .sertifika-muhur {
+      display: inline-block; font-family: "DM Mono", monospace; font-size: 11px; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--altin); background: var(--altin-z);
+      border: 1px solid var(--altin); border-radius: 999px; padding: 3px 11px; margin-bottom: 8px;
+    }
+    .sertifika-baslik { font-family: "Bodoni Moda", Georgia, serif; font-size: 24px; margin: 4px 0; color: var(--y); }
+    .sertifika-meta { font-family: "DM Mono", monospace; font-size: 12px; color: var(--y2); }
+
+    .siralama-liste { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .siralama-satir {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: var(--kart); border: 1px solid var(--sinir); border-radius: 10px; padding: 10px 12px;
+    }
+    .siralama-satir.birinci { border-color: var(--altin); background: var(--altin-z); }
+    .siralama-sol { display: flex; align-items: center; gap: 10px; }
+    .siralama-no {
+      font-family: "DM Mono", monospace; font-weight: 700; width: 28px; height: 28px;
+      border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+      background: var(--rozet); color: var(--v); font-size: 12px;
+    }
+    .siralama-satir.birinci .siralama-no { background: var(--altin); color: #fff; }
+    .siralama-puan { font-family: "DM Mono", monospace; font-size: 15px; font-weight: 700; color: var(--v); }
+
+    .iz-kartlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 8px; }
+    .iz-kart { background: var(--kart); border: 1px solid var(--sinir); border-radius: 10px; padding: 11px; }
+    .iz-kart-ust { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .iz-liste { margin: 6px 0 0; padding-left: 16px; font-size: 12.5px; color: var(--y2); }
+
+    .sertifika-aksiyonlar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+    .kural-secenek { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--y); margin: 4px 0 10px; cursor: pointer; }
+    .kural-secenek input { width: auto; margin: 0; }
+
     .hata-kutu { color: var(--tehlike); font-size: 13px; margin-top: 8px; white-space: pre-wrap; }
     pre { background: var(--z); border: 1px solid var(--sinir); border-radius: 9px; padding: 10px; overflow-x: auto; font-size: 12px; }
     .gizli { display: none !important; }
+
+    @media print {
+      body { background: #fff !important; color: #16324A !important; }
+      header, .durum-seridi, #yazarPaneli, #gezerPaneli, .toast-yigin, .sertifika-aksiyonlar, #aniPaneli details {
+        display: none !important;
+      }
+      main { max-width: 100%; padding: 0; }
+      #aniPaneli { display: block !important; border: none; padding: 0; margin: 0; }
+      .sertifika { border: 2px double #9A742B !important; box-shadow: none !important; background: #fff !important; }
+    }
   </style>
 </head>
 <body>
@@ -113,15 +335,30 @@
 
   <main>
     <div class="durum-seridi">
-      <span id="kodBilgi">Oda kodu bekleniyor. Aşağıdan yeni oda kur veya 6 haneli kod gir.</span>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <input id="inpKodGir" placeholder="KOD (örn: ABC123)" maxlength="6" style="width:130px; margin:0; text-transform:uppercase;">
-        <button id="btnKodKatil">Katıl</button>
+      <div class="kod-grup">
+        <span id="kodBilgi">Oda kodu bekleniyor. Aşağıdan yeni oda kur veya 6 haneli kod gir.</span>
+        <button id="btnKodKopyala" class="kucuk gizli" type="button">Bağlantıyı Kopyala</button>
+      </div>
+      <div class="katil-grup">
+        <input id="inpKodGir" placeholder="KOD (örn: ABC123)" maxlength="6" aria-label="6 haneli oda kodu">
+        <button id="btnKodKatil" type="button">Katıl</button>
       </div>
     </div>
 
     <section id="yazarPaneli">
       <h2>EvrenYazar · Yeni Oda Kur</h2>
+
+      <div class="senaryo-kutu">
+        <div class="senaryo-baslik">
+          <strong>Hazır Evren Senaryosu Yükle</strong>
+          <select id="selHazirSenaryo" style="width:auto; min-width:250px; margin:0;" aria-label="Hazır Evren Senaryosu Seç">
+            <option value="">— Kanon Senaryo Seç (Tek Tıkla Doldur) —</option>
+          </select>
+        </div>
+        <div class="senaryo-kartlar" id="hazirSenaryoKartlar"></div>
+        <div class="senaryo-ozet" id="senaryoOzetBilgi">Bir Tentiforverse senaryosu seçtiğinde düğümler, statlar ve tetiklenebilir olaylar otomatik doldurulur.</div>
+      </div>
+
       <div class="grid-2">
         <label>Macera Adı <input id="yAd" value="Tömye Sınır Geçişi"></label>
         <label>Açıklama <input id="yAciklama" value="Zarsız çok oyunculu keşif oturumu"></label>
@@ -130,80 +367,134 @@
         <label>Oyuncular (virgülle) <input id="yOyuncular" value="Zarın, Kaelan"></label>
         <label>Maksimum Can <input id="yMaxCan" type="number" value="10"></label>
       </div>
+      <label class="kural-secenek">
+        <input type="checkbox" id="yKomsuKisitli">
+        <span>Yalnızca komşu düğümlere hareket (Bağlantı Kısıtı)</span>
+      </label>
       <details style="margin:8px 0 12px;">
         <summary style="cursor:pointer; font-size:13px; color:var(--y2);">Gelişmiş Stat ve Olay Ayarları</summary>
         <div style="margin-top:8px;">
           <label>Başlangıç Statları (JSON) <input class="mono" id="yStatlar" value='{"can":5,"guc":1,"bilgi":1,"beyazTasEnerjisi":0,"yanki":0,"odak":0}'></label>
           <label>Açık Opsiyonel Statlar <input id="yOpsiyonel" value="yanki,odak"></label>
-          <label>Olaylar (JSON dizi) <textarea class="mono" id="yOlaylar" rows="3">[]</textarea></label>
+          <label>Olaylar (JSON dizi) <textarea class="mono" id="yOlaylar" rows="5">[]</textarea></label>
         </div>
       </details>
-      <button id="btnYazarOlustur" class="ana">Şablon + Oda Oluştur</button>
+      <button id="btnYazarOlustur" class="ana" type="button">Şablon + Oda Oluştur</button>
       <div id="ySonuc" class="hata-kutu"></div>
     </section>
 
     <section id="gezerPaneli" class="gizli">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h2>EvrenGezer · Canlı Oturum</h2>
-        <button id="btnYenile">Yenile</button>
+      <div class="oturum-ust">
+        <h2 style="margin:0;">EvrenGezer · Canlı Oturum</h2>
+        <div class="senkron-grup">
+          <span class="canli-rozet" id="senkronRozet" title="Arka planda her 4 saniyede bir hafif senkronizasyon">
+            <span class="canli-nokta"></span>
+            <span id="senkronYazi">Canlı · 4sn</span>
+          </span>
+          <button id="btnYenile" class="kucuk" type="button">Yenile</button>
+        </div>
       </div>
+
       <div class="oyuncu-sekmeler" id="oyuncuSekmeleri"></div>
       <div id="durumBilgi" style="font-size:14px; color:var(--y2); margin-bottom:8px;"></div>
 
       <h3>Statlar</h3>
       <div class="stat-seridi" id="statBilgi"></div>
 
-      <h3>Harita Düğümleri (Tıkla ve İlerle)</h3>
+      <h3>İnteraktif Harita Ağı (Düğüme Tıkla ve İlerle)</h3>
+      <div class="svg-harita-sarici" id="svgHaritaKutu"></div>
+      <div class="harita-lejant">
+        <div class="lejant-ogeler">
+          <span class="lejant-oge"><span class="lejant-nokta sakin"></span> Sakin</span>
+          <span class="lejant-oge"><span class="lejant-nokta kaos"></span> Kaos</span>
+          <span class="lejant-oge"><span class="lejant-nokta dusman"></span> Düşman</span>
+        </div>
+        <span id="haritaKuralBilgi">Düğüm üstündeki rozetler o an oradaki gezginleri gösterir.</span>
+      </div>
       <div class="dugum-agi" id="dugumButonlari"></div>
 
-      <h3>Taş Rezonansı ve Olaylar</h3>
+      <h3>Taş Rezonansı ve Düğüm Olayları</h3>
       <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-        <button id="btnRezonans">Rezonans Hesapla</button>
-        <label style="margin:0; display:inline-flex; align-items:center; gap:6px;">
-          <input type="checkbox" id="chkLehine" style="width:auto; margin:0;"> Lehine Çevir
-        </label>
+        <button id="btnRezonans" type="button">Rezonans Hesapla</button>
+        <span id="rezonansBilgi" style="font-size:13px; color:var(--v);"></span>
       </div>
-      <div id="rezonansBilgi" style="font-size:13px; margin-top:6px; color:var(--v);"></div>
-      <div id="olayListesi" style="margin-top:8px;"></div>
+      <div class="olay-izgara" id="olayListesi"></div>
 
       <h3>Tutsaklık Durumu</h3>
       <div id="tutsakBilgi" style="font-size:14px;"></div>
-      <button id="btnKac" class="gizli" style="margin-top:6px;">Güçlenerek Kaç (+3 Güç)</button>
+      <button id="btnKac" class="gizli" style="margin-top:6px;" type="button">Güçlenerek Kaç (+3 Güç)</button>
+
+      <h3>Envanter · Beyaz Taş Eşyaları</h3>
+      <div id="envanterListesi"></div>
 
       <h3>Fısıltı ve Eşya Paylaşımı</h3>
       <div id="fisiltiBilgi" style="font-size:13px; color:var(--y2); margin-bottom:6px;"></div>
       <div class="grid-2">
-        <select id="selEsyaHedef"></select>
-        <input id="inpEsyaId" placeholder="Eşya kimliği">
+        <select id="selEsyaHedef" aria-label="Hedef gezgin"></select>
+        <input id="inpEsyaId" placeholder="Yukarıdan eşya seç veya kimlik gir" aria-label="Eşya kimliği">
       </div>
       <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:8px;">
-        <button id="btnEsyaTransfer">Eşya Transfer Et</button>
-        <button id="btnFisiltiAc">Fısıltı Kanalı Aç</button>
+        <button id="btnEsyaTransfer" type="button">Eşya Transfer Et</button>
+        <button id="btnFisiltiAc" type="button">Fısıltı Kanalı Aç</button>
       </div>
       <div id="fisiltiKanalAlani" class="gizli" style="margin-top:10px;">
         <div class="mesaj-kutusu" id="fisiltiMesajlar"></div>
         <div style="display:flex; gap:8px;">
           <input id="inpFisiltiMesaj" placeholder="Fısıltı mesajı yaz..." style="margin:0;">
-          <button id="btnFisiltiMesaj" class="ana">Gönder</button>
+          <button id="btnFisiltiMesaj" class="ana" type="button">Gönder</button>
+        </div>
+      </div>
+
+      <div class="gunluk-cekmece">
+        <div class="gunluk-ust">
+          <strong>Olay &amp; Günlük Akışı</strong>
+          <button id="btnGunlukTemizle" class="kucuk" type="button">Temizle</button>
+        </div>
+        <div class="gunluk-liste" id="gunlukListe">
+          <div class="gunluk-satir"><span class="gunluk-saat">--:--</span><span>Oturum hazır. Hareketler ve olay sonuçları burada akar.</span></div>
         </div>
       </div>
 
       <h3>Oturumu Sonlandır</h3>
-      <button id="btnMuhurle" class="tehlike">Odayı Mühürle (Salt-Okunur Anı)</button>
+      <button id="btnMuhurle" class="tehlike" type="button">Odayı Mühürle (Salt-Okunur Anı)</button>
     </section>
 
     <section id="aniPaneli" class="gizli">
-      <h2>Salt-Okunur Anı ve Uyum Sıralaması</h2>
-      <h3>Uyum Puanları</h3>
-      <pre id="uyumSiralamasi"></pre>
-      <h3>Arşiv Kaydı</h3>
-      <pre id="aniIcerik"></pre>
+      <div class="sertifika" id="aniSertifika">
+        <div class="sertifika-ust">
+          <span class="sertifika-muhur">TentiFor Arşivi · Mühürlü Anı Sertifikası</span>
+          <h2 class="sertifika-baslik" id="sertifikaBaslik">Mühürlü Macera</h2>
+          <div class="sertifika-meta" id="sertifikaMeta"></div>
+          <div class="sertifika-aksiyonlar">
+            <button id="btnSertifikaSvg" class="altin kucuk" type="button">Sertifikayı SVG İndir</button>
+            <button id="btnSertifikaYazdir" class="kucuk" type="button">Yazdır / PDF</button>
+          </div>
+        </div>
+
+        <h3 style="margin-top:0;">Uyum Puanı Sıralaması</h3>
+        <div class="siralama-liste" id="uyumSiralamaKartlar"></div>
+
+        <h3>Gezilen Düğümler ve Bırakılan İzler</h3>
+        <div class="iz-kartlar" id="aniDugumIzler"></div>
+
+        <details style="margin-top:18px;">
+          <summary style="cursor:pointer; font-size:13px; color:var(--y2);">Ham Arşiv JSON Kaydını Göster</summary>
+          <h3>Uyum Puanları (JSON)</h3>
+          <pre id="uyumSiralamasi"></pre>
+          <h3>Arşiv Kaydı (JSON)</h3>
+          <pre id="aniIcerik"></pre>
+        </details>
+      </div>
     </section>
   </main>
+
+  <div class="toast-yigin" id="toastYigin" aria-live="polite" aria-atomic="true"></div>
 
   <script type="module">
     import { MaceraMotoru } from "./../js/macera/macera-motor.js";
     import { TursoDepo } from "./../js/macera/macera-depo.js";
+    import { HAZIR_SENARYOLAR, senaryoBul, dugumMetniUret } from "./../js/macera/macera-senaryolar.js";
+    import { svgHaritaCiz } from "./../js/macera/macera-harita-svg.js";
 
     const depo = new TursoDepo({
       tursoUrl: "https://tentiformacera-theblackstone.aws-eu-central-1.turso.io",
@@ -213,13 +504,218 @@
     });
     const motor = new MaceraMotoru(depo);
 
-    let odaKod = null, oyuncuId = null, oda = null, sablon = null;
+    let odaKod = null;
+    let oyuncuId = null;
+    let oda = null;
+    let sablon = null;
+    let seciliSenaryoDugumMeta = null;
+    let seciliEsyaId = null;
+    let sonOdaImzasi = "";
+    let pollingZamanlayici = null;
+    let senkronSuruyor = false;
+    let bekleyenSenkronOda = null;
+    let sonAniVeri = null;
+    let sonSiralamaVeri = [];
+
     const $ = (id) => document.getElementById(id);
     const goster = (id, veri) => { $(id).textContent = typeof veri === "string" ? veri : JSON.stringify(veri, null, 2); };
 
+    function dugumAdiBul(odaVeri, dugumId) {
+      const dugumler = (odaVeri && odaVeri.evren && odaVeri.evren.dugumler) || (sablon && sablon.dugumler) || [];
+      const bulunan = dugumler.find((d) => (typeof d === "string" ? d : d.id) === dugumId);
+      return bulunan ? (typeof bulunan === "string" ? bulunan : (bulunan.ad || bulunan.id)) : dugumId;
+    }
+
+    function farklariBildir(onceki, yeni) {
+      if (!onceki || !yeni || !oyuncuId) return;
+      const eskiOyuncular = onceki.oyuncular || {};
+      const yeniOyuncular = yeni.oyuncular || {};
+      const aktifYeni = yeniOyuncular[oyuncuId];
+      if (!aktifYeni) return;
+
+      // 1. Aynı düğüme gelen / ayrılan gezginler
+      for (const [id, yO] of Object.entries(yeniOyuncular)) {
+        if (id === oyuncuId) continue;
+        const eO = eskiOyuncular[id];
+        if (!eO) {
+          bildirimGoster(`${yO.ad} oturuma katıldı (${dugumAdiBul(yeni, yO.dugumId)}).`, "bilgi");
+          continue;
+        }
+        if (eO.dugumId !== yO.dugumId) {
+          if (yO.dugumId === aktifYeni.dugumId) {
+            bildirimGoster(`${yO.ad} bulunduğun düğüme (${dugumAdiBul(yeni, yO.dugumId)}) geldi!`, "basari");
+          } else if (eO.dugumId === aktifYeni.dugumId) {
+            bildirimGoster(`${yO.ad} bulunduğun düğümden ayrıldı → ${dugumAdiBul(yeni, yO.dugumId)}.`, "bilgi");
+          } else {
+            gunlukEkle(`${yO.ad} hareket etti: ${dugumAdiBul(yeni, yO.dugumId)}`, "bilgi");
+          }
+        }
+      }
+
+      // 2. Gelen yeni fısıltı mesajları
+      const eskiKanallar = onceki.fisiltiKanallari || {};
+      const yeniKanallar = yeni.fisiltiKanallari || {};
+      for (const [kanalId, yKanal] of Object.entries(yeniKanallar)) {
+        if (!yKanal || !Array.isArray(yKanal.oyuncular) || !yKanal.oyuncular.includes(oyuncuId)) continue;
+        const eMesajSayisi = (eskiKanallar[kanalId] && Array.isArray(eskiKanallar[kanalId].mesajlar))
+          ? eskiKanallar[kanalId].mesajlar.length : 0;
+        const yMesajlar = Array.isArray(yKanal.mesajlar) ? yKanal.mesajlar : [];
+        if (yMesajlar.length > eMesajSayisi) {
+          const yeniGelenler = yMesajlar.slice(eMesajSayisi).filter((m) => m.gonderenId !== oyuncuId);
+          for (const m of yeniGelenler) {
+            const gAd = (yeniOyuncular[m.gonderenId] && yeniOyuncular[m.gonderenId].ad) || m.gonderenId;
+            const ozet = String(m.metin || "").length > 60 ? String(m.metin).slice(0, 59) + "…" : String(m.metin || "");
+            bildirimGoster(`Yeni fısıltı · ${gAd}: "${ozet}"`, "uyari");
+            $("fisiltiKanalAlani").classList.remove("gizli");
+            $("fisiltiKanalAlani").dataset.kanalId = kanalId;
+          }
+        }
+      }
+    }
+
+    function saatMetni() {
+      const d = new Date();
+      return d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function tarihMetni(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso);
+      return d.toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" });
+    }
+
+    function bildirimGoster(mesaj, tur = "bilgi", gunlugeYaz = true) {
+      const metin = String(mesaj || "");
+      const yigin = $("toastYigin");
+      const kart = document.createElement("div");
+      kart.className = `toast-kart ${tur}`;
+      const icerik = document.createElement("span");
+      icerik.textContent = metin;
+      const kapat = document.createElement("button");
+      kapat.type = "button";
+      kapat.className = "toast-kapat";
+      kapat.setAttribute("aria-label", "Bildirimi kapat");
+      kapat.textContent = "×";
+      kapat.addEventListener("click", () => kart.remove());
+      kart.appendChild(icerik);
+      kart.appendChild(kapat);
+      yigin.appendChild(kart);
+
+      while (yigin.children.length > 4) {
+        yigin.firstChild.remove();
+      }
+      setTimeout(() => { if (kart.parentNode) kart.remove(); }, 4800);
+
+      if (gunlugeYaz) {
+        gunlukEkle(metin, tur);
+      }
+    }
+
+    function gunlukEkle(mesaj, tur = "bilgi") {
+      const liste = $("gunlukListe");
+      if (!liste) return;
+      const satir = document.createElement("div");
+      satir.className = `gunluk-satir ${tur}`;
+      const saat = document.createElement("span");
+      saat.className = "gunluk-saat";
+      saat.textContent = saatMetni();
+      const yazi = document.createElement("span");
+      yazi.textContent = String(mesaj || "");
+      satir.appendChild(saat);
+      satir.appendChild(yazi);
+      liste.prepend(satir);
+      while (liste.children.length > 35) {
+        liste.lastChild.remove();
+      }
+    }
+
+    function odaImzasiHesapla(o) {
+      if (!o) return "";
+      return JSON.stringify({
+        mod: o.mod,
+        muhurlemeZamani: o.muhurlemeZamani || null,
+        oyuncular: o.oyuncular || {},
+        dugumDurumlari: (o.evren && o.evren.dugumDurumlari) || {},
+        fisiltiKanallari: o.fisiltiKanallari || {},
+        uyumPuanlari: o.uyumPuanlari || {}
+      });
+    }
+
+    function kullaniciYaziYaziyorMu() {
+      const el = document.activeElement;
+      if (!el) return false;
+      const tag = el.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    }
+
+    function pollingDurdur() {
+      if (pollingZamanlayici) {
+        clearInterval(pollingZamanlayici);
+        pollingZamanlayici = null;
+      }
+    }
+
+    function pollingBaslat() {
+      pollingDurdur();
+      if (!odaKod || !oda || oda.mod !== "aktif") return;
+      pollingZamanlayici = setInterval(async () => {
+        if (!odaKod || senkronSuruyor) return;
+        senkronSuruyor = true;
+        try {
+          const guncel = await motor.odaGetir(odaKod);
+          if (!guncel) return;
+          const yeniImza = odaImzasiHesapla(guncel);
+          if (yeniImza === sonOdaImzasi) return;
+
+          const oncekiOda = oda;
+
+          if (guncel.mod === "ani") {
+            oda = guncel;
+            sonOdaImzasi = yeniImza;
+            pollingDurdur();
+            bildirimGoster("Oda mühürlendi! Salt-okunur Anı Sertifikası açılıyor.", "uyari");
+            await aniGoster();
+            return;
+          }
+
+          farklariBildir(oncekiOda, guncel);
+
+          if (kullaniciYaziYaziyorMu()) {
+            bekleyenSenkronOda = guncel;
+            $("senkronYazi").textContent = "Güncelleme hazır";
+            return;
+          }
+
+          oda = guncel;
+          sonOdaImzasi = yeniImza;
+          await gezerCiz(guncel);
+          $("senkronYazi").textContent = "Eşitlendi · " + saatMetni().slice(0, 5);
+        } catch {
+          // Arka plan polling hatalarında kullanıcıyı rahatsız etme
+        } finally {
+          senkronSuruyor = false;
+        }
+      }, 4000);
+    }
+
+    // Kullanıcı inputtan çıktığında bekleyen canlı güncelleme varsa uygula
+    document.addEventListener("focusout", () => {
+      setTimeout(async () => {
+        if (bekleyenSenkronOda && !kullaniciYaziYaziyorMu()) {
+          const guncel = bekleyenSenkronOda;
+          bekleyenSenkronOda = null;
+          oda = guncel;
+          sonOdaImzasi = odaImzasiHesapla(guncel);
+          await gezerCiz(guncel);
+          $("senkronYazi").textContent = "Eşitlendi · " + saatMetni().slice(0, 5);
+        }
+      }, 80);
+    });
+
     function kodOkuUrl() {
       const params = new URLSearchParams(window.location.search);
-      let kod = params.get("kod");
+      const kod = params.get("kod");
       if (kod) return kod.toUpperCase();
       const parcalar = window.location.pathname.split("/").filter(Boolean);
       const son = parcalar[parcalar.length - 1];
@@ -227,87 +723,428 @@
       return null;
     }
 
+    function durumBasligiGuncelle() {
+      if (!oda) return;
+      const kodBilgi = $("kodBilgi");
+      kodBilgi.innerHTML = "";
+      kodBilgi.appendChild(document.createTextNode("Oda: "));
+      const rozet = document.createElement("span");
+      rozet.className = "kod-rozet";
+      rozet.textContent = oda.kod;
+      kodBilgi.appendChild(rozet);
+      kodBilgi.appendChild(document.createTextNode(` · ${oda.sablonAdi || "Macera"} (${oda.mod === "ani" ? "Mühürlü Anı" : "Aktif"})`));
+      $("btnKodKopyala").classList.remove("gizli");
+    }
+
     async function odaYukle(kod) {
       odaKod = kod;
       oda = await motor.odaGetir(kod);
-      if (!oda) { $("kodBilgi").textContent = "Oda bulunamadı: " + kod; return; }
+      if (!oda) {
+        pollingDurdur();
+        $("kodBilgi").textContent = "Oda bulunamadı: " + kod;
+        $("btnKodKopyala").classList.add("gizli");
+        bildirimGoster("Oda bulunamadı: " + kod, "hata");
+        return;
+      }
       sablon = await motor.sablonGetir(oda.sablonId);
-      $("kodBilgi").innerHTML = `Oda: <span class="kod-rozet">${oda.kod}</span> · ${oda.sablonAdi || "Macera"} (${oda.mod === "ani" ? "Mühürlü Anı" : "Aktif"})`;
+      sonOdaImzasi = odaImzasiHesapla(oda);
+      durumBasligiGuncelle();
       const ids = Object.keys(oda.oyuncular || {});
       if (!oyuncuId || !oda.oyuncular[oyuncuId]) oyuncuId = ids[0] || null;
-      if (oda.mod === "ani") await aniGoster();
-      else { $("gezerPaneli").classList.remove("gizli"); await gezerGuncelle(); }
+
+      if (oda.mod === "ani") {
+        pollingDurdur();
+        await aniGoster();
+      } else {
+        $("aniPaneli").classList.add("gizli");
+        $("gezerPaneli").classList.remove("gizli");
+        await gezerCiz(oda);
+        pollingBaslat();
+      }
     }
 
     async function gezerGuncelle() {
-      oda = await motor.odaGetir(odaKod);
-      if (!oda) return;
-      const oyuncular = Object.values(oda.oyuncular || {});
+      const guncel = await motor.odaGetir(odaKod);
+      if (!guncel) return;
+      oda = guncel;
+      sonOdaImzasi = odaImzasiHesapla(guncel);
+      durumBasligiGuncelle();
+      if (oda.mod === "ani") {
+        pollingDurdur();
+        await aniGoster();
+        return;
+      }
+      await gezerCiz(oda);
+    }
+
+    function eksikStatHesapla(olay, statlar) {
+      if (!olay.statEsik || typeof olay.statEsik !== "object") return 0;
+      let eksik = 0;
+      for (const [stat, min] of Object.entries(olay.statEsik)) {
+        const mevcut = typeof statlar[stat] === "number" ? statlar[stat] : 0;
+        if (mevcut < min) eksik += (min - mevcut);
+      }
+      return eksik;
+    }
+
+    async function dugumeIlerle(hedefDugumId) {
+      try {
+        await motor.oyuncuKonumGuncelle(odaKod, oyuncuId, hedefDugumId);
+        const dugumler = (oda.evren && oda.evren.dugumler) || (sablon && sablon.dugumler) || [];
+        const bulunan = dugumler.find((d) => (typeof d === "string" ? d : d.id) === hedefDugumId);
+        const ad = bulunan ? (typeof bulunan === "string" ? bulunan : (bulunan.ad || bulunan.id)) : hedefDugumId;
+        bildirimGoster(`Yeni konuma ilerlendi: ${ad}`, "basari");
+        await gezerGuncelle();
+      } catch (e) {
+        bildirimGoster(e.message, "hata");
+      }
+    }
+
+    function envanterCiz(oyuncu) {
+      const kutu = $("envanterListesi");
+      kutu.innerHTML = "";
+      const esyalar = Array.isArray(oyuncu.beyazTasEsyalari) ? oyuncu.beyazTasEsyalari : [];
+      if (esyalar.length === 0) {
+        const bos = document.createElement("div");
+        bos.className = "envanter-bos";
+        bos.textContent = "Üzerinde henüz Beyaz Taş eşyası yok. Düğüm olaylarını çözerek eşya kazanabilirsin.";
+        kutu.appendChild(bos);
+        return;
+      }
+      const izgara = document.createElement("div");
+      izgara.className = "envanter-izgara";
+
+      for (const esya of esyalar) {
+        const kimlik = (esya && typeof esya === "object" && esya.id) ? esya.id : String(esya);
+        const ad = (esya && typeof esya === "object" && esya.ad) ? esya.ad : kimlik;
+        const rezonans = (esya && typeof esya === "object" && typeof esya.rezonans === "number")
+          ? esya.rezonans : (typeof esya === "number" ? esya : 0);
+        const aciklama = (esya && typeof esya === "object" && esya.aciklama) ? esya.aciklama : "Beyaz Taş kalıntısı";
+
+        const kart = document.createElement("button");
+        kart.type = "button";
+        kart.className = "esya-kart" + (seciliEsyaId === kimlik ? " secili" : "");
+
+        const ust = document.createElement("div");
+        ust.className = "esya-kart-ust";
+        const adEl = document.createElement("span");
+        adEl.className = "e-ad";
+        adEl.textContent = ad;
+        const rezEl = document.createElement("span");
+        rezEl.className = "e-rez";
+        rezEl.textContent = `+${rezonans} Rezonans`;
+        ust.appendChild(adEl);
+        ust.appendChild(rezEl);
+
+        const idEl = document.createElement("span");
+        idEl.className = "e-id";
+        idEl.textContent = `#${kimlik}`;
+
+        const acikEl = document.createElement("span");
+        acikEl.className = "e-acik";
+        acikEl.textContent = aciklama;
+
+        kart.appendChild(ust);
+        kart.appendChild(idEl);
+        kart.appendChild(acikEl);
+
+        kart.addEventListener("click", () => {
+          seciliEsyaId = kimlik;
+          $("inpEsyaId").value = kimlik;
+          envanterCiz(oyuncu);
+          bildirimGoster(`Transfer için seçildi: ${ad} (${kimlik})`, "bilgi", false);
+        });
+        izgara.appendChild(kart);
+      }
+      kutu.appendChild(izgara);
+    }
+
+    async function olayKartlariniCiz(oyuncu) {
+      const olayKonteyner = $("olayListesi");
+      olayKonteyner.innerHTML = "";
+
+      const [dogrudanUygun, lehineUygun, rezonansVeri] = await Promise.all([
+        motor.uygunOlaylariBul(odaKod, oyuncuId),
+        motor.uygunOlaylariBul(odaKod, oyuncuId, { lehineCevir: true }),
+        motor.tasRezonansiHesapla(odaKod, oyuncuId).catch(() => ({ toplam: 0, enerji: 0, esyaToplam: 0 }))
+      ]);
+
+      const tumOlaylar = Array.isArray(sablon && sablon.olaylar) && sablon.olaylar.length
+        ? sablon.olaylar
+        : (Array.isArray(oda.evren && oda.evren.olaylar) ? oda.evren.olaylar : []);
+      const dugumOlaylari = tumOlaylar.filter((o) => !o.dugumId || o.dugumId === oyuncu.dugumId);
+
+      // Eğer şablon dışı bir olay listesi varsa uygunOlaylariBul sonuçlarını birleştir
+      const gosterilecekler = [];
+      const goruldu = new Set();
+      const ekleOlay = (o) => {
+        const key = o.id || o.ad || JSON.stringify(o);
+        if (goruldu.has(key)) return;
+        goruldu.add(key);
+        gosterilecekler.push(o);
+      };
+      dogrudanUygun.forEach(ekleOlay);
+      lehineUygun.forEach(ekleOlay);
+      dugumOlaylari.forEach(ekleOlay);
+
+      if (gosterilecekler.length === 0) {
+        const bos = document.createElement("div");
+        bos.className = "envanter-bos";
+        bos.textContent = "Bu düğümde tanımlı veya tetiklenebilir olay yok.";
+        olayKonteyner.appendChild(bos);
+        return;
+      }
+
+      const dogrudanSet = new Set(dogrudanUygun.map((o) => o.id || o.ad || JSON.stringify(o)));
+      const lehineSet = new Set(lehineUygun.map((o) => o.id || o.ad || JSON.stringify(o)));
+      const statlar = oyuncu.statlar || {};
+      const mevcutEnerji = typeof statlar.beyazTasEnerjisi === "number" ? statlar.beyazTasEnerjisi : 0;
+      const etiketler = Array.isArray(oyuncu.etiketler) ? oyuncu.etiketler : [];
+
+      for (const olay of gosterilecekler) {
+        const key = olay.id || olay.ad || JSON.stringify(olay);
+        const dogrudanHazir = dogrudanSet.has(key);
+        const lehineHazir = lehineSet.has(key);
+        const eksikEnerji = eksikStatHesapla(olay, statlar);
+
+        const kart = document.createElement("div");
+        kart.className = "olay-kart" + (!dogrudanHazir && !lehineHazir ? " kilitli" : "");
+
+        const ust = document.createElement("div");
+        const baslik = document.createElement("div");
+        baslik.className = "olay-kart-baslik";
+        baslik.textContent = olay.ad || olay.id || "Olay";
+        ust.appendChild(baslik);
+
+        // Gereksinim ipuçları
+        const kosulKutu = document.createElement("div");
+        kosulKutu.className = "olay-kosullar";
+        if (olay.statEsik && typeof olay.statEsik === "object") {
+          for (const [sAd, min] of Object.entries(olay.statEsik)) {
+            const mevcut = typeof statlar[sAd] === "number" ? statlar[sAd] : 0;
+            const hap = document.createElement("span");
+            hap.className = "kosul-hap " + (mevcut >= min ? "tamam" : "eksik");
+            hap.textContent = `${sAd} ≥ ${min} (${mevcut})`;
+            kosulKutu.appendChild(hap);
+          }
+        }
+        if (typeof olay.rezonansMin === "number") {
+          const hap = document.createElement("span");
+          hap.className = "kosul-hap " + (rezonansVeri.toplam >= olay.rezonansMin ? "tamam" : "eksik");
+          hap.textContent = `Rezonans ≥ ${olay.rezonansMin} (${rezonansVeri.toplam})`;
+          kosulKutu.appendChild(hap);
+        }
+        if (Array.isArray(olay.etiketGerekli)) {
+          for (const et of olay.etiketGerekli) {
+            const hap = document.createElement("span");
+            hap.className = "kosul-hap " + (etiketler.includes(et) ? "tamam" : "eksik");
+            hap.textContent = `Etiket: ${et}`;
+            kosulKutu.appendChild(hap);
+          }
+        }
+        if (kosulKutu.children.length > 0) ust.appendChild(kosulKutu);
+
+        // Etki önizleme rozetleri
+        const etkiKutu = document.createElement("div");
+        etkiKutu.className = "olay-etkiler";
+        if (olay.statDegisim && typeof olay.statDegisim === "object") {
+          for (const [sAd, delta] of Object.entries(olay.statDegisim)) {
+            const hap = document.createElement("span");
+            hap.className = "kosul-hap etki";
+            hap.textContent = `${sAd} ${delta >= 0 ? "+" : ""}${delta}`;
+            etkiKutu.appendChild(hap);
+          }
+        }
+        if (olay.esyaEkle) {
+          const hap = document.createElement("span");
+          hap.className = "kosul-hap etki";
+          hap.textContent = `Eşya: ${olay.esyaEkle.ad || olay.esyaEkle.id || olay.esyaEkle}`;
+          etkiKutu.appendChild(hap);
+        }
+        if (olay.dugumMutasyon) {
+          const hap = document.createElement("span");
+          hap.className = "kosul-hap etki";
+          hap.textContent = `Düğüm → ${olay.dugumMutasyon.durum}`;
+          etkiKutu.appendChild(hap);
+        }
+        if (olay.tutsakEt) {
+          const hap = document.createElement("span");
+          hap.className = "kosul-hap eksik";
+          hap.textContent = "Tutsaklık Riski";
+          etkiKutu.appendChild(hap);
+        }
+        if (etkiKutu.children.length > 0) ust.appendChild(etkiKutu);
+        kart.appendChild(ust);
+
+        // Aksiyon butonları
+        const aksiyon = document.createElement("div");
+        aksiyon.className = "olay-aksiyonlar";
+
+        const btnUygula = document.createElement("button");
+        btnUygula.type = "button";
+        btnUygula.className = dogrudanHazir ? "ana kucuk" : "kucuk";
+        btnUygula.disabled = !dogrudanHazir;
+        btnUygula.textContent = dogrudanHazir ? "Olayı Uygula" : "Koşul Eksik";
+        btnUygula.addEventListener("click", async () => {
+          try {
+            const r = await motor.olayUygula(odaKod, oyuncuId, olay, { lehineCevir: false });
+            bildirimGoster(r.mesaj || (r.uygulandi ? "Olay uygulandı." : (r.sebep || "Başarısız.")), r.uygulandi ? "basari" : "uyari");
+            await gezerGuncelle();
+          } catch (e) {
+            bildirimGoster(e.message, "hata");
+          }
+        });
+        aksiyon.appendChild(btnUygula);
+
+        if (eksikEnerji > 0) {
+          const enerjiYeterli = mevcutEnerji >= eksikEnerji && lehineHazir;
+          const btnLehine = document.createElement("button");
+          btnLehine.type = "button";
+          btnLehine.className = "altin kucuk";
+          btnLehine.disabled = !enerjiYeterli;
+          btnLehine.textContent = `Lehine Çevir (-${eksikEnerji} Enerji)`;
+          btnLehine.title = enerjiYeterli
+            ? `${eksikEnerji} Beyaz Taş Enerjisi harcayarak olayı lehine çevir`
+            : `Yetersiz Beyaz Taş Enerjisi (Gerekli: ${eksikEnerji}, Mevcut: ${mevcutEnerji})`;
+          btnLehine.addEventListener("click", async () => {
+            try {
+              const r = await motor.olayUygula(odaKod, oyuncuId, olay, { lehineCevir: true });
+              bildirimGoster(
+                (r.mesaj || (r.uygulandi ? "Olay lehine çevrildi." : "Başarısız.")) + (r.uygulandi ? ` (-${eksikEnerji} Beyaz Taş Enerjisi)` : ""),
+                r.uygulandi ? "basari" : "uyari"
+              );
+              await gezerGuncelle();
+            } catch (e) {
+              bildirimGoster(e.message, "hata");
+            }
+          });
+          aksiyon.appendChild(btnLehine);
+        }
+
+        kart.appendChild(aksiyon);
+        olayKonteyner.appendChild(kart);
+      }
+    }
+
+    function fisiltiMesajlariniCiz(kanal) {
+      const kutu = $("fisiltiMesajlar");
+      kutu.innerHTML = "";
+      const mesajlar = (kanal && Array.isArray(kanal.mesajlar)) ? kanal.mesajlar : [];
+      if (mesajlar.length === 0) {
+        kutu.textContent = "Henüz fısıltı yok.";
+        return;
+      }
+      for (const m of mesajlar) {
+        const satir = document.createElement("div");
+        satir.className = "mesaj-satir";
+        const gonderen = document.createElement("b");
+        gonderen.textContent = ((oda.oyuncular[m.gonderenId] && oda.oyuncular[m.gonderenId].ad) || m.gonderenId) + ": ";
+        satir.appendChild(gonderen);
+        satir.appendChild(document.createTextNode(m.metin || ""));
+        kutu.appendChild(satir);
+      }
+      kutu.scrollTop = kutu.scrollHeight;
+    }
+
+    async function gezerCiz(guncelOda) {
+      if (!guncelOda) return;
+      const oyuncular = Object.values(guncelOda.oyuncular || {});
       const sekmeKutu = $("oyuncuSekmeleri");
       sekmeKutu.innerHTML = "";
       for (const o of oyuncular) {
         const b = document.createElement("button");
-        b.textContent = o.ad + " (" + o.dugumId + ")";
+        b.type = "button";
+        b.textContent = `${o.ad} (${o.dugumId})${o.haritaKilidi ? " · Tutsak" : ""}`;
         if (o.id === oyuncuId) b.className = "secili";
-        b.addEventListener("click", () => { oyuncuId = o.id; gezerGuncelle(); });
+        b.addEventListener("click", () => {
+          oyuncuId = o.id;
+          seciliEsyaId = null;
+          $("inpEsyaId").value = "";
+          gezerCiz(oda);
+        });
         sekmeKutu.appendChild(b);
       }
 
-      const oyuncu = oda.oyuncular && oda.oyuncular[oyuncuId];
+      const oyuncu = guncelOda.oyuncular && guncelOda.oyuncular[oyuncuId];
       if (!oyuncu) return;
-      $("durumBilgi").textContent = `Aktif Gezgin: ${oyuncu.ad} · Konum: ${oyuncu.dugumId}${oyuncu.haritaKilidi ? " · TUTSAK" : ""}`;
+
+      const dugumler = (guncelOda.evren && guncelOda.evren.dugumler) || (sablon && sablon.dugumler) || [];
+      const durumlar = (guncelOda.evren && guncelOda.evren.dugumDurumlari) || {};
+      const mevcutDugum = dugumler.find((d) => (typeof d === "string" ? d : d.id) === oyuncu.dugumId);
+      const mevcutDugumAd = mevcutDugum ? (typeof mevcutDugum === "string" ? mevcutDugum : (mevcutDugum.ad || mevcutDugum.id)) : oyuncu.dugumId;
+
+      $("durumBilgi").textContent = `Aktif Gezgin: ${oyuncu.ad} · Konum: ${mevcutDugumAd}${oyuncu.haritaKilidi ? " · TUTSAK" : ""}`;
 
       const statKutu = $("statBilgi");
       statKutu.innerHTML = "";
       for (const [k, v] of Object.entries(oyuncu.statlar || {})) {
         const hap = document.createElement("span");
-        hap.className = "stat-hap";
+        hap.className = "stat-hap" + (k === "beyazTasEnerjisi" ? " enerji" : "");
         hap.textContent = `${k}: ${v}`;
         statKutu.appendChild(hap);
       }
 
-      const dugumler = (oda.evren && oda.evren.dugumler) || (sablon && sablon.dugumler) || [];
-      const durumlar = (oda.evren && oda.evren.dugumDurumlari) || {};
+      const komsuKisitli = !!(guncelOda.evren && guncelOda.evren.komsuKisitli);
+      $("haritaKuralBilgi").textContent = komsuKisitli
+        ? "Bağlantı kısıtı aktif: yalnızca kesikli halkalı komşu düğümlere ilerlenebilir."
+        : "Düğüm üstündeki rozetler o an oradaki gezginleri gösterir.";
+
+      // 1. İnteraktif SVG Harita Ağı
+      svgHaritaCiz($("svgHaritaKutu"), {
+        dugumler,
+        durumlar,
+        oyuncular,
+        aktifOyuncu: oyuncu,
+        komsuKisitli,
+        onDugumSec: dugumeIlerle
+      });
+
+      // Kompakt düğüm kartları (ek erişilebilirlik & iz bilgisi)
       const konteyner = $("dugumButonlari");
       konteyner.innerHTML = "";
       for (const d of dugumler) {
         const id = typeof d === "string" ? d : d.id;
         const ad = typeof d === "string" ? d : (d.ad || d.id);
-        const durum = (durumlar[id] && durumlar[id].durum) || "sakin";
+        const kayit = durumlar[id] || {};
+        const durum = kayit.durum || "sakin";
         const buradakiler = oyuncular.filter((o) => o.dugumId === id).map((o) => o.ad).join(", ");
+        const komsuEngelli = komsuKisitli && id !== oyuncu.dugumId && !motor.komsuDugumlerMi(guncelOda.evren, oyuncu.dugumId, id);
         const btn = document.createElement("button");
-        btn.className = "dugum-kart" + (id === oyuncu.dugumId ? " aktif" : "");
-        btn.disabled = (id === oyuncu.dugumId);
-        btn.innerHTML = `<span class="baslik">${ad}</span><span class="etiket">Durum: ${durum}${buradakiler ? " · " + buradakiler : ""}</span>`;
-        btn.addEventListener("click", async () => {
-          try { await motor.oyuncuKonumGuncelle(odaKod, oyuncuId, id); await gezerGuncelle(); }
-          catch (e) { alert(e.message); }
-        });
+        btn.type = "button";
+        btn.className = `dugum-kart durum-${durum}` + (id === oyuncu.dugumId ? " aktif" : "");
+        btn.disabled = (id === oyuncu.dugumId || !!oyuncu.haritaKilidi || komsuEngelli);
+
+        const baslikEl = document.createElement("span");
+        baslikEl.className = "baslik";
+        baslikEl.textContent = ad;
+        const etiketEl = document.createElement("span");
+        etiketEl.className = "etiket";
+        etiketEl.textContent = `Durum: ${durum}${komsuEngelli ? " · Bağlantı yok" : ""}${buradakiler ? " · " + buradakiler : ""}`;
+        btn.appendChild(baslikEl);
+        btn.appendChild(etiketEl);
+
+        btn.addEventListener("click", () => dugumeIlerle(id));
         konteyner.appendChild(btn);
       }
 
-      if (oyuncu.haritaKilidi) { $("tutsakBilgi").textContent = "Esir düşüldü; hareket kilitli."; $("btnKac").classList.remove("gizli"); }
-      else { $("tutsakBilgi").textContent = "Özgür — haritada serbestçe ilerleyebilir."; $("btnKac").classList.add("gizli"); }
-
-      const uygun = await motor.uygunOlaylariBul(odaKod, oyuncuId);
-      const olayKonteyner = $("olayListesi");
-      olayKonteyner.innerHTML = "";
-      if (uygun.length === 0) olayKonteyner.textContent = "Bu düğümde tetiklenebilir olay yok.";
-      else for (const olay of uygun) {
-        const btn = document.createElement("button");
-        btn.textContent = olay.ad || olay.id || "Olay";
-        btn.addEventListener("click", async () => {
-          try {
-            const r = await motor.olayUygula(odaKod, oyuncuId, olay, { lehineCevir: $("chkLehine").checked });
-            alert(r.mesaj || (r.uygulandi ? "Uygulandı" : "Başarısız"));
-            await gezerGuncelle();
-          } catch (e) { alert(e.message); }
-        });
-        olayKonteyner.appendChild(btn);
+      if (oyuncu.haritaKilidi) {
+        $("tutsakBilgi").textContent = "Esir düşüldü; hareket kilitli. Kurtulmak için Güçlenerek Kaç hamlesini kullan.";
+        $("btnKac").classList.remove("gizli");
+      } else {
+        $("tutsakBilgi").textContent = "Özgür — haritada serbestçe ilerleyebilir.";
+        $("btnKac").classList.add("gizli");
       }
 
+      // 2. Olay Kartları
+      await olayKartlariniCiz(oyuncu);
+
+      // 5. Görsel Envanter
+      envanterCiz(oyuncu);
+
+      // Aynı düğümdeki oyuncular (mevcut seçimi mümkünse koru)
       const ayni = await motor.ayniDugumdekiOyuncular(odaKod, oyuncu.dugumId, oyuncuId);
       const sel = $("selEsyaHedef");
+      const oncekiHedef = sel.value;
       sel.innerHTML = "";
       for (const o of ayni) {
         const opt = document.createElement("option");
@@ -315,38 +1152,314 @@
         opt.textContent = o.ad;
         sel.appendChild(opt);
       }
-      $("fisiltiBilgi").textContent = ayni.length ? `Aynı düğümde ${ayni.length} gezgin var.` : "Aynı düğümde başka gezgin yok.";
+      if (oncekiHedef && ayni.some((o) => o.id === oncekiHedef)) {
+        sel.value = oncekiHedef;
+      }
+      $("fisiltiBilgi").textContent = ayni.length
+        ? `Aynı düğümde ${ayni.length} gezgin var: ${ayni.map((o) => o.ad).join(", ")}.`
+        : "Aynı düğümde başka gezgin yok.";
+
+      // Açık fısıltı kanalı varsa mesajlarını canlı güncelle
+      const acikKanalId = $("fisiltiKanalAlani").dataset.kanalId || oyuncu.fisiltiKanaliId;
+      if (acikKanalId && guncelOda.fisiltiKanallari && guncelOda.fisiltiKanallari[acikKanalId]) {
+        const kanal = guncelOda.fisiltiKanallari[acikKanalId];
+        if (kanal.acik !== false && Array.isArray(kanal.oyuncular) && kanal.oyuncular.includes(oyuncuId)) {
+          $("fisiltiKanalAlani").classList.remove("gizli");
+          $("fisiltiKanalAlani").dataset.kanalId = acikKanalId;
+          fisiltiMesajlariniCiz(kanal);
+        }
+      }
+    }
+
+    function svgMetinKacis(deger) {
+      return String(deger ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+    }
+
+    function sertifikaSvgOlustur(ani, siralama) {
+      const baslik = svgMetinKacis(ani.sablonAdi || "Mühürlü Macera");
+      const meta = svgMetinKacis(`Oda: ${ani.kod} · Başlangıç: ${tarihMetni(ani.olusturmaZamani)} · Mühür: ${tarihMetni(ani.muhurlemeZamani)}`);
+      const satirlar = (Array.isArray(siralama) ? siralama : []).slice(0, 6);
+      const dugumler = ((ani.evren && ani.evren.dugumler) || []).slice(0, 6);
+      const durumlar = (ani.evren && ani.evren.dugumDurumlari) || {};
+
+      const yukseklik = Math.max(520, 260 + satirlar.length * 42 + dugumler.length * 36);
+      let y = 175;
+      const siralamaSvg = satirlar.map((k, idx) => {
+        const py = y;
+        y += 40;
+        const vurgulu = idx === 0;
+        return `<g>
+          <rect x="64" y="${py}" width="672" height="32" rx="8" fill="${vurgulu ? "#F7F0DE" : "#FFFFFF"}" stroke="${vurgulu ? "#9A742B" : "#D3E0EA"}"/>
+          <text x="84" y="${py + 21}" font-family="DM Mono, monospace" font-size="13" font-weight="700" fill="${vurgulu ? "#9A742B" : "#3A7CA5"}">#${idx + 1}</text>
+          <text x="122" y="${py + 21}" font-family="Karla, sans-serif" font-size="14" font-weight="600" fill="#16324A">${svgMetinKacis(k.ad)}</text>
+          <text x="716" y="${py + 21}" text-anchor="end" font-family="DM Mono, monospace" font-size="14" font-weight="700" fill="#3A7CA5">${svgMetinKacis(k.puan)} Uyum</text>
+        </g>`;
+      }).join("");
+
+      const izBaslangicY = y + 34;
+      let iy = izBaslangicY + 24;
+      const izlerSvg = dugumler.map((d) => {
+        const id = typeof d === "string" ? d : d.id;
+        const ad = typeof d === "string" ? d : (d.ad || d.id);
+        const kayit = durumlar[id] || { durum: "sakin", izler: [] };
+        const ilkIz = Array.isArray(kayit.izler) && kayit.izler.length
+          ? String(kayit.izler[kayit.izler.length - 1]).slice(0, 58)
+          : "Kayıtlı özel iz yok";
+        const py = iy;
+        iy += 32;
+        return `<g>
+          <text x="72" y="${py}" font-family="Karla, sans-serif" font-size="13" font-weight="600" fill="#16324A">${svgMetinKacis(ad)} (${svgMetinKacis(kayit.durum || "sakin")})</text>
+          <text x="728" y="${py}" text-anchor="end" font-family="Karla, sans-serif" font-size="12" fill="#4A657D">${svgMetinKacis(ilkIz)}</text>
+        </g>`;
+      }).join("");
+
+      return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="${yukseklik}" viewBox="0 0 800 ${yukseklik}">
+  <rect width="800" height="${yukseklik}" fill="#F4F9FD"/>
+  <rect x="24" y="24" width="752" height="${yukseklik - 48}" rx="16" fill="#FFFFFF" stroke="#9A742B" stroke-width="3"/>
+  <rect x="32" y="32" width="736" height="${yukseklik - 64}" rx="12" fill="none" stroke="#9A742B" stroke-width="1" stroke-dasharray="6 4"/>
+  <text x="400" y="68" text-anchor="middle" font-family="DM Mono, monospace" font-size="12" letter-spacing="2" fill="#9A742B">TENTIFOR ARŞİVİ · MÜHÜRLÜ ANI SERTİFİKASI</text>
+  <text x="400" y="104" text-anchor="middle" font-family="Bodoni Moda, Georgia, serif" font-size="26" font-weight="600" fill="#16324A">${baslik}</text>
+  <text x="400" y="130" text-anchor="middle" font-family="DM Mono, monospace" font-size="11.5" fill="#4A657D">${meta}</text>
+  <line x1="64" y1="146" x2="736" y2="146" stroke="#D3E0EA" stroke-width="1"/>
+  <text x="64" y="166" font-family="Bodoni Moda, Georgia, serif" font-size="16" fill="#4A657D">Uyum Puanı Sıralaması</text>
+  ${siralamaSvg}
+  <text x="64" y="${izBaslangicY}" font-family="Bodoni Moda, Georgia, serif" font-size="16" fill="#4A657D">Gezilen Düğümler ve Bırakılan İzler</text>
+  ${izlerSvg}
+  <text x="400" y="${yukseklik - 44}" text-anchor="middle" font-family="DM Mono, monospace" font-size="11" fill="#4A657D">tentifor.com/macera/?kod=${svgMetinKacis(ani.kod)}</text>
+</svg>`;
     }
 
     async function aniGoster() {
       $("gezerPaneli").classList.add("gizli");
       $("aniPaneli").classList.remove("gizli");
       const ani = await motor.aniOku(odaKod);
-      goster("aniIcerik", ani);
       const siralama = await motor.uyumSiralamasi(odaKod);
+      sonAniVeri = ani;
+      sonSiralamaVeri = siralama;
+
+      goster("aniIcerik", ani);
       goster("uyumSiralamasi", siralama);
+
+      $("sertifikaBaslik").textContent = ani.sablonAdi || "Mühürlü Macera";
+      $("sertifikaMeta").textContent = `Oda Kodu: ${ani.kod} · Başlangıç: ${tarihMetni(ani.olusturmaZamani)} · Mühürlenme: ${tarihMetni(ani.muhurlemeZamani)}`;
+
+      const siralamaKutu = $("uyumSiralamaKartlar");
+      siralamaKutu.innerHTML = "";
+      if (siralama.length === 0) {
+        siralamaKutu.textContent = "Uyum puanı kaydı bulunamadı.";
+      } else {
+        siralama.forEach((kayit, idx) => {
+          const satir = document.createElement("div");
+          satir.className = "siralama-satir" + (idx === 0 ? " birinci" : "");
+          const sol = document.createElement("div");
+          sol.className = "siralama-sol";
+          const no = document.createElement("span");
+          no.className = "siralama-no";
+          no.textContent = `#${idx + 1}`;
+
+          const oyuncuVeri = ani.oyuncular && ani.oyuncular[kayit.oyuncuId];
+          const adWrap = document.createElement("div");
+          const adEl = document.createElement("div");
+          adEl.style.fontWeight = "600";
+          adEl.textContent = kayit.ad;
+          const ozetEl = document.createElement("div");
+          ozetEl.style.fontSize = "12px";
+          ozetEl.style.color = "var(--y2)";
+          if (oyuncuVeri && oyuncuVeri.statlar) {
+            const st = oyuncuVeri.statlar;
+            ozetEl.textContent = `Can: ${st.can ?? 0} · Odak: ${st.odak ?? 0} · Yankı: ${st.yanki ?? 0} · Enerji: ${st.beyazTasEnerjisi ?? 0}`;
+          }
+          adWrap.appendChild(adEl);
+          adWrap.appendChild(ozetEl);
+          sol.appendChild(no);
+          sol.appendChild(adWrap);
+
+          const puan = document.createElement("span");
+          puan.className = "siralama-puan";
+          puan.textContent = `${kayit.puan} Uyum`;
+
+          satir.appendChild(sol);
+          satir.appendChild(puan);
+          siralamaKutu.appendChild(satir);
+        });
+      }
+
+      const izKutu = $("aniDugumIzler");
+      izKutu.innerHTML = "";
+      const dugumler = (ani.evren && ani.evren.dugumler) || [];
+      const durumlar = (ani.evren && ani.evren.dugumDurumlari) || {};
+      const tumOyuncular = Object.values(ani.oyuncular || {});
+      for (const d of dugumler) {
+        const id = typeof d === "string" ? d : d.id;
+        const ad = typeof d === "string" ? d : (d.ad || d.id);
+        const kayit = durumlar[id] || { durum: "sakin", izler: [] };
+        const sonOyuncular = tumOyuncular.filter((o) => o.dugumId === id).map((o) => o.ad);
+
+        const kart = document.createElement("div");
+        kart.className = "iz-kart";
+        const ust = document.createElement("div");
+        ust.className = "iz-kart-ust";
+        const bas = document.createElement("strong");
+        bas.textContent = ad;
+        const drm = document.createElement("span");
+        drm.className = "kosul-hap " + (kayit.durum === "sakin" ? "tamam" : "eksik");
+        drm.textContent = kayit.durum || "sakin";
+        ust.appendChild(bas);
+        ust.appendChild(drm);
+        kart.appendChild(ust);
+
+        if (sonOyuncular.length > 0) {
+          const kon = document.createElement("div");
+          kon.style.fontSize = "12px";
+          kon.style.color = "var(--v)";
+          kon.textContent = `Son konum: ${sonOyuncular.join(", ")}`;
+          kart.appendChild(kon);
+        }
+
+        const izler = Array.isArray(kayit.izler) ? kayit.izler : [];
+        if (izler.length > 0) {
+          const ul = document.createElement("ul");
+          ul.className = "iz-liste";
+          for (const iz of izler) {
+            const li = document.createElement("li");
+            li.textContent = typeof iz === "string" ? iz : JSON.stringify(iz);
+            ul.appendChild(li);
+          }
+          kart.appendChild(ul);
+        } else {
+          const bosIz = document.createElement("div");
+          bosIz.style.fontSize = "12px";
+          bosIz.style.color = "var(--y2)";
+          bosIz.style.marginTop = "4px";
+          bosIz.textContent = "Kayıtlı özel iz yok.";
+          kart.appendChild(bosIz);
+        }
+        izKutu.appendChild(kart);
+      }
     }
 
+    // ---- 4. Hazır Tentiforverse Senaryoları Kurulumu ----
+    function senaryoUygula(senaryoId) {
+      const s = senaryoBul(senaryoId);
+      if (!s) {
+        seciliSenaryoDugumMeta = null;
+        return;
+      }
+      $("selHazirSenaryo").value = s.id;
+      $("yAd").value = s.ad;
+      $("yAciklama").value = s.aciklama;
+      $("yBaslangic").value = s.baslangicDugumuId;
+      $("yDugumler").value = dugumMetniUret(s.dugumler);
+      $("yOyuncular").value = s.oyuncular.join(", ");
+      $("yMaxCan").value = String(s.maksimumCan);
+      $("yStatlar").value = JSON.stringify(s.baslangicStatlari);
+      $("yOpsiyonel").value = s.acikOpsiyonelStatlar.join(",");
+      $("yOlaylar").value = JSON.stringify(s.olaylar, null, 2);
+      seciliSenaryoDugumMeta = Object.fromEntries(s.dugumler.map((d) => [d.id, d]));
+      $("senaryoOzetBilgi").textContent = `Yüklendi: ${s.ad} — ${s.dugumler.length} düğüm, ${s.olaylar.length} kanon olay.`;
+
+      document.querySelectorAll(".senaryo-kart").forEach((el) => {
+        el.classList.toggle("secili", el.dataset.senaryoId === s.id);
+      });
+      bildirimGoster(`Hazır senaryo dolduruldu: ${s.ad}`, "basari", false);
+    }
+
+    function hazirSenaryolariBaslat() {
+      const sel = $("selHazirSenaryo");
+      const kartlar = $("hazirSenaryoKartlar");
+      for (const s of HAZIR_SENARYOLAR) {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = `${s.ad} (${s.etiket})`;
+        sel.appendChild(opt);
+
+        const kart = document.createElement("button");
+        kart.type = "button";
+        kart.className = "senaryo-kart";
+        kart.dataset.senaryoId = s.id;
+        const adEl = document.createElement("span");
+        adEl.className = "s-ad";
+        adEl.textContent = s.ad;
+        const etEl = document.createElement("span");
+        etEl.className = "s-etiket";
+        etEl.textContent = s.etiket;
+        kart.appendChild(adEl);
+        kart.appendChild(etEl);
+        kart.addEventListener("click", () => senaryoUygula(s.id));
+        kartlar.appendChild(kart);
+      }
+
+      sel.addEventListener("change", () => {
+        if (sel.value) senaryoUygula(sel.value);
+      });
+    }
+
+    // ---- Olay Dinleyicileri (Tamamı addEventListener, sıfır inline onclick) ----
     $("btnKodKatil").addEventListener("click", () => {
       const k = $("inpKodGir").value.trim().toUpperCase();
       if (k.length === 6) {
         window.history.replaceState(null, "", "?kod=" + k);
         odaYukle(k);
+      } else {
+        bildirimGoster("Lütfen 6 haneli geçerli bir oda kodu gir.", "uyari", false);
       }
     });
 
-    $("btnYenile").addEventListener("click", () => gezerGuncelle());
+    $("btnKodKopyala").addEventListener("click", async () => {
+      if (!odaKod) return;
+      const baglanti = `${window.location.origin}${window.location.pathname}?kod=${odaKod}`;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(baglanti);
+        } else {
+          const gecici = document.createElement("textarea");
+          gecici.value = baglanti;
+          gecici.style.position = "fixed";
+          gecici.style.opacity = "0";
+          document.body.appendChild(gecici);
+          gecici.select();
+          document.execCommand("copy");
+          gecici.remove();
+        }
+        bildirimGoster(`Oda bağlantısı panoya kopyalandı: ?kod=${odaKod}`, "basari");
+      } catch {
+        bildirimGoster(`Bağlantı kopyalanamadı. Manuel kopyala: ${baglanti}`, "uyari");
+      }
+    });
+
+    $("btnYenile").addEventListener("click", async () => {
+      await gezerGuncelle();
+      bildirimGoster("Oturum verileri güncellendi.", "bilgi", false);
+    });
+
+    $("btnGunlukTemizle").addEventListener("click", () => {
+      $("gunlukListe").innerHTML = "";
+      gunlukEkle("Günlük akışı temizlendi.", "bilgi");
+    });
 
     $("btnYazarOlustur").addEventListener("click", async () => {
       $("ySonuc").textContent = "Oda kuruluyor...";
       try {
-        const dugumler = $("yDugumler").value.split(",").map((s) => {
+        const dugumler = $("yDugumler").value.split(",").map((s) => s.trim()).filter(Boolean).map((s) => {
           const [id, ad] = s.split(":").map((x) => x.trim());
-          return { id, ad: ad || id, baslangicDurumu: "sakin" };
+          const meta = seciliSenaryoDugumMeta && seciliSenaryoDugumMeta[id];
+          return {
+            id,
+            ad: ad || (meta && meta.ad) || id,
+            aciklama: (meta && meta.aciklama) || "",
+            baslangicDurumu: (meta && meta.baslangicDurumu) || "sakin",
+            ...(meta && Array.isArray(meta.baglantilar) ? { baglantilar: meta.baglantilar } : {})
+          };
         });
         const statlar = JSON.parse($("yStatlar").value);
         const olaylar = JSON.parse($("yOlaylar").value || "[]");
-        const sablon = await motor.sablonOlustur({
+        const yeniSablon = await motor.sablonOlustur({
           ad: $("yAd").value,
           aciklama: $("yAciklama").value,
           dugumler,
@@ -354,73 +1467,132 @@
           baslangicStatlari: statlar,
           acikOpsiyonelStatlar: $("yOpsiyonel").value.split(",").map((s) => s.trim()).filter(Boolean),
           maksimumCan: Number($("yMaxCan").value) || 10,
+          komsuKisitli: $("yKomsuKisitli").checked,
           olaylar
         });
         const oyuncuAdlari = $("yOyuncular").value.split(",").map((s) => s.trim()).filter(Boolean);
-        const oda = await motor.odaKur(sablon.id, { oyuncular: oyuncuAdlari.map((ad) => ({ ad })) });
-        odaKod = oda.kod;
-        oyuncuId = Object.keys(oda.oyuncular)[0];
-        window.history.replaceState(null, "", "?kod=" + oda.kod);
+        const yeniOda = await motor.odaKur(yeniSablon.id, { oyuncular: oyuncuAdlari.map((ad) => ({ ad })) });
+        odaKod = yeniOda.kod;
+        oyuncuId = Object.keys(yeniOda.oyuncular)[0];
+        window.history.replaceState(null, "", "?kod=" + yeniOda.kod);
         $("ySonuc").textContent = "";
-        await odaYukle(oda.kod);
+        bildirimGoster(`Yeni oda kuruldu: ${yeniOda.kod} (${yeniSablon.ad})`, "basari");
+        await odaYukle(yeniOda.kod);
       } catch (e) {
         $("ySonuc").textContent = "Hata: " + e.message;
+        bildirimGoster("Oda kurulamadı: " + e.message, "hata");
       }
     });
 
     $("btnRezonans").addEventListener("click", async () => {
       try {
         const r = await motor.tasRezonansiHesapla(odaKod, oyuncuId);
-        $("rezonansBilgi").textContent = `Toplam Taş Rezonansı: ${r.toplam} (Enerji: ${r.enerji}, Eşya Katkısı: ${r.esyaKatkisi})`;
-      } catch (e) { alert(e.message); }
+        const esyaKatkisi = typeof r.esyaToplam === "number" ? r.esyaToplam : (r.esyaKatkisi || 0);
+        const metin = `Toplam Taş Rezonansı: ${r.toplam} (Enerji: ${r.enerji}, Eşya Katkısı: ${esyaKatkisi})`;
+        $("rezonansBilgi").textContent = metin;
+        bildirimGoster(metin, "bilgi");
+      } catch (e) {
+        bildirimGoster(e.message, "hata");
+      }
     });
 
     $("btnKac").addEventListener("click", async () => {
       try {
         await motor.oyuncuStatArttir(odaKod, oyuncuId, "guc", 3);
         await motor.oyuncuTutsakKaldir(odaKod, oyuncuId);
+        bildirimGoster("Tutsaklıktan kurtuldun! (+3 Güç)", "basari");
         await gezerGuncelle();
-      } catch (e) { alert(e.message); }
+      } catch (e) {
+        bildirimGoster(e.message, "hata");
+      }
     });
 
     $("btnEsyaTransfer").addEventListener("click", async () => {
       const hedef = $("selEsyaHedef").value;
       const esyaId = $("inpEsyaId").value.trim();
-      if (!hedef || !esyaId) { alert("Hedef gezgin ve eşya kimliği gerekli."); return; }
-      try { await motor.esyaTransfer(odaKod, oyuncuId, hedef, esyaId); alert("Transfer tamamlandı."); await gezerGuncelle(); }
-      catch (e) { alert(e.message); }
+      if (!hedef || !esyaId) {
+        bildirimGoster("Hedef gezgin ve eşya kimliği gerekli.", "uyari");
+        return;
+      }
+      try {
+        await motor.esyaTransfer(odaKod, oyuncuId, hedef, esyaId);
+        seciliEsyaId = null;
+        $("inpEsyaId").value = "";
+        bildirimGoster(`Eşya transfer edildi: ${esyaId}`, "basari");
+        await gezerGuncelle();
+      } catch (e) {
+        bildirimGoster(e.message, "hata");
+      }
     });
 
     $("btnFisiltiAc").addEventListener("click", async () => {
       const hedef = $("selEsyaHedef").value;
-      if (!hedef) { alert("Aynı düğümde hedef gezgin seç."); return; }
+      if (!hedef) {
+        bildirimGoster("Aynı düğümde hedef gezgin seç.", "uyari");
+        return;
+      }
       try {
         const id = await motor.fisiltiKanaliAc(odaKod, oyuncuId, hedef);
         $("fisiltiKanalAlani").classList.remove("gizli");
         $("fisiltiKanalAlani").dataset.kanalId = id;
         const kanal = await motor.fisiltiKanaliGetir(odaKod, id);
-        const kutu = $("fisiltiMesajlar");
-        kutu.innerHTML = (kanal.mesajlar || []).map((m) => `<div class="mesaj-satir"><b>${(oda.oyuncular[m.gonderenId]?.ad) || m.gonderenId}:</b> ${m.metin}</div>`).join("") || "Henüz fısıltı yok.";
-      } catch (e) { alert(e.message); }
+        fisiltiMesajlariniCiz(kanal);
+        bildirimGoster("Fısıltı kanalı açıldı.", "basari");
+      } catch (e) {
+        bildirimGoster(e.message, "hata");
+      }
     });
 
     $("btnFisiltiMesaj").addEventListener("click", async () => {
       const kanalId = $("fisiltiKanalAlani").dataset.kanalId;
       const metin = $("inpFisiltiMesaj").value.trim();
-      if (!metin) return;
+      if (!metin || !kanalId) return;
       try {
         await motor.fisiltiMesajiEkle(odaKod, kanalId, oyuncuId, metin);
         $("inpFisiltiMesaj").value = "";
         const kanal = await motor.fisiltiKanaliGetir(odaKod, kanalId);
-        $("fisiltiMesajlar").innerHTML = (kanal.mesajlar || []).map((m) => `<div class="mesaj-satir"><b>${(oda.oyuncular[m.gonderenId]?.ad) || m.gonderenId}:</b> ${m.metin}</div>`).join("");
-      } catch (e) { alert(e.message); }
+        fisiltiMesajlariniCiz(kanal);
+        gunlukEkle("Fısıltı mesajı gönderildi.", "bilgi");
+      } catch (e) {
+        bildirimGoster(e.message, "hata");
+      }
     });
 
     $("btnMuhurle").addEventListener("click", async () => {
-      try { await motor.odayiMuhurle(odaKod); await aniGoster(); }
-      catch (e) { alert(e.message); }
+      try {
+        await motor.odayiMuhurle(odaKod);
+        pollingDurdur();
+        bildirimGoster("Oda mühürlendi! Anı Sertifikası oluşturuldu.", "basari");
+        await aniGoster();
+      } catch (e) {
+        bildirimGoster(e.message, "hata");
+      }
     });
 
+    $("btnSertifikaSvg").addEventListener("click", () => {
+      if (!sonAniVeri) return;
+      try {
+        const svgIcerik = sertifikaSvgOlustur(sonAniVeri, sonSiralamaVeri);
+        const blob = new Blob([svgIcerik], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `tentifor-ani-${sonAniVeri.kod || "sertifika"}.svg`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        bildirimGoster(`Anı Sertifikası indirildi: tentifor-ani-${sonAniVeri.kod}.svg`, "basari", false);
+      } catch (e) {
+        bildirimGoster("Sertifika indirilemedi: " + e.message, "hata", false);
+      }
+    });
+
+    $("btnSertifikaYazdir").addEventListener("click", () => {
+      window.print();
+    });
+
+    hazirSenaryolariBaslat();
     const ilkKod = kodOkuUrl();
     if (ilkKod) odaYukle(ilkKod);
   </script>

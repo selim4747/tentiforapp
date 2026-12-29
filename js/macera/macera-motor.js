@@ -25,13 +25,15 @@ export class MaceraMotoru {
         id: d.id,
         ad: d.ad || d.id,
         aciklama: d.aciklama || "",
-        baslangicDurumu: d.baslangicDurumu || "sakin"
+        baslangicDurumu: d.baslangicDurumu || "sakin",
+        ...(Array.isArray(d.baglantilar) ? { baglantilar: [...d.baglantilar] } : {})
       })),
       dugumIndex: Object.fromEntries(dugumler.map((d) => [d.id, d])),
       baslangicDugumuId,
       baslangicStatlari: secenekler.baslangicStatlari || { can: 5, guc: 1, bilgi: 1, beyazTasEnerjisi: 0 },
       acikOpsiyonelStatlar: Array.isArray(secenekler.acikOpsiyonelStatlar) ? secenekler.acikOpsiyonelStatlar : [],
       maksimumCan: typeof secenekler.maksimumCan === "number" ? secenekler.maksimumCan : 10,
+      komsuKisitli: !!secenekler.komsuKisitli,
       olaylar: Array.isArray(secenekler.olaylar) ? secenekler.olaylar : [],
       olusturmaZamani: new Date().toISOString()
     };
@@ -74,6 +76,27 @@ export class MaceraMotoru {
     return this.depo.oyuncuGetir(odaKod, oyuncuId);
   }
 
+  komsuDugumlerMi(evren, kaynakId, hedefId) {
+    if (!kaynakId || !hedefId || kaynakId === hedefId) return true;
+    const dugumler = Array.isArray(evren && evren.dugumler) ? evren.dugumler : [];
+    const acikBaglantiVar = dugumler.some((d) => d && Array.isArray(d.baglantilar) && d.baglantilar.length > 0);
+    if (acikBaglantiVar) {
+      const kaynak = dugumler.find((d) => d && d.id === kaynakId);
+      const hedef = dugumler.find((d) => d && d.id === hedefId);
+      const aToB = !!(kaynak && Array.isArray(kaynak.baglantilar) && kaynak.baglantilar.includes(hedefId));
+      const bToA = !!(hedef && Array.isArray(hedef.baglantilar) && hedef.baglantilar.includes(kaynakId));
+      return aToB || bToA;
+    }
+    const idxA = dugumler.findIndex((d) => (typeof d === "string" ? d : d.id) === kaynakId);
+    const idxB = dugumler.findIndex((d) => (typeof d === "string" ? d : d.id) === hedefId);
+    if (idxA < 0 || idxB < 0) return false;
+    if (Math.abs(idxA - idxB) === 1) return true;
+    if (dugumler.length >= 4 && ((idxA === 0 && idxB === dugumler.length - 1) || (idxB === 0 && idxA === dugumler.length - 1))) {
+      return true;
+    }
+    return false;
+  }
+
   async oyuncuKonumGuncelle(odaKod, oyuncuId, dugumId) {
     const oda = await this.depo.odaGetir(odaKod);
     if (!oda) throw new MaceraHata(`Oda bulunamadı: ${odaKod}`);
@@ -87,6 +110,11 @@ export class MaceraMotoru {
       throw new MaceraHata("Oyuncu tutsak; hareket reddedildi.");
     }
     const eskiDugumId = oyuncu.dugumId;
+    if (oda.evren && oda.evren.komsuKisitli && eskiDugumId && eskiDugumId !== dugumId) {
+      if (!this.komsuDugumlerMi(oda.evren, eskiDugumId, dugumId)) {
+        throw new MaceraHata("Bu düğüme doğrudan bağlantı yok; yalnızca komşu düğümlere ilerlenebilir.");
+      }
+    }
     const sonuc = await this.depo.oyuncuKonumGuncelle(odaKod, oyuncuId, dugumId);
 
     if (eskiDugumId !== dugumId) {
@@ -307,14 +335,14 @@ export class MaceraMotoru {
     return sonuc;
   }
 
-  async uygunOlaylariBul(odaKod, oyuncuId) {
+  async uygunOlaylariBul(odaKod, oyuncuId, secenekler = {}) {
     const oda = await this.depo.odaGetir(odaKod);
     if (!oda) return [];
     const sablon = await this.depo.sablonGetir(oda.sablonId);
     const olaylar = Array.isArray(sablon && sablon.olaylar) ? sablon.olaylar : (Array.isArray(oda.evren && oda.evren.olaylar) ? oda.evren.olaylar : []);
     const sonuc = [];
     for (const olay of olaylar) {
-      if (await this.olayTetiklenebilirMi(odaKod, oyuncuId, olay)) sonuc.push(olay);
+      if (await this.olayTetiklenebilirMi(odaKod, oyuncuId, olay, secenekler)) sonuc.push(olay);
     }
     return sonuc;
   }
