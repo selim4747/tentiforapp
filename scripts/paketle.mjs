@@ -387,6 +387,7 @@ const POST_PAKET_SCRIPTS = [
   "js/engine/kesif-kisisellestirme.js",
   "js/engine/evren-kurucu-calisma-alani.js",
   "js/engine/evren-gorsel-varlik.js",
+  "js/engine/evren-harita-coklu.js",
   "js/engine/evren-harita-zaman-cizelgesi.js",
   "js/engine/takip-akisi-topluluk.js",
   "js/engine/kisisel-arsiv-araclari.js",
@@ -511,6 +512,7 @@ const paket2Path = path.join(ROOT_DIR, 'js/paket-2.js');
 let paket2 = fs.readFileSync(paket2Path, 'utf8');
 const evrenSourceNow = fs.readFileSync(path.join(ROOT_DIR, 'js/engine/44-evrenler.js'), 'utf8');
 paket2 = syncNamedFunction(paket2, evrenSourceNow, 'function evrendeMi(e,n)', 'evrendeMi');
+paket2 = syncNamedFunction(paket2, evrenSourceNow, 'function evrenSayfaVerisi()', 'evrenSayfaVerisi');
 paket2 = syncNamedFunction(paket2, evrenSourceNow, 'function kanonEvrenIcerigi(e)', 'kanonEvrenIcerigi');
 paket2 = syncNamedFunction(paket2, evrenSourceNow, 'function e99EpostaHtml(e)', 'e99EpostaHtml');
 paket2 = syncNamedFunction(paket2, evrenSourceNow, 'function evrenBilgiIcerik(e)', 'evrenBilgiIcerik');
@@ -539,6 +541,8 @@ fs.writeFileSync(paket2Path, paket2, 'utf8');
 
 const paket3Path = path.join(ROOT_DIR, 'js/paket-3.js');
 let paket3 = fs.readFileSync(paket3Path, 'utf8');
+const veriDenetimSource = fs.readFileSync(path.join(ROOT_DIR, 'js/admin/61-veri-denetim.js'), 'utf8');
+paket3 = syncNamedFunction(paket3, veriDenetimSource, 'function veriDenetle(t)', 'veriDenetle');
 const siraSource = fs.readFileSync(path.join(ROOT_DIR, 'js/arsiv/62-ilk-deneyim.js'), 'utf8');
 if (!paket3.includes('function siraYolu(e)')) {
   const siraYoluRange = functionRange(siraSource, 'function siraYolu(e)', 'siraYolu source');
