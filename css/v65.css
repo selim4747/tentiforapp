@@ -670,5 +670,104 @@ main > #oyunGrupSekme {
   box-sizing: border-box;
 }
 
+/* PR B: Tam ekran harita üstünde #turIpucu engelleyici olmasın ve lejant + düğmesine binmesin */
+#haritaTam {
+  z-index: 140;
+}
+html:has(#haritaTam:not([hidden])) #turIpucu {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+@media (max-width: 720px) {
+  #haritaTam .ht-lejant {
+    max-width: calc(100vw - 74px);
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+  #haritaTam .ht-lejant::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* PR B: Yeni içerik eklendi çubuğu üst barı kapatmasın, mobilde daralmasın */
+.guncelleme-cubugu {
+  top: auto;
+  bottom: calc(var(--alt-h, 0px) + 16px + env(safe-area-inset-bottom, 0px));
+  left: 16px;
+  right: auto;
+  transform: none;
+  width: min(420px, calc(100vw - 32px));
+  flex-wrap: wrap;
+}
+
+/* PR B: Yeni bölüm haberi ve hesap hatırlatma masaüstünde #gezinme üstüne binmesin, ✕ başlıkla çakışmasın */
+@media (min-width: 760px) {
+  .hesap-hatirlat.tf-serit,
+  .tf-davet-kutu.tf-serit {
+    top: calc(var(--ust-h, 62px) + 56px);
+    left: auto;
+    right: 16px;
+    max-width: 440px;
+  }
+}
+.tf-davet-kutu .tf-dv-ust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+}
+.tf-davet-kutu .tf-dv-kapat {
+  position: static;
+  flex-shrink: 0;
+}
+
+/* PR B: Eşitleme merkezi modalında ✕ düğmesi kart başlığı içinde kalsın */
+.tf65-sync-panel {
+  position: relative;
+}
+.tf65-sync-panel .tf65-sync-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tf65-sync-panel .pencere-kapat {
+  position: static;
+  flex-shrink: 0;
+}
+
+/* PR B: Kişisel merkez (.tf642-panel) ve Okunabilirlik (#tfOkumaPanel) opak zemin + alt bar boşluğu */
+.tf642-panel {
+  background: var(--kar, #F4F9FD);
+  padding-bottom: calc(28px + var(--alt-h, 0px) + env(safe-area-inset-bottom, 0px));
+}
+html[data-ayar-tema="gece"] .tf642-panel,
+html[data-ayar-tema="gece"] #tfOkumaPanel {
+  background: #0B1017;
+}
+#tfOkumaPanel {
+  background: var(--beyaz, #FFFFFF);
+}
+
+/* PR B: Terminal koyu giriş satırı ve üst bar düğme kenarlığı */
+.tentifor-terminal .term-giris {
+  background: transparent !important;
+  color: inherit !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.ust .term-tetik-btn,
+.ust #btnTerminalUst,
+.ust #temaBtn {
+  border-style: solid;
+}
+
+/* PR B: Okuma araçları çubuğu yalnızca okuma metni olan sayfalarda görünsün (ana sayfa ve 404'te gizli) */
+html:not(:has(.okuma-metin)) body #tf644ReadingToolbar.tf644-reading-toolbar {
+  display: none !important;
+}
+
 
 
