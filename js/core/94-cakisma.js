@@ -1,4 +1,4 @@
-/* 5.4.2 — alan bazlı ortak evren çakışma yardımcıları */
+/* 6.6.3 — alan bazlı ortak evren çakışma yardımcıları */
 (function () {
   'use strict';
   function kopyala(deger) {

@@ -198,7 +198,7 @@
     btn.className = "tf-okuma-dugme";
     btn.setAttribute("aria-label", "Okunabilirlik ve kontrast ayarları");
     btn.setAttribute("aria-expanded", "false");
-    btn.textContent = "Aa";
+    btn.textContent = "◐";
     document.body.appendChild(btn);
   }
 

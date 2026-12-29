@@ -1624,7 +1624,7 @@ ${oykuler.map((o) => `<span class="term-vurgu">• [Öykü ${o.no}] <b>${o.basli
     komutBildirimler(ekran) {
       this.yaz(ekran, `
 <span class="term-parlak">🔔 GÜNCEL SİSTEM BİLDİRİMLERİ & DUYURULAR:</span>
-<span class="term-vurgu">• [YENİ] V6.3.14 Arşiv Terminali Devrede:</span> 404 kurtarma motoru ve VFS arşivi yayına alındı.
+<span class="term-vurgu">• [YENİ] V6.6.3 Arşiv Terminali Devrede:</span> 404 kurtarma motoru ve VFS arşivi yayına alındı.
 <span class="term-vurgu">• [KORUMA] Fan Hikâyeleri Güvencesi:</span> Fan hikâyesi yazılmış evrenlerin silinmesi kalıcı olarak engellendi.
 <span class="term-vurgu">• [ROMAN] Bölüm 4 Yayında:</span> Tömye romanının yeni bölümü kütüphaneye eklendi.
 <span class="term-vurgu">• [PWA] Çevrimdışı Desteği:</span> Tüm kayıtlar IndexedDB üzerinden senkronize ediliyor.
@@ -2184,7 +2184,7 @@ Raporlanan Fan Evren : 0
         const ekran = modal.querySelector('#term-modal-ekran');
         this.yaz(ekran, `
 <span class="term-banner">
-TentiFor Arşiv Terminali V6.3.14 [Cyber-Console Ready]
+TentiFor Arşiv Terminali V6.6.3 [Cyber-Console Ready]
 Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
 </span>
 <span class="term-soluk">Kullanılabilir komutlar için <b>yardim</b> yazın veya hızlı düğmeleri kullanın.</span>

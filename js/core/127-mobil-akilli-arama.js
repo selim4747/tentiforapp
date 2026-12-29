@@ -112,12 +112,22 @@
       devamHtml;
   }
 
+  function tfAramaGirisSonucuVar(el) {
+    if (!el || el.id !== "aramaGiris") return true;
+    const yerel = document.querySelector("#aramaSonuc");
+    if (yerel && !yerel.hidden && yerel.querySelector(".arama-satir")) return true;
+    const uzak = document.querySelector("#tf63Sonuc");
+    if (uzak && uzak.querySelector(".tf63-kart")) return true;
+    return false;
+  }
+
   let kayitZaman = null;
   document.addEventListener("input", function (e) {
     const el = e.target;
     if (!el || !el.matches || !el.matches('input[type="search"], #tevAra, [data-arama-giris]')) return;
     clearTimeout(kayitZaman);
     kayitZaman = setTimeout(function () {
+      if (!tfAramaGirisSonucuVar(el)) return;
       gecmisEkle(el.value);
       aramaChipCiz(el);
     }, 650);

@@ -38,7 +38,8 @@
     var box = resultBox();
     if (!box) return;
     var q = String(value || '').trim();
-    if (q.length < 2) { box.innerHTML = ''; return; }
+    if (q.length < 2) { box.innerHTML = ''; delete box.dataset.tf63Sonuc; return; }
+    box.dataset.tf63Sonuc = 'yukleniyor';
     box.innerHTML = '<p class="oyun-not">Kullanıcılar ve yayınlanmış evrenler aranıyor…</p>';
     var c = await client();
     if (!c) { box.innerHTML = '<p class="oyun-not">Keşif bağlantısı henüz hazır değil.</p>'; return; }
@@ -46,7 +47,8 @@
       var response = await c.rpc('kesif_ara', { p_sorgu: q, p_limit: 30 });
       if (response.error) throw response.error;
       var rows = Array.isArray(response.data) ? response.data : [];
-      box.innerHTML = rows.length ? '<div class="tf63-baslik">Kullanıcılar ve yayınlanmış evrenler</div>' + rows.map(resultCard).join('') : '<p class="oyun-not">Bu arama için public sonuç bulunamadı.</p>';
+      box.dataset.tf63Sonuc = rows.length ? 'var' : 'bos';
+      box.innerHTML = rows.length ? '<div class="tf63-baslik">Kullanıcılar ve yayınlanmış evrenler</div>' + rows.map(resultCard).join('') : '<p class="oyun-not">Herkese açık sonuç bulunamadı.</p>';
     } catch (error) {
       box.innerHTML = '<p class="oyun-not">Keşif şu anda yüklenemedi. Lütfen tekrar dene.</p>';
       if (window.tf4HataKaydet) window.tf4HataKaydet(error, '6.3 keşif araması');
@@ -89,7 +91,7 @@
             return '<a class="kutu-y tf63-kart" href="#/ev/fan/' + esc(world.id) + '"><b>' + esc(world.baslik) + '</b><span class="oyun-not">' + esc(String(world.ozet || '').slice(0, 160)) + '</span></a>';
           }).join('') + '</div>' : '<p class="oyun-not">Henüz yayınlanmış evren yok.</p>'));
     } catch (_) {
-      slot.innerHTML = '<p class="oyun-not">Public profil içerikleri şu anda yüklenemedi.</p>';
+      slot.innerHTML = '<p class="oyun-not">Herkese açık profil içerikleri şu anda yüklenemedi.</p>';
     }
   }
   function watchProfiles() {
