@@ -572,3 +572,15 @@ body.tf-rota-fan #okurAyarFab,
 body.tf-rota-fan .okur-ayar-fab {
   display: none !important;
 }
+
+/* Erişilebilir dokunma hedefleri (WCAG 44×44 px) */
+#gezinme .gez-btn,
+.hero-hizli-atlama a,
+#tf65SyncButton {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+

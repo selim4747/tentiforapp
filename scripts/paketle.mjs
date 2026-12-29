@@ -471,7 +471,19 @@ paket1 = syncNamedFunction(paket1, galeriSource, 'function galeriCiz()', 'galeri
 const yoneticiSource = fs.readFileSync(path.join(ROOT_DIR, 'js/admin/22-yonetici.js'), 'utf8');
 paket1 = syncNamedFunction(paket1, yoneticiSource, 'function katmanListesi()', 'katmanListesi');
 const gezinmeSourceNow = fs.readFileSync(path.join(ROOT_DIR, 'js/arayuz/18-gezinme.js'), 'utf8');
+paket1 = syncNamedFunction(paket1, gezinmeSourceNow, 'function gezinmeTemelCiz()', 'gezinmeTemelCiz');
+paket1 = syncNamedFunction(paket1, gezinmeSourceNow, 'function icindekilerAc()', 'icindekilerAc');
 paket1 = syncNamedFunction(paket1, gezinmeSourceNow, 'function aktifKonumEtiketi(e)', 'aktifKonumEtiketi');
+const tabNavStartPaket1 = '/* TentiFor 4 Sekmeli Gezinme (v6.3.0) */';
+const tabNavEndPaket1 = '(function tfFanSadelestir()';
+if (gezinmeSourceNow.includes(tabNavStartPaket1) && gezinmeSourceNow.includes(tabNavEndPaket1) && paket1.includes(tabNavStartPaket1)) {
+  const sourceTab1 = gezinmeSourceNow.slice(gezinmeSourceNow.indexOf(tabNavStartPaket1), gezinmeSourceNow.indexOf(tabNavEndPaket1));
+  const bundleTab1Start = paket1.indexOf(tabNavStartPaket1);
+  const bundleTab1End = paket1.indexOf(tabNavEndPaket1, bundleTab1Start);
+  if (bundleTab1Start >= 0 && bundleTab1End > bundleTab1Start) {
+    paket1 = paket1.slice(0, bundleTab1Start) + sourceTab1 + paket1.slice(bundleTab1End);
+  }
+}
 paket1 = replaceOnce(
   paket1,
   '{ id: "atolye", ad: "Atölye & Sen", hedef: "#evrenAtolye"',
