@@ -12,8 +12,12 @@
 /okuma           /okuma/       301
 /harita          /harita/      301
 /kesif           /kesif/       301
-/arsiv           /             301
-/arsiv/          /             301
+/arsiv           /e24/         301
+/arsiv/          /e24/         301
+/arsiv.html      /e24/         301
+/topluluk        /fan/         301
+/topluluk/       /fan/         301
+/topluluk.html   /fan/         301
 /evren/:slug     /evren/:slug/ 301
 /u/:user         /u/:user/     301
 /okuma-yolu/:id  /okuma-yolu/:id/ 301

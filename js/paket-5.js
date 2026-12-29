@@ -8768,9 +8768,10 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
   function readingToolbar() {
     var r = tf644AktifRota();
     var okumaRotasi = /^#\/(okuma|roman|hikaye|kisaHikayeler|olaylar|mektuplar|ev|fan|evren)(?:\/|$)/.test(r);
+    var anaRota = !r || r === '#/arsiv' || r === '#/kesif';
     var gorunurMetin = Array.prototype.slice.call(document.querySelectorAll('.okuma-metin, .uzun-metin, .evs-roman, .fan-metin')).some(tf644GorunurMu);
     var mevcut = find('#tf644ReadingToolbar');
-    if (!okumaRotasi && !gorunurMetin) { if (mevcut) mevcut.remove(); return; }
+    if (anaRota || (!okumaRotasi && !gorunurMetin)) { if (mevcut) mevcut.remove(); return; }
     if (mevcut) return;
     var host = find('#okuma') || find('#evrenSayfa') || find('main'); if (!host) return;
     var bar = document.createElement('div'); bar.id = 'tf644ReadingToolbar'; bar.className = 'tf644-reading-toolbar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Okuma araçları');

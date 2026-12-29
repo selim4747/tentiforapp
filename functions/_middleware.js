@@ -238,8 +238,21 @@ async function nextWithSpaFallback(context) {
   return serveAppShell(context);
 }
 
+const KALICI_ROTA_YONLENDIRMELERI = {
+  "/arsiv": "/e24/", "/arsiv/": "/e24/", "/arsiv.html": "/e24/",
+  "/topluluk": "/fan/", "/topluluk/": "/fan/", "/topluluk.html": "/fan/",
+};
+
 export async function onRequest(context) {
   const { request, env } = context;
+  const erkenUrl = new URL(request.url);
+  const kaliciHedef = KALICI_ROTA_YONLENDIRMELERI[erkenUrl.pathname];
+  if (kaliciHedef && (request.method === "GET" || request.method === "HEAD")) {
+    return new Response(null, {
+      status: 301,
+      headers: { Location: kaliciHedef + erkenUrl.search, "Cache-Control": "no-store" },
+    });
+  }
 
   if (String(env.BAKIM_MODU || "") !== "1" || !env.BAKIM_KODU) {
     return nextWithSpaFallback(context);
