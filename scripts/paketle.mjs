@@ -872,6 +872,7 @@ const distDosyalarVeDizinler = [
   'ikon',
   'yazitipi',
   'evrenler',
+  'macera',
   'evrenatolye',
   'evrenAtolye',
   'evren-atolye',
