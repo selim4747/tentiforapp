@@ -115,7 +115,7 @@
       "unvan": "8th Keeper",
       "grup": "Library",
       "ozet": "His name means 'adventure'. The playable protagonist of Madness.",
-      "detay": "A 26-year-old Kyldo who left day-labor work in Oseg after hearing rumors of a 'haunted library' in Blero, hoping for a lighthearted adventurer LARP. Twenty-four days before Kaelan's experiments, Feil transferred the library deed to Necale.\n\nOn his very first night, he survived by finding the pistol Tarı had hidden in the desk, later expanding his arsenal with shotguns and rifles across one year and seven months of nightly defense. Upon Afor's persistent insistence, he handed over the librarian duties while keeping ownership and returning every night to fight beside her."
+      "detay": "A 26-year-old Kyldo who left day-labor work in Oseg after hearing rumors of a 'haunted library' in Blero, hoping for a lighthearted adventurer LARP. Twenty-four days before Kaelan's experiments, Feil transferred the library deed to Necale in a planned handover prepared for the experiments. Necale had never met the Founder before and knew him only as an ordinary customer.\n\nOn his very first night, he survived by finding the pistol Tarı had hidden in the desk, later expanding his arsenal with shotguns and rifles across one year and seven months of nightly defense. Upon Afor's persistent insistence, he handed over the librarian duties while keeping ownership and returning every night to fight beside her."
     },
     "afor": {
       "unvan": "9th Keeper",
@@ -133,7 +133,7 @@
       "unvan": "5th Keeper · Former Captain",
       "grup": "Library",
       "ozet": "Captain of the one-of-a-kind T59 ship. Stayed 42 minutes beneath the ice, then quit the sea.",
-      "detay": "Spent decades as Tömye's wealthiest sailor aboard the unique T59 vessel. After breaking the survival record in the perilous 'lower sea' beneath the frozen ocean — 42 minutes underwater — he never told anyone what he saw, resigned immediately, and became the library's 5th keeper. He later passed the role to Gize and does not appear in the Madness novel."
+      "detay": "Spent decades as Tömye's wealthiest sailor aboard the unique T59 vessel. After breaking the survival record in the perilous 'lower sea' beneath the frozen ocean — 42 minutes underwater — he never told anyone what he saw, resigned immediately, and became the library's 5th keeper. Twelve people went down there: nine returned and three died; Faralt lasted only 10 minutes. Gulgek later passed the role to Gize and does not appear in the Madness novel."
     },
     "feil": {
       "ad": "Feil Luyot",
@@ -153,7 +153,7 @@
       "unvan": "Black",
       "grup": "Luyot",
       "ozet": "A broken cousin searching for his parents. His experiments were born of grief, not malice.",
-      "detay": "Feil and Saek's paternal cousin. After his parents died in an accident when he was 25, Kaelan revived a 280-year-old theory on separating the soul to reach heaven without suicide.\n\nThe experiments lasted only 3–4 days with Feil as his first subject. On the 25th attempt Feil's soul left for ten seconds — ten seconds that contained 1,150 years. Kaelan never knew."
+      "detay": "Feil and Saek's paternal cousin. After his parents died in an accident when he was 25, Kaelan revived a 280-year-old theory on separating the soul to reach heaven without suicide.\n\nThe experiments lasted only 3–4 days with Feil as his first subject. On the 25th attempt Feil's soul left for ten seconds — ten seconds that contained 1,150 years. Kaelan never knew.\n\nOn a shared trip of the trio, that universe gave them nicknames; Kaelan was called Black because he wore black."
     },
     "dorduncu": {
       "ad": "Pileg",
@@ -167,20 +167,20 @@
       "unvan": "Between Colors",
       "grup": "Outside",
       "ozet": "Carries a stone that binds dead souls. Never forces — only whispers.",
-      "detay": "Once an ordinary, colorless Universe Wanderer whose accidental kill triggered an addiction to absorbing power from other White Stones. He wiped out almost the entire ancient Universe Wanderer people, leaving Yejen as the lone survivor, and waited in E25 until his defeat."
+      "detay": "Once an ordinary, colorless Universe Wanderer whose accidental kill triggered an addiction to absorbing power from other White Stones. He wiped out thousands of the ancient Universe Wanderer people, leaving Yejen as the lone survivor, and waited in E25 until his defeat."
     },
     "yejen": {
       "unvan": "The Escapee",
       "grup": "Outside",
       "ozet": "Her name translates to 'life'. The sole survivor of Gri's genocide.",
-      "detay": "A rootless adventurer from the ancient Universe Wanderer people who escaped Gri's slaughter. After nine years wandering alone, she found Life at age 550; together they grew strong, married, and defeated Gri.\n\nLong before the finale, she forced Feil to rewind Gri's destruction of E25's branch, later joined Afor on the 24-meteor quest to restore Rıpep, and reunited with a depowered Feil as part of the Adventure Quartet."
+      "detay": "A rootless adventurer from the ancient Universe Wanderer people who escaped Gri's slaughter. After nine years wandering alone, she first saw Life and noticed the light of adventure in his eyes, then proposed travelling together. Together they grew strong, married, and defeated Gri.\n\nLong before the finale, she forced Feil to rewind Gri's destruction of E25's branch, later joined Afor on the 24-meteor quest to restore Rıpep, and reunited with a depowered Feil as part of the Adventure Quartet."
     },
     "l25": {
       "ad": "L25",
       "unvan": "Super-clone · StarSaver",
       "grup": "Outside",
       "ozet": "The twenty-fifth and final creation of Project L.",
-      "detay": "Raised by twenty-four masters across every discipline, combining their knowledge and DNA. Passionate about science and capable of calculating dozens of outcomes in seconds, yet unable to focus on a single point — which prevents him from operating a White Stone himself.\n\nNo equation could save him from loss: his son Zal died at 45 from a toxic forest thorn."
+      "detay": "Raised by twenty-four masters across every discipline, combining their knowledge and DNA. Passionate about science and capable of calculating dozens of outcomes in seconds, yet unable to focus on a single point — which prevents him from operating a White Stone himself.\n\nYears after Star Run 2 he created a new universe and became stranded in the transition realm. After Zal's death he rose to speak with God. No equation could save him from loss: his son Zal died at 45 from a toxic forest thorn."
     },
     "dost": {
       "ad": "Grum Tuzdo ('Friend')",
@@ -237,7 +237,8 @@
     "faralt": {
       "unvan": "Senior Sailor",
       "grup": "Blero",
-      "ozet": "Tamıs's senior sailor colleague — never call him a fisherman."
+      "ozet": "Tamıs's senior sailor colleague — never call him a fisherman.",
+      "detay": "A senior sailor who refuses to be called a fisherman. He is one of the twelve people who went beneath the ice; only nine returned, and three died. Faralt lasted only ten minutes and never forgot what he saw."
     },
     "huj": {
       "unvan": "L25's Wife",
@@ -279,7 +280,8 @@
     "kyldo": {
       "unvan": "Species · Engineered",
       "grup": "Species",
-      "ozet": "Not a natural species, but an engineered slave race that won its freedom."
+      "ozet": "Not a natural species, but an engineered slave race that won its freedom.",
+      "detay": "Engineered from human genetics by the Gırı. After 240 years they rebelled and took power. During the rebellion the Gırı burned everything; the books were completely destroyed, and no text remained to translate. Kyldos inherited galactic technology they can operate but no longer fully understand."
     },
     "kulaf": {
       "ad": "Külaf",
@@ -392,7 +394,7 @@
       "bolum": "Planet",
       "baslik": "Tömye",
       "ozet": "An Earth-like planet whose every ocean is permanently frozen.",
-      "metin": "While the continents are temperate and habitable, every ocean is locked under a massive sheet of ice that never melts with the seasons.\n\nInter-city travel runs across the ice by ice-ships. Its name is the ciphered mirror of 'Dünya' (Earth) — signaling from the start that Tömye is an anti-Earth.\n\nInside cities such as Blero, people mostly walk or use bicycle-like personal vehicles."
+      "metin": "While the continents are temperate and habitable, every ocean is locked under a massive sheet of ice that never melts with the seasons.\n\nTömye has two continents: Neot and Votu. All three major cities are on Neot. Votu holds the meteor crater. There are also islands, and not all of them are uninhabited — some islands are open to settlement; some are volcanic, some flat rock.\n\nInter-city travel runs across the ice by ice-ships. Its name is the ciphered mirror of 'Dünya' (Earth) — signaling from the start that Tömye is an anti-Earth.\n\nInside cities such as Blero, people mostly walk or use bicycle-like personal vehicles."
     },
     "takvim": {
       "bolum": "Planet",
@@ -476,7 +478,7 @@
       "bolum": "Blero",
       "baslik": "Dimensions & The Soul",
       "ozet": "The soul is 4-dimensional; the universe is 3-dimensional.",
-      "metin": "The fundamental law is clear: the soul is 4-dimensional and the universe is 3-dimensional. Souls can pass through physical barriers, slide along timelines, and leap between universes because of that difference. Beyond the fourth dimension lies only the true GOD and the Dimension of Gods.\n\nA soul that leaves its body and focuses strongly enough can cross dimensions; there is no fixed waiting time, only the strength of focus. In the fourth dimension the soul enters its White Stone, which becomes an invisible, wall-phasing vessel."
+      "metin": "The fundamental law is clear: the soul is 4-dimensional and the universe is 3-dimensional. Souls can pass through physical barriers, slide along timelines, and leap between universes because of that difference. Beyond the fourth dimension lies only the true GOD and the Dimension of Gods.\n\nA soul that leaves its body and focuses strongly enough can cross dimensions. There is no fixed time threshold for being bodiless; the only requirement is strong focus. A soul that focuses strongly enough can jump regardless of elapsed time. In the fourth dimension the soul enters its White Stone, which becomes an invisible, wall-phasing vessel."
     },
     "uhud": {
       "bolum": "Structure",
@@ -493,8 +495,8 @@
     "imparatorluk": {
       "bolum": "Tömye",
       "baslik": "The Galactic Empire",
-      "ozet": "Founded by Kyldos on Gırı tech — governed by a 97-species council with a fatal blind spot.",
-      "metin": "Headquartered on a colossal starship just outside Tömye's star system, the council protects only member species ('Not ours, no help') — a loophole exploited by the star-mining syndicate in Star Run."
+      "ozet": "Founded by Kyldos on Gırı tech — 97 known species exist, and species without council representation are not protected.",
+      "metin": "Headquartered on a colossal starship just outside Tömye's star system, the Empire has no leader — only a council. There are 97 known species. Membership requires a species to rule a planet alone, possess consciousness and reason, and accept all council laws. The council protects only member species ('Not ours, no help') — a loophole exploited by the star-mining syndicate in Star Run."
     },
     "kulubeSandigi": {
       "bolum": "Blero",
@@ -519,6 +521,24 @@
       "baslik": "1,025 Feils & The Adventure Quartet",
       "ozet": "Doubling backward ten times (2^10 + 1) in the War of the Gods — and reversing the library order.",
       "metin": "Life split backward ten times in ten-thousandths of a second to channel 1,025 Feils of power into the Reflection God, trapping his consciousness in his White Stone inside L25's machine. After the war, Feil forged a new depowered body and returned to the library — flipping the opening order (owner Necale, keeper Feil) before setting off with Yejen, Afor, and Necale as the Adventure Quartet."
+    },
+    "evrengezerRuhVirusu": {
+      "bolum": "Universe Wanderer",
+      "baslik": "Two Names, One Power",
+      "ozet": "What the public calls a 'soul virus' is definitively a misunderstanding of Universe Wanderer nature.",
+      "metin": "'Soul virus' is not a separate disease or curse; it is a misunderstanding of Universe Wanderer nature. Some beings who reach a certain age learn to take their soul out of their body. The rest is in the Universe Book.\n\nThe ability appears at an age that varies from person to person — the school average is twelve school terms."
+    },
+    "denizAlti": {
+      "bolum": "Tömye",
+      "baslik": "Beneath the Sea",
+      "ozet": "The ocean surface is ordinary. The depths are almost unknown.",
+      "metin": "Tömye's frozen ocean holds two lives. The upper layer is monotonous — ice and the fish everyone knows. The lower layer is almost entirely unknown; twelve people are known to have gone down, nine returned, and three died.\n\nMost who descend cannot last more than a few minutes. Far wilder, stranger species live there than the surface fish.\n\nMost who survive the depths never tell what they saw."
+    },
+    "kokun": {
+      "bolum": "Species",
+      "baslik": "The Race That Cannot Read Its Origin",
+      "ozet": "The Kyldos' creation story sits open before them, and they cannot read it.",
+      "metin": "When the Gırı created the Kyldos they gave them Earth's system and deliberately hid their own.\n\nDuring the rebellion the Gırı burned everything. The books were completely destroyed; no text remained to translate.\n\nThe Gırı Translator uses the naming system to decode Gırı words: you do what a Kyldo cannot."
     }
   },
   "sozluk": {
@@ -576,7 +596,7 @@
     "3": {
       "cag": "Tömye",
       "baslik": "History of Species",
-      "metin": "Votu meteor; Roldes hide in Geb glands; Gırıs rise; Kyldos engineered and rebel 240 years later."
+      "metin": "Votu meteor; Roldes hide in Geb glands; Gırıs rise; Kyldos engineered and rebel 240 years later; Gırı books are completely destroyed."
     },
     "4": {
       "cag": "Library",
@@ -596,7 +616,7 @@
     "7": {
       "cag": "Library",
       "baslik": "Handover",
-      "metin": "24 days before experiments, Feil deeds the library to Necale and funds young Feil and Kaelan via scholarship."
+      "metin": "24 days before experiments, Feil deeds the library to Necale in a planned handover prepared for the experiments, and funds young Feil and Kaelan via scholarship."
     },
     "8": {
       "cag": "Experiments",
@@ -616,7 +636,7 @@
     "11": {
       "cag": "Publication",
       "baslik": "Revelation & Colors",
-      "metin": "Feil reveals the truth to his brothers; White, Red, and Black names emerge."
+      "metin": "Feil reveals the truth to his brothers. On a shared trip, another universe nicknamed the trio White, Black, and Red; Kaelan was called Black because he wore black."
     },
     "12": {
       "cag": "Second City",
@@ -641,7 +661,7 @@
     "16": {
       "cag": "Project L",
       "baslik": "Pocket Realm & Madness",
-      "metin": "L25 patches the Rules layer and gets trapped in a transition realm (4 months inside, 4 years outside) during Madness 1–2."
+      "metin": "Years after Star Run 2, L25 patches the Rules layer and gets trapped in a transition realm (4 months inside, 4 years outside) during Madness 1–2."
     },
     "17": {
       "cag": "Aftermath",
