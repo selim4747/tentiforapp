@@ -407,7 +407,6 @@ export function svgHaritaCiz(konteyner, secenekler = {}) {
     if (ev.pointerType === "mouse" && ev.button !== 0 && ev.button !== 1) return;
     suruklendi = false;
     isaretciler.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY });
-    try { svg.setPointerCapture(ev.pointerId); } catch {}
     surukleBaslat();
   });
 
@@ -419,6 +418,9 @@ export function svgHaritaCiz(konteyner, secenekler = {}) {
     const hareket = Math.hypot(kayit.x - kayit.x0, kayit.y - kayit.y0);
     if (hareket > 6 || isaretciler.size > 1) suruklendi = true;
     if (!suruklendi) return;
+    for (const id of isaretciler.keys()) {
+      try { svg.setPointerCapture(id); } catch {}
+    }
 
     const noktalar = Array.from(isaretciler.values());
     const mx = noktalar.reduce((t, p) => t + p.x, 0) / noktalar.length;
@@ -590,12 +592,7 @@ export function svgHaritaCiz(konteyner, secenekler = {}) {
 
     const dugumEtkilesim = () => {
       if (suruklendi) return;
-      if (tiklanabilir) {
-        cekmeceCiz(null);
-        onDugumSec(d.id);
-      } else {
-        cekmeceCiz(seciliBilgiId === d.id ? null : d.id);
-      }
+      cekmeceCiz(seciliBilgiId === d.id ? null : d.id);
     };
 
     grup.addEventListener("click", dugumEtkilesim);

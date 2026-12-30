@@ -88,6 +88,7 @@ const tests = [
   'tests/ux-return-routing.mjs',
   'tests/ui-audit-regression.mjs',
   'tests/atolye-cok-seviyeli-harita-playwright.mjs',
+  'tests/harita-secim-pinch-playwright.mjs',
   'tests/macera-motor.mjs'
 ];
 
