@@ -1760,11 +1760,17 @@ body:has(.tf-serit){scroll-padding-top:calc(var(--ust-h,62px) + 72px);padding-to
 
 /* Harita Hareket & Alt Bilgi Çekmecesi (Bottom Sheet) */
 #evrenSayfa .evh-svg{touch-action:none}
+#evrenSayfa .evh-kutu{position:relative}
 #evrenSayfa .evh-kutu .evh-bilgi--cekmece{
-  position:sticky;
-  bottom:10px;
+  position:absolute;
+  left:8px;
+  right:8px;
+  bottom:8px;
   z-index:6;
-  margin-top:10px;
+  margin:0;
+  box-sizing:border-box;
+  max-height:calc(100% - 16px);
+  overflow:auto;
   padding-right:40px;
   box-shadow:0 10px 28px rgba(10,15,20,.18);
   backdrop-filter:blur(8px);

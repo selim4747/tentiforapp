@@ -147,15 +147,17 @@
     /* Çok Seviyeli Canlı Harita */
     .coklu-harita-arac { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
     .coklu-harita-sekmeler, .coklu-harita-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .coklu-harita-cerceve { border: 1px solid var(--sinir); border-radius: 10px; overflow: hidden; background: #BFD8EC; touch-action: none; user-select: none; }
+    .coklu-harita-cerceve { position: relative; border: 1px solid var(--sinir); border-radius: 10px; overflow: hidden; background: #BFD8EC; touch-action: none; user-select: none; }
     .coklu-harita-svg { width: 100%; height: auto; display: block; max-height: 440px; cursor: grab; }
     .coklu-harita-svg:active { cursor: grabbing; }
     .coklu-pin--tiklanabilir { cursor: pointer; }
     .coklu-pin--uzak { opacity: 0.42; cursor: not-allowed; }
     .coklu-alt-gecit { cursor: pointer; }
+    .coklu-pin--secili { filter: drop-shadow(0 0 6px rgba(58, 124, 165, 0.95)); }
+    .coklu-harita-cekmece { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 5; margin: 0; max-height: calc(100% - 16px); overflow: auto; padding: 10px 12px; border-radius: 10px; background: var(--kart); border: 1px solid var(--sinir); box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
 
     /* SVG Düğüm Haritası (Fallback) */
-    .svg-harita-sarici { background: var(--z); border: 1px solid var(--sinir); border-radius: 12px; padding: 10px; margin-top: 6px; overflow: hidden; }
+    .svg-harita-sarici { position: relative; background: var(--z); border: 1px solid var(--sinir); border-radius: 12px; padding: 10px; margin-top: 6px; overflow: hidden; }
     .svg-harita-sahne { position: relative; overflow: hidden; border-radius: 10px; }
     .macera-svg-harita { width: 100%; height: auto; display: block; max-height: 400px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
     .macera-svg-harita:active { cursor: grabbing; }
@@ -163,7 +165,8 @@
     .svg-kontrol-btn { width: 32px; height: 32px; border: 1px solid var(--sinir); border-radius: 7px; background: var(--z); color: var(--y); font-family: var(--mono); font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
     .svg-kontrol-btn:hover { border-color: var(--v); color: var(--v); }
     .svg-kontrol-yuzde { font-family: var(--mono); font-size: 11px; color: var(--y2); padding: 0 5px; min-width: 36px; text-align: center; }
-    .svg-harita-cekmece { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: var(--kart); border: 1px solid var(--sinir); box-shadow: 0 6px 18px rgba(0,0,0,0.08); }
+    .svg-harita-cekmece { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 5; margin: 0; max-height: calc(100% - 16px); overflow: auto; padding: 10px 12px; border-radius: 10px; background: var(--kart); border: 1px solid var(--sinir); box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
+    .svg-harita-sarici:has(.svg-harita-cekmece:not([hidden])) .svg-harita-kontroller { bottom: auto; top: 8px; }
     .svg-cekmece-ust { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .svg-cekmece-baslik-grup { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
     .svg-cekmece-durum { font-family: var(--mono); font-size: 11px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--sinir); color: var(--y2); }

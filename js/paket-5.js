@@ -3882,6 +3882,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
     const gorsel = !altMi
       ? (duzenHarita.gorsel || (typeof EVH_GORSEL_UZAK_META !== "undefined" && EVH_GORSEL_UZAK_META[EVS.id]))
       : duzenHarita.gorsel || null;
+    const bilgiKarti = kutu.querySelector(".evh-bilgi");
     kutu.innerHTML = window.evrenHaritaSvg({
       seviye: seviye,
       genislik: duzenHarita.genislik || t.genislik,
@@ -3904,6 +3905,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
       ekli: e99Mu && n.duzen ? n.duzen.yerler : [],
       alfabe: sayfa.eser && sayfa.eser.alfabe
     });
+    if (bilgiKarti) kutu.appendChild(bilgiKarti);
 
     const boyut = evhBoyut(duzenHarita, altMi);
     const g = evhGorunumSinirla(EVS.gorunum, boyut.w, boyut.h);
@@ -4281,7 +4283,6 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
         if (ogeSurukle) ogeSurukle = null;
         kaydirildi = false;
         isaretciler.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
-        try { svg.setPointerCapture(e.pointerId); } catch (err) {}
         kaydirBaslat(svg);
         if (ortaTus) e.preventDefault();
         return;
@@ -4411,7 +4412,6 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
       if (EVS.gorunum && EVS.gorunum.k > 1.01) {
         kaydirildi = false;
         isaretciler.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
-        try { svg.setPointerCapture(e.pointerId); } catch (err) {}
         kaydirBaslat(svg);
         kaydirDurum.bosTiklamaTemizle = true;
         return;
@@ -4455,6 +4455,9 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
       p.y = e.clientY;
       if (Math.hypot(p.x - p.x0, p.y - p.y0) > 5) kaydirildi = true;
       if (!kaydirildi && isaretciler.size < 2) return;
+      isaretciler.forEach(function (_, id) {
+        try { kaydirDurum.svg.setPointerCapture(id); } catch (err) {}
+      });
 
       const noktalar = Array.from(isaretciler.values());
       const mx = noktalar.reduce(function (t, q) { return t + q.x; }, 0) / noktalar.length;
