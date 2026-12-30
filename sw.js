@@ -1,6 +1,6 @@
 /* TentiforApp servis çalışanı — sayfa ve veri önce ağdan (yavaşsa son kopya), sürümlü dosyalar önbellekten.
    Yeni bir sürüm yayınlanınca sayfalar kendiliğinden yenilenir; eski kopya yalnızca çevrimdışı ya da yavaş ağda kullanılır. */
-const ONBELLEK = "tentiforapp-c15161f51e15";
+const ONBELLEK = "tentiforapp-4635f8c1ddbd";
 /* Hesap kütüphanesi burada yok: yalnızca hesabı kullanan indirir (ilk kullanımda önbelleğe girer). */
 const ILK = [
   "./",
@@ -11,15 +11,15 @@ const ILK = [
   "manifest.webmanifest",
   "ikon/ikon-192.png",
   "yazitipi/karla-normal-400-latin.woff2",
-  "css/v65.css?v=c15161f51e15",
-  "js/core/125-live-site-bootstrap.js?v=c15161f51e15",
+  "css/v65.css?v=4635f8c1ddbd",
+  "js/core/125-live-site-bootstrap.js?v=4635f8c1ddbd",
   "css/style.css?v=e2d353377a76",
-  "css/terminal.css?v=c15161f51e15",
-  "js/paket-1.js?v=c15161f51e15",
-  "js/paket-2.js?v=c15161f51e15",
-  "js/paket-3.js?v=c15161f51e15",
-  "js/paket-4.js?v=c15161f51e15",
-  "js/paket-5.js?v=c15161f51e15",
+  "css/terminal.css?v=4635f8c1ddbd",
+  "js/paket-1.js?v=4635f8c1ddbd",
+  "js/paket-2.js?v=4635f8c1ddbd",
+  "js/paket-3.js?v=4635f8c1ddbd",
+  "js/paket-4.js?v=4635f8c1ddbd",
+  "js/paket-5.js?v=4635f8c1ddbd",
 ];
 
 self.addEventListener("message", function (e) {

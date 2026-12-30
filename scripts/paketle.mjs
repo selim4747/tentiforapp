@@ -397,6 +397,7 @@ const POST_PAKET_SCRIPTS = [
   "js/engine/free-universe-cleanup-6313.js",
   "js/engine/profile-sharing-6313.js",
   "js/admin/75-kanon-evren-yetki.js",
+  "js/engine/e24-duzenlenebilir.js",
   "js/engine/92-v51-dashboard.js",
   "js/core/99-v50-mobil.js",
   "js/core/54-v54-olgunlastirma.js",
