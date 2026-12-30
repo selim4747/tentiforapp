@@ -3750,7 +3750,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
     if (gorsel && typeof evrenGorselGoster === "function") {
       evrenGorselGoster(gorsel, function () { if (EVS && typeof evrenSayfaCiz === "function") evrenSayfaCiz(); }, EVS.id);
     }
-    if (!altMi && !gorsel && typeof evrenGorselVarlik !== "undefined" && typeof evrenGorselVarlik.uzakGorselGoster === "function") {
+    if (!altMi && !gorsel && (EVS.kaynak !== "benim" || (typeof hesapKullanici !== "undefined" && hesapKullanici)) && typeof evrenGorselVarlik !== "undefined" && typeof evrenGorselVarlik.uzakGorselGoster === "function") {
       evrenGorselVarlik.uzakGorselGoster(EVS.id, function () {
         if (EVS && typeof evrenSayfaCiz === "function") evrenSayfaCiz();
       });
