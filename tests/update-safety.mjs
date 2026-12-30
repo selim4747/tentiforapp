@@ -87,4 +87,8 @@ assert.equal(editing.reloads, 0, 'focused edits defer refresh');
 assert.equal(editing.updates, 0, 'worker activation is not attempted during editing');
 assert.match(editing.statusMessage, /Kaydedilmemiş düzenleme/);
 
-console.log('Update safety regressions: PASS (confirmed single reload, offline/failure fallback, worker activation, edit protection)');
+// Yeni sürüm / paket güncellemesi tarayıcı veya sistem bildirimi göndermemeli.
+assert.doesNotMatch(source, /showNotification\s*\(/, 'sürüm güncellemesi Chrome bildirimi tetiklememeli');
+assert.doesNotMatch(source, /LocalNotifications/, 'sürüm güncellemesi cihaz bildirimi tetiklememeli');
+
+console.log('Update safety regressions: PASS (confirmed single reload, offline/failure fallback, worker activation, edit protection, no OS/Chrome update spam)');
