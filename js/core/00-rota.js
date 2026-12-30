@@ -35,6 +35,7 @@ function rotadanYol(rotaMetni) {
   if (parcalar[0] === 'evrenatolye' || parcalar[0] === 'evrenAtolye') return '/atolye/';
   if (parcalar[0] === 'evren' && parcalar[1] === 'e126' && parcalar.length === 2) return yol(['evren', 'e126']);
   if (parcalar[0] === 'yonetici' || parcalar[0] === 'yönetici') return '/yonetici/';
+  if (parcalar[0] === 'macera') return '/macera/';
   if (parcalar[0] === 'ev') {
     if (parcalar[1] === 'e99' && parcalar.length === 2) return '/evren/e99/';
     if (parcalar.length === 2 && /^e\d+$/.test(parcalar[1])) return yol(['evren', parcalar[1]]);
@@ -93,6 +94,11 @@ function rotaBildir() {
 }
 
 function rotaGit(hedef, replace) {
+  const ham = String(hedef || '').trim();
+  if (ham === '/macera' || ham === '/macera/' || ham === '#/macera' || ham === '#macera') {
+    location.assign('/macera/');
+    return '/macera/';
+  }
   const yol = rotaHedefYol(hedef);
   const url = yol + location.search;
   const simdiki = location.pathname + location.search;
@@ -130,6 +136,7 @@ function rotaUygulamaYoluMu(href) {
     const url = new URL(href, location.origin);
     if (url.origin !== location.origin) return false;
     if (ROTA_STATIK_DOSYA.test(url.pathname)) return false;
+    if (url.pathname === '/macera' || url.pathname.indexOf('/macera/') === 0) return false;
     if (url.pathname.indexOf('/css/') === 0 || url.pathname.indexOf('/js/') === 0 || url.pathname.indexOf('/ikon/') === 0) return false;
     if (url.pathname.indexOf('/yazitipi/') === 0 || url.pathname.indexOf('/evrenler/') === 0) return false;
     if (url.pathname.indexOf('/uygulama/') === 0 || url.pathname.indexOf('/.well-known/') === 0) return false;

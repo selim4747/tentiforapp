@@ -215,14 +215,15 @@ const E99_KATKI_ID="e99-katkim",E99_GONDERILEN_ANAHTAR="tentiforapp_e99_gonderil
     if (document.documentElement.hasAttribute("data-standalone-admin")) return;
     const aktif = aktifGrupId();
     const mevcut = Array.from(nav.querySelectorAll("[data-tf-gez-sekme]")).map(el => el.dataset.tfGezSekme);
-    const zaten4 = mevcut.length === 4 && GRUPLAR.every((g, i) => mevcut[i] === g.id) && !!nav.querySelector("#icindekilerBtn");
+    const zaten4 = mevcut.length === 4 && GRUPLAR.every((g, i) => mevcut[i] === g.id) && !!nav.querySelector("#icindekilerBtn") && !!nav.querySelector("[data-tf-macera-link]");
 
     if (!zaten4) {
       nav.innerHTML =
         '<button class="gez-btn" id="icindekilerBtn" type="button" aria-label="Tüm sayfalar ve içindekiler" aria-haspopup="dialog">☰ Tüm sayfalar</button>' +
         GRUPLAR.map(g =>
           '<a class="gez-btn" href="/' + g.hedef.slice(1) + '/" data-tf-gez-sekme="' + g.id + '" data-gez-git="' + g.hedef.slice(1) + '">' + g.ad + '</a>'
-        ).join("");
+        ).join("") +
+        '<a class="gez-btn" href="/macera/" data-tf-macera-link="1">Macera</a>';
     }
     nav.querySelectorAll("[data-tf-gez-sekme]").forEach(el => {
       const secili = el.dataset.tfGezSekme === aktif;

@@ -281,9 +281,55 @@
     pre { background: var(--z); border: 1px solid var(--sinir); border-radius: 9px; padding: 10px; overflow-x: auto; font-size: 12px; }
     .gizli { display: none !important; }
 
+    /* Anon Kimlik Rozeti & Çekmecesi */
+    .ust-sag { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .anon-rozet-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: var(--z); color: var(--y); border: 1px solid var(--sinir);
+    }
+    .anon-rozet-btn.bulut { background: var(--sakin-z); border-color: var(--sakin); color: var(--sakin); }
+    .anon-nokta { width: 8px; height: 8px; border-radius: 50%; background: var(--y2); display: inline-block; }
+    .anon-rozet-btn.bulut .anon-nokta { background: var(--sakin); }
+
+    .anon-katman {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(11, 16, 23, 0.56);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .anon-kart {
+      width: min(480px, 100%); max-height: calc(100vh - 32px); overflow-y: auto;
+      background: var(--kart); color: var(--y); border: 1px solid var(--sinir);
+      border-radius: 16px; padding: 18px; box-shadow: var(--golge);
+    }
+    .anon-ust { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .anon-gizlilik-not {
+      font-size: 12.5px; color: var(--y2); background: var(--z);
+      border: 1px solid var(--sinir); border-radius: 10px; padding: 9px 11px; margin-bottom: 12px;
+    }
+    .anon-durum-kutu {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: var(--rozet); border: 1px solid var(--sinir); border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 12px; font-size: 13px;
+    }
+    .anon-sil-alan {
+      margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--tehlike);
+    }
+    .anon-mesaj { font-size: 13px; margin-top: 10px; min-height: 18px; }
+    .anon-mesaj.hata { color: var(--tehlike); }
+    .anon-mesaj.basari { color: var(--sakin); }
+
+    /* Bu Odaya Katıl Kartı */
+    .oda-katil-kart {
+      background: var(--rozet); border: 1px solid var(--v); border-radius: 12px;
+      padding: 14px; margin-bottom: 14px;
+    }
+    .oda-katil-satir { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+    .oda-katil-satir input { max-width: 240px; margin: 0; }
+
     @media print {
       body { background: #fff !important; color: #16324A !important; }
-      header, .durum-seridi, #yazarPaneli, #gezerPaneli, .toast-yigin, .sertifika-aksiyonlar, #aniPaneli details { display: none !important; }
+      header, .durum-seridi, #yazarPaneli, #gezerPaneli, .toast-yigin, .sertifika-aksiyonlar, #aniPaneli details, .anon-katman { display: none !important; }
       main { max-width: 100%; padding: 0; }
       #aniPaneli { display: block !important; border: none; padding: 0; margin: 0; }
       .sertifika { border: 2px double #9A742B !important; background: #fff !important; }
@@ -293,11 +339,17 @@
 <body>
   <header>
     <a class="marka" href="/">TentiFor · Macera</a>
-    <nav class="nav-linkler">
-      <a href="/e24/">Evren</a>
-      <a href="/harita/">Harita</a>
-      <a href="/oyunlar/">Oyunlar</a>
-    </nav>
+    <div class="ust-sag">
+      <nav class="nav-linkler">
+        <a href="/e24/">Evren</a>
+        <a href="/harita/">Harita</a>
+        <a href="/oyunlar/">Oyunlar</a>
+      </nav>
+      <button id="btnAnonRozet" class="anon-rozet-btn" type="button" aria-haspopup="dialog" aria-expanded="false">
+        <span class="anon-nokta" aria-hidden="true"></span>
+        <span id="anonRozetYazi">Yerel Gezgin · İsteğe Bağlı Giriş</span>
+      </button>
+    </div>
   </header>
 
   <main>
@@ -724,6 +776,19 @@
       </div>
 
       <div id="sonucBanner" class="sonuc-banner gizli"></div>
+
+      <div id="odaKatilKutusu" class="oda-katil-kart gizli">
+        <h3 style="margin:0 0 4px; color:var(--y);">Bu Odaya Katıl</h3>
+        <p id="odaKatilAciklama" style="margin:0; font-size:13.5px; color:var(--y2);">
+          Bu aktif odada henüz kendi karakterin yok. Başka bir oyuncunun kontrolünü devralmak yerine kendi gezgininle odaya katıl.
+        </p>
+        <div class="oda-katil-satir">
+          <input id="inpKatilGezginAd" placeholder="Gezgin adın (örn: Kael)" maxlength="24" aria-label="Odaya katılacak gezgin adı">
+          <button id="btnOdayaKatil" class="ana" type="button">Bu Odaya Katıl</button>
+          <button id="btnKatilAnonAc" class="kucuk" type="button">Anon Kimlik ile Giriş</button>
+        </div>
+      </div>
+
       <div class="oyuncu-sekmeler" id="oyuncuSekmeleri"></div>
       <div id="durumBilgi" style="font-size:14px; color:var(--y2); margin-bottom:6px;"></div>
 
@@ -908,11 +973,96 @@
     </section>
   </main>
 
+  <div id="anonKatman" class="anon-katman gizli" role="dialog" aria-modal="true" aria-labelledby="anonBaslik">
+    <div class="anon-kart">
+      <div class="anon-ust">
+        <h2 id="anonBaslik" style="margin:0;">Anon Kimlik</h2>
+        <button id="btnAnonKapat" class="kucuk" type="button" aria-label="Anon Kimlik penceresini kapat">Kapat</button>
+      </div>
+      <div class="anon-gizlilik-not">
+        E-posta, telefon veya cihaz parmak izi yok. Giriş yapmadığın sürece sunucuya tek bir istek bile gönderilmez; tüm verilerin cihazında kalır.
+      </div>
+      <div id="anonDurumKutu" class="anon-durum-kutu">
+        <span id="anonDurumMetin">Mod: Yerel Gezgin</span>
+        <button id="btnAnonCikis" class="kucuk gizli" type="button">Çıkış Yap</button>
+      </div>
+
+      <div class="sekme-cubuk" id="anonSekmeler">
+        <button type="button" class="sekme-btn aktif" data-asekme="giris">Giriş Yap</button>
+        <button type="button" class="sekme-btn" data-asekme="kayit">Yeni Anon Kimlik Oluştur</button>
+        <button type="button" class="sekme-btn" data-asekme="ad">Kullanıcı Adı Değiştir</button>
+        <button type="button" class="sekme-btn" data-asekme="sifre">Şifre Değiştir</button>
+      </div>
+
+      <div id="aSekme-giris">
+        <label>Kullanıcı Adı (3-24 harf, rakam veya _)
+          <input id="anonGirisAd" autocomplete="username" maxlength="24" placeholder="örn: gece_gezgini">
+        </label>
+        <label>Şifre
+          <input id="anonGirisSifre" type="password" autocomplete="current-password" placeholder="En az 6 karakter">
+        </label>
+        <button id="btnAnonGiris" class="ana" type="button">Giriş Yap</button>
+      </div>
+
+      <div id="aSekme-kayit" class="gizli">
+        <label>Kullanıcı Adı (3-24 harf, rakam veya _)
+          <input id="anonKayitAd" autocomplete="username" maxlength="24" placeholder="örn: yeni_gezgin">
+        </label>
+        <label>Şifre (en az 6 karakter)
+          <input id="anonKayitSifre" type="password" autocomplete="new-password" placeholder="Güçlü bir şifre seç">
+        </label>
+        <button id="btnAnonKayit" class="ana" type="button">Anon Kimlik Oluştur</button>
+      </div>
+
+      <div id="aSekme-ad" class="gizli">
+        <p style="font-size:12.5px; color:var(--y2); margin:0 0 8px;">Arka plandaki <code>anonId</code> sabit kalır; oda kayıtların kopmaz.</p>
+        <label>Yeni Kullanıcı Adı
+          <input id="anonYeniAd" maxlength="24" placeholder="Yeni kullanıcı adın">
+        </label>
+        <label>Mevcut Şifre (doğrulama)
+          <input id="anonAdMevcutSifre" type="password" autocomplete="current-password">
+        </label>
+        <button id="btnAnonAdDegistir" class="ana" type="button">Kullanıcı Adını Güncelle</button>
+      </div>
+
+      <div id="aSekme-sifre" class="gizli">
+        <p style="font-size:12.5px; color:var(--y2); margin:0 0 8px;">Şifre değişince eski oturum biletleri geçersiz kılınır.</p>
+        <label>Mevcut Şifre
+          <input id="anonMevcutSifre" type="password" autocomplete="current-password">
+        </label>
+        <label>Yeni Şifre (en az 6 karakter)
+          <input id="anonYeniSifre" type="password" autocomplete="new-password">
+        </label>
+        <button id="btnAnonSifreDegistir" class="ana" type="button">Şifreyi Güncelle</button>
+      </div>
+
+      <div id="anonMesaj" class="anon-mesaj" role="status" aria-live="polite"></div>
+
+      <div id="anonSilAlani" class="anon-sil-alan gizli">
+        <h4 style="margin:0 0 6px; color:var(--tehlike);">Kimliği Kalıcı Sil</h4>
+        <p style="font-size:12.5px; color:var(--y2); margin:0 0 8px;">Sunucudaki anonim kimlik kaydın ve bu cihazdaki oturumun geri alınamaz biçimde silinir.</p>
+        <label>Mevcut Şifre (onay)
+          <input id="anonSilSifre" type="password" autocomplete="current-password" placeholder="Silmek için mevcut şifreni yaz">
+        </label>
+        <button id="btnAnonSil" class="tehlike" type="button">Kimliği Kalıcı Sil</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-yigin" id="toastYigin" aria-live="polite" aria-atomic="true"></div>
 
   <script type="module">
     import { MaceraMotoru } from "./../js/macera/macera-motor.js";
     import { TursoDepo } from "./../js/macera/macera-depo.js";
+    import {
+      anonDurumGetir,
+      anonKayitOl,
+      anonGirisYap,
+      anonKullaniciAdiDegistir,
+      anonSifreDegistir,
+      anonCikisYap,
+      anonVeriSil
+    } from "./../js/core/anon-kimlik.js";
     import { HAZIR_SENARYOLAR, senaryoBul } from "./../js/macera/macera-senaryolar.js";
     import { svgHaritaCiz } from "./../js/macera/macera-harita-svg.js";
     import { siteHaritalariniYukle, haritayiMaceraVerisineCevir, cokluHaritaCiz } from "./../js/macera/macera-harita-baglanti.js";
@@ -947,7 +1097,7 @@
       tursoUrl: "https://tentiformacera-theblackstone.aws-eu-central-1.turso.io",
       readToken: "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicm8iLCJpYXQiOjE3OTg1NzQ4OTIsImlkIjoiMDFhMmMzNWUtN2YwMS03NjBlLWJiYmYtNjllZmM1MzE4ZDI4Iiwia2lkIjoiVGxBNTdDbFBNeXllZkRVMU1uQU5MMnJxLXdmV0dMdjFlUmx0ZFF4MVFvRSIsInJpZCI6ImVhYTRiYTM3LTIxYzctNDk5Yy1hMzY3LTk0OWQ1Yjk5NmU5YyJ9.00jdzoqdVK6fpibqEf_o7UcPIiDctV521yK7wbtUi7Tc07rnAf35QvNQzUt5c6cRKLMpjuEAaTZqhA_F-NaRCA",
       workerWriteUrl: window.location.origin + "/api/macera",
-      biletGetir: async () => localStorage.getItem("tentifor_macera_bilet") || "misafir-bilet"
+      biletGetir: async () => anonDurumGetir()?.bilet || null
     });
     const motor = new MaceraMotoru(depo);
 
@@ -1996,6 +2146,7 @@
         const yeniOda = await motor.odaKur(yeniSablon.id, { oyuncular: oyuncuListesi });
         odaKod = yeniOda.kod;
         oyuncuId = Object.keys(yeniOda.oyuncular)[0];
+        yerelOdaOyuncuKaydet(yeniOda.kod, oyuncuId);
         goruntulenenHaritaId = veri.aktifHaritaId || null;
         window.history.replaceState(null, "", "?kod=" + yeniOda.kod);
         $("ySonuc").textContent = "";
@@ -2139,6 +2290,38 @@
       $("btnKodKopyala").classList.remove("gizli");
     }
 
+    function yerelOdaOyuncuAnahtari(kod) {
+      return `tentifor_macera_oda_oyuncu_${String(kod || "").toUpperCase()}`;
+    }
+    function yerelOdaOyuncuOku(kod) {
+      try { return localStorage.getItem(yerelOdaOyuncuAnahtari(kod)); } catch { return null; }
+    }
+    function yerelOdaOyuncuKaydet(kod, id) {
+      try { if (kod && id) localStorage.setItem(yerelOdaOyuncuAnahtari(kod), String(id)); } catch { /* sessiz */ }
+    }
+
+    function odaKatilKutusunuGuncelle() {
+      const kutu = $("odaKatilKutusu");
+      if (!kutu) return;
+      const aktifOda = oda && oda.mod === "aktif";
+      const odadaMi = !!(aktifOda && oyuncuId && oda.oyuncular && oda.oyuncular[oyuncuId]);
+      kutu.classList.toggle("gizli", !aktifOda || odadaMi);
+      if (aktifOda && !odadaMi) {
+        const anon = anonDurumGetir();
+        const inp = $("inpKatilGezginAd");
+        if (anon.mod === "bulut" && anon.kullaniciAdi) {
+          inp.value = anon.kullaniciAdi;
+          inp.readOnly = true;
+          $("odaKatilAciklama").textContent = `Anon kimliğin (${anon.kullaniciAdi}) ile bu odaya kendi karakterin olarak katılabilirsin.`;
+          $("btnKatilAnonAc").classList.add("gizli");
+        } else {
+          inp.readOnly = false;
+          $("odaKatilAciklama").textContent = "Bu aktif odada henüz kendi karakterin yok. Kendi gezgin adınla veya Anon Kimlik ile odaya katıl.";
+          $("btnKatilAnonAc").classList.remove("gizli");
+        }
+      }
+    }
+
     async function odaYukle(kod) {
       odaKod = kod;
       oda = await motor.odaGetir(kod);
@@ -2146,10 +2329,27 @@
       sablon = await motor.sablonGetir(oda.sablonId);
       sonOdaImzasi = odaImzasiHesapla(oda);
       durumBasligiGuncelle();
-      const ids = Object.keys(oda.oyuncular || {});
-      if (!oyuncuId || !oda.oyuncular[oyuncuId]) oyuncuId = ids[0] || null;
+      const oyuncularHarita = oda.oyuncular || {};
+      const anon = anonDurumGetir();
+      const kayitliId = yerelOdaOyuncuOku(kod);
+      if (anon.anonId && oyuncularHarita[anon.anonId]) {
+        oyuncuId = anon.anonId;
+      } else if (oyuncuId && oyuncularHarita[oyuncuId]) {
+        // mevcut seçili oyuncu geçerli
+      } else if (kayitliId && oyuncularHarita[kayitliId]) {
+        oyuncuId = kayitliId;
+      } else {
+        // Ziyaretçi odadaki oyunculardan biri değilse ilk oyuncunun kontrolünü devralmaz
+        oyuncuId = null;
+      }
       if (oda.mod === "ani") { pollingDurdur(); await aniGoster(); }
-      else { $("aniPaneli").classList.add("gizli"); $("gezerPaneli").classList.remove("gizli"); await gezerCiz(oda); pollingBaslat(); }
+      else {
+        $("aniPaneli").classList.add("gizli");
+        $("gezerPaneli").classList.remove("gizli");
+        odaKatilKutusunuGuncelle();
+        await gezerCiz(oda);
+        pollingBaslat();
+      }
     }
 
     async function gezerGuncelle() {
@@ -2325,6 +2525,7 @@
 
     async function gezerCiz(guncelOda) {
       if (!guncelOda) return;
+      odaKatilKutusunuGuncelle();
       const oyuncular = Object.values(guncelOda.oyuncular || {});
       const sekKutu = $("oyuncuSekmeleri");
       sekKutu.innerHTML = "";
@@ -2336,7 +2537,10 @@
         sekKutu.appendChild(b);
       }
       const oyuncu = guncelOda.oyuncular && guncelOda.oyuncular[oyuncuId];
-      if (!oyuncu) return;
+      if (!oyuncu) {
+        $("durumBilgi").textContent = "Bu odada henüz kendi karakterin yok. Yukarıdan kendi gezgininle katıl.";
+        return;
+      }
 
       const evren = evrenDurumunuHazirla(guncelOda.evren || {});
       const dugumler = evren.dugumler || (sablon && sablon.dugumler) || [];
@@ -2810,8 +3014,166 @@
     });
     $("btnSertifikaYazdir").addEventListener("click", () => window.print());
 
+    // ---- Anon Kimlik Çekmecesi (Sıfır İzlemeli · Opt-In) ----
+    function anonMesajYaz(metin, tur = "") {
+      const el = $("anonMesaj");
+      if (!el) return;
+      el.textContent = String(metin || "");
+      el.className = "anon-mesaj" + (tur ? ` ${tur}` : "");
+    }
+
+    function anonSekmeAc(sekme) {
+      const sekmeler = ["giris", "kayit", "ad", "sifre"];
+      for (const s of sekmeler) {
+        const panel = $(`aSekme-${s}`);
+        if (panel) panel.classList.toggle("gizli", s !== sekme);
+      }
+      document.querySelectorAll("#anonSekmeler [data-asekme]").forEach((btn) => {
+        btn.classList.toggle("aktif", btn.dataset.asekme === sekme);
+      });
+      anonMesajYaz("");
+    }
+
+    function anonRozetiGuncelle() {
+      const durum = anonDurumGetir();
+      const btn = $("btnAnonRozet");
+      const yazi = $("anonRozetYazi");
+      const bulutMu = durum.mod === "bulut" && !!durum.kullaniciAdi;
+      if (btn) btn.classList.toggle("bulut", bulutMu);
+      if (yazi) yazi.textContent = bulutMu ? durum.kullaniciAdi : "Yerel Gezgin · İsteğe Bağlı Giriş";
+      if ($("anonDurumMetin")) {
+        $("anonDurumMetin").textContent = bulutMu
+          ? `Aktif Kimlik: ${durum.kullaniciAdi} (${durum.anonId.slice(0, 13)}…)`
+          : "Mod: Yerel Gezgin (yalnızca bu cihaz)";
+      }
+      if ($("btnAnonCikis")) $("btnAnonCikis").classList.toggle("gizli", !bulutMu);
+      if ($("anonSilAlani")) $("anonSilAlani").classList.toggle("gizli", !bulutMu);
+      odaKatilKutusunuGuncelle();
+    }
+
+    function anonCekmeceAc(varsayilanSekme = null) {
+      anonRozetiGuncelle();
+      const durum = anonDurumGetir();
+      anonSekmeAc(varsayilanSekme || (durum.mod === "bulut" ? "ad" : "giris"));
+      $("anonKatman").classList.remove("gizli");
+      $("btnAnonRozet").setAttribute("aria-expanded", "true");
+    }
+
+    function anonCekmeceKapat() {
+      $("anonKatman").classList.add("gizli");
+      $("btnAnonRozet").setAttribute("aria-expanded", "false");
+    }
+
+    $("btnAnonRozet").addEventListener("click", () => anonCekmeceAc());
+    $("btnAnonKapat").addEventListener("click", () => anonCekmeceKapat());
+    $("anonKatman").addEventListener("click", (e) => {
+      if (e.target === $("anonKatman")) anonCekmeceKapat();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !$("anonKatman").classList.contains("gizli")) anonCekmeceKapat();
+    });
+    document.querySelectorAll("#anonSekmeler [data-asekme]").forEach((btn) => {
+      btn.addEventListener("click", () => anonSekmeAc(btn.dataset.asekme));
+    });
+
+    $("btnAnonGiris").addEventListener("click", async () => {
+      try {
+        anonMesajYaz("Giriş yapılıyor...");
+        const durum = await anonGirisYap($("anonGirisAd").value, $("anonGirisSifre").value);
+        $("anonGirisSifre").value = "";
+        anonRozetiGuncelle();
+        anonMesajYaz(`Hoş geldin, ${durum.kullaniciAdi}!`, "basari");
+        bildirimGoster(`Anon kimlik aktif: ${durum.kullaniciAdi}`, "basari", false);
+        if (oda && oda.oyuncular && oda.oyuncular[durum.anonId]) {
+          oyuncuId = durum.anonId;
+          await gezerCiz(oda);
+        }
+      } catch (e) { anonMesajYaz(e.message, "hata"); }
+    });
+
+    $("btnAnonKayit").addEventListener("click", async () => {
+      try {
+        anonMesajYaz("Anon kimlik oluşturuluyor...");
+        const durum = await anonKayitOl($("anonKayitAd").value, $("anonKayitSifre").value);
+        $("anonKayitSifre").value = "";
+        anonRozetiGuncelle();
+        anonMesajYaz(`Anon kimlik oluşturuldu: ${durum.kullaniciAdi}`, "basari");
+        bildirimGoster(`Yeni Anon kimlik hazır: ${durum.kullaniciAdi}`, "basari", false);
+      } catch (e) { anonMesajYaz(e.message, "hata"); }
+    });
+
+    $("btnAnonAdDegistir").addEventListener("click", async () => {
+      try {
+        anonMesajYaz("Kullanıcı adı güncelleniyor...");
+        const durum = await anonKullaniciAdiDegistir($("anonYeniAd").value, $("anonAdMevcutSifre").value);
+        $("anonAdMevcutSifre").value = "";
+        $("anonYeniAd").value = "";
+        anonRozetiGuncelle();
+        anonMesajYaz(`Kullanıcı adın güncellendi: ${durum.kullaniciAdi} (anonId korundu).`, "basari");
+        bildirimGoster(`Yeni kullanıcı adı: ${durum.kullaniciAdi}`, "basari", false);
+      } catch (e) { anonMesajYaz(e.message, "hata"); }
+    });
+
+    $("btnAnonSifreDegistir").addEventListener("click", async () => {
+      try {
+        anonMesajYaz("Şifre güncelleniyor...");
+        await anonSifreDegistir($("anonMevcutSifre").value, $("anonYeniSifre").value);
+        $("anonMevcutSifre").value = "";
+        $("anonYeniSifre").value = "";
+        anonRozetiGuncelle();
+        anonMesajYaz("Şifre güncellendi; eski oturum biletleri geçersiz kılındı.", "basari");
+        bildirimGoster("Anon kimlik şifresi güncellendi.", "basari", false);
+      } catch (e) { anonMesajYaz(e.message, "hata"); }
+    });
+
+    $("btnAnonCikis").addEventListener("click", () => {
+      anonCikisYap();
+      anonRozetiGuncelle();
+      anonMesajYaz("Cihazdaki oturum kapatıldı; yerel moda geçildi.", "basari");
+      bildirimGoster("Anon oturum kapatıldı.", "bilgi", false);
+    });
+
+    $("btnAnonSil").addEventListener("click", async () => {
+      try {
+        anonMesajYaz("Kimlik kalıcı olarak siliniyor...");
+        await anonVeriSil($("anonSilSifre").value);
+        $("anonSilSifre").value = "";
+        anonRozetiGuncelle();
+        anonSekmeAc("giris");
+        anonMesajYaz("Anon kimlik sunucudan ve bu cihazdan kalıcı olarak silindi.", "basari");
+        bildirimGoster("Anon kimlik kalıcı olarak silindi.", "uyari", false);
+      } catch (e) { anonMesajYaz(e.message, "hata"); }
+    });
+
+    $("btnKatilAnonAc").addEventListener("click", () => anonCekmeceAc("giris"));
+
+    $("btnOdayaKatil").addEventListener("click", async () => {
+      if (!odaKod || !oda) return;
+      const anon = anonDurumGetir();
+      const girilenAd = $("inpKatilGezginAd").value.trim();
+      const oyuncuPayload = (anon.mod === "bulut" && anon.anonId && anon.kullaniciAdi)
+        ? { id: anon.anonId, ad: anon.kullaniciAdi }
+        : { ad: girilenAd };
+      if (!oyuncuPayload.ad) {
+        bildirimGoster("Odaya katılmak için bir gezgin adı yaz.", "uyari", false);
+        return;
+      }
+      try {
+        const yeniOyuncu = await motor.oyuncuEkle(odaKod, oyuncuPayload);
+        oyuncuId = (yeniOyuncu && yeniOyuncu.id) || oyuncuPayload.id || null;
+        if (oyuncuId) yerelOdaOyuncuKaydet(odaKod, oyuncuId);
+        bildirimGoster(`Odaya katıldın: ${oyuncuPayload.ad}`, "basari");
+        await gezerGuncelle();
+      } catch (e) {
+        bildirimGoster("Odaya katılınamadı: " + e.message, "hata");
+      }
+    });
+
     // ---- Başlatma ----
     (async () => {
+      // Cihazdaki yerel anon durumunu oku (sunucuya istek atmaz)
+      anonRozetiGuncelle();
+
       // Varsayılan boş düzenlenebilir harita
       const bas = bosHaritaOlustur({ id: "dunya_1", ad: "Yeni Dünya", seviye: "dunya" });
       haritaNoktaEkle(bas, { x: 35, y: 50, ad: "Başlangıç Noktası", tur: "Şehir" });
