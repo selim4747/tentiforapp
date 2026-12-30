@@ -47,8 +47,11 @@ async function ready(url) {
   throw new Error(`Local app server did not start: ${output}`);
 }
 async function configureTelemetryOnly(context) {
-  // Isolate Cloudflare RUM only. App requests and runtime errors stay observable.
+  // Isolate Cloudflare RUM and Google AdSense only. App requests and runtime errors stay observable.
   await context.route('https://static.cloudflareinsights.com/beacon.min.js*', (route) => route.fulfill({
+    status: 200, contentType: 'application/javascript; charset=utf-8', body: ''
+  }));
+  await context.route('https://pagead2.googlesyndication.com/**', (route) => route.fulfill({
     status: 200, contentType: 'application/javascript; charset=utf-8', body: ''
   }));
 }
@@ -90,7 +93,7 @@ try {
   await page.waitForFunction(() => window.EVREN_ANSIKLOPEDI_SCHEMA?.categories?.length === 8);
   await page.waitForFunction(() => typeof veri !== 'undefined' && !!veri);
   await delay(250);
-  const startupExternal = requests.filter((request) => new URL(request.url).origin !== baseURL && !request.url.startsWith('https://static.cloudflareinsights.com/'));
+  const startupExternal = requests.filter((request) => new URL(request.url).origin !== baseURL && !request.url.startsWith('https://static.cloudflareinsights.com/') && !request.url.startsWith('https://pagead2.googlesyndication.com/'));
   assert.deepEqual(startupExternal, [], `local-only test must not contact external services: ${JSON.stringify(startupExternal)}`);
 
   const worldId = await page.evaluate(() => {
@@ -544,7 +547,7 @@ try {
   const allRequests = requests.concat(secondRequests);
   const external = allRequests.filter((request) => {
     const url = new URL(request.url);
-    const rum = url.hostname === 'static.cloudflareinsights.com';
+    const rum = url.hostname === 'static.cloudflareinsights.com' || url.hostname === 'pagead2.googlesyndication.com';
     const observedAppRead = isObservedAppRead(request);
     return url.origin !== baseURL && !rum && !observedAppRead;
   });
@@ -557,7 +560,7 @@ try {
   assert.equal(realAppReads.length, observedReadRequests.length, `every live in-app read API request must produce an observable response: ${JSON.stringify(missingReadResponses)}`);
   assert.deepEqual(localHttpErrors.concat(secondLocalHttpErrors), [], 'same-origin app responses must not hide HTTP 4xx/5xx failures');
   assert.deepEqual(requestFailures.concat(secondFailures), [], 'real application network requests must not be hidden or fail');
-  const writes = allRequests.filter((request) => new URL(request.url).origin !== baseURL && !['GET', 'HEAD'].includes(request.method) && !isObservedAppRead(request) && new URL(request.url).hostname !== 'static.cloudflareinsights.com');
+  const writes = allRequests.filter((request) => new URL(request.url).origin !== baseURL && !['GET', 'HEAD'].includes(request.method) && !isObservedAppRead(request) && new URL(request.url).hostname !== 'static.cloudflareinsights.com' && new URL(request.url).hostname !== 'pagead2.googlesyndication.com');
   assert.deepEqual(writes, [], `disposable local test must not write to remote APIs: ${JSON.stringify(writes)}`);
   await context.close();
   console.log('Universe encyclopedia Playwright: PASS (eight categories, 390px/desktop Wiki layout, sources, clean-profile image import/visibility, JSON rollback, stable deep links, refresh, Back/Forward and private drafts).');
