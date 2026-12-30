@@ -17,7 +17,7 @@ assert(!bildirim.includes('new Notification('), 'bildirim testi illegal Notifica
 assert(bildirim.includes('showNotification('), 'bildirim testi ServiceWorkerRegistration.showNotification kullanmalı');
 const guncellemeBildirimi = fs.readFileSync('js/core/46-guncelleme.js', 'utf8');
 assert(!guncellemeBildirimi.includes('new Notification('), 'güncelleme bildirimi illegal Notification constructor kullanmamalı');
-assert(guncellemeBildirimi.includes('showNotification('), 'güncelleme bildirimi ServiceWorkerRegistration.showNotification kullanmalı');
+assert(!guncellemeBildirimi.includes('showNotification('), 'rutin sürüm güncellemesi Chrome sistem bildirimi göndermemeli');
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://tentifor.com/', runScripts: 'outside-only' });
 const { window } = dom;
