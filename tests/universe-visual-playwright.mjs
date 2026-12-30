@@ -49,6 +49,9 @@ try {
   await context.route('https://static.cloudflareinsights.com/beacon.min.js*', (route) => route.fulfill({
     status: 200, contentType: 'application/javascript; charset=utf-8', body: ''
   }));
+  await context.route('https://pagead2.googlesyndication.com/**', (route) => route.fulfill({
+    status: 200, contentType: 'application/javascript; charset=utf-8', body: ''
+  }));
 
   const page = await context.newPage();
   const pageErrors = [];
@@ -67,7 +70,7 @@ try {
   await page.waitForFunction(() => typeof window.fanYeni === 'function' && typeof window.fanEserlerim === 'function' && typeof window.fanEserlerimYaz === 'function');
   await page.waitForFunction(() => typeof veri !== 'undefined' && !!veri);
   await delay(350);
-  const startupExternal = requests.filter((request) => new URL(request.url).origin !== baseURL && !request.url.startsWith('https://static.cloudflareinsights.com/'));
+  const startupExternal = requests.filter((request) => new URL(request.url).origin !== baseURL && !request.url.startsWith('https://static.cloudflareinsights.com/') && !request.url.startsWith('https://pagead2.googlesyndication.com/'));
   assert.deepEqual(startupExternal, [], `the local-only test shell must not contact external services: ${JSON.stringify(startupExternal)}`);
   const worldId = await page.evaluate(() => {
     const created = window.fanYeni('evren');
@@ -229,7 +232,7 @@ try {
     ['/rest/v1/rpc/evren_gorsel_haritayi_yukle', 'POST'], ['/rest/v1/rpc/evren_zaman_cizelgesi_yukle', 'POST'],
     ['/rest/v1/rpc/public_seo_sayfa', 'POST'], ['/rest/v1/liderlik', 'GET'], ['/rest/v1/kulup_savasi', 'GET']
   ]);
-  const external = requests.filter((request) => new URL(request.url).origin !== baseURL && !request.url.startsWith('https://static.cloudflareinsights.com/'));
+  const external = requests.filter((request) => new URL(request.url).origin !== baseURL && !request.url.startsWith('https://static.cloudflareinsights.com/') && !request.url.startsWith('https://pagead2.googlesyndication.com/'));
   const unexpected = external.filter((request) => {
     const parsed = new URL(request.url);
     return !(parsed.hostname.endsWith('.supabase.co') && liveReadMethods.get(parsed.pathname) === request.method);

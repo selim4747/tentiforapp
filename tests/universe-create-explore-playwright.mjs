@@ -43,6 +43,11 @@ try {
     contentType: 'application/javascript; charset=utf-8',
     body: ''
   }));
+  await context.route('https://pagead2.googlesyndication.com/**', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript; charset=utf-8',
+    body: ''
+  }));
   const page = await context.newPage();
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));

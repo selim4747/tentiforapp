@@ -43,6 +43,9 @@ async function isolateCloudflareRum(context) {
   await context.route('https://static.cloudflareinsights.com/beacon.min.js*', (route) => route.fulfill({
     status: 200, contentType: 'application/javascript; charset=utf-8', body: ''
   }));
+  await context.route('https://pagead2.googlesyndication.com/**', (route) => route.fulfill({
+    status: 200, contentType: 'application/javascript; charset=utf-8', body: ''
+  }));
 }
 function trackApplicationErrors(page) {
   page.on('pageerror', (error) => appErrors.push(error.stack || error.message));

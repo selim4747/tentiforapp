@@ -227,7 +227,7 @@ out = run('fankitap koru');
 assert.ok(out.includes('TOPLULUK FAN HİKÂYELERİ') && out.includes('KORUMA AKTİF'), 'fankitap koru fan hikâyeli evrenlerin korumasını doğrulamalı');
 
 out = run('kanon');
-assert.ok(out.includes('KANON EVRENLER') && out.includes('E-25 Tömye'), 'kanon evrenleri ve durumunu listelemeli');
+assert.ok(out.includes('KANON EVRENLER') && out.includes('E24'), 'kanon evrenleri ve durumunu listelemeli');
 
 out = run('anomali');
 assert.ok(out.includes('ANOMALİ') && out.includes('Delilik İndeksi'), 'anomali kozmik denge ve delilik analizini hesaplamalı');

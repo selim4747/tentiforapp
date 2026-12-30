@@ -17,4 +17,9 @@ export async function mockCloudflareRum(context) {
     contentType: 'application/javascript; charset=utf-8',
     body: '/* Cloudflare Web Analytics is intentionally mocked in tests. */'
   }));
+  await context.route('https://pagead2.googlesyndication.com/**', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript; charset=utf-8',
+    body: '/* Google AdSense is intentionally mocked in tests. */'
+  }));
 }

@@ -37,6 +37,9 @@ try {
   await context.route('https://static.cloudflareinsights.com/beacon.min.js*', (route) => route.fulfill({
     status: 200, contentType: 'application/javascript; charset=utf-8', body: ''
   }));
+  await context.route('https://pagead2.googlesyndication.com/**', (route) => route.fulfill({
+    status: 200, contentType: 'application/javascript; charset=utf-8', body: ''
+  }));
   const fixtureDigest = crypto.createHash('sha256').update('playwright-regresyon-kodu#dogrula').digest('hex');
   await context.route('**/veri.json*', async (route) => {
     const response = await route.fetch();
@@ -105,6 +108,9 @@ try {
     try { localStorage.setItem('tentiforapp_hickirik_gun', new Date().toISOString().slice(0, 10)); } catch {}
   });
   await visualContext.route('https://static.cloudflareinsights.com/beacon.min.js*', (route) => route.fulfill({
+    status: 200, contentType: 'application/javascript; charset=utf-8', body: ''
+  }));
+  await visualContext.route('https://pagead2.googlesyndication.com/**', (route) => route.fulfill({
     status: 200, contentType: 'application/javascript; charset=utf-8', body: ''
   }));
   await visualContext.route('**/veri.json*', async (route) => {
@@ -213,8 +219,8 @@ try {
   assert.deepEqual(visualConsoleErrors, [], `application console errors on the standalone admin route: ${visualConsoleErrors.join(' | ')}`);
   const disallowedWrites = visualRequests.filter((request) => /api\.github\.com|uploads\.github\.com|\/api\/evren-gorsel(?:\?|$)/i.test(request.url) && request.method !== 'GET');
   assert.deepEqual(disallowedWrites, [], 'visual tests must not upload to GitHub or write to production APIs');
-  const unexpectedExternal = visualRequests.filter((request) => new URL(request.url).origin !== baseURL && !request.url.startsWith('https://static.cloudflareinsights.com/'));
-  assert.deepEqual(unexpectedExternal, [], 'only the explicitly isolated Cloudflare RUM script may be external');
+  const unexpectedExternal = visualRequests.filter((request) => new URL(request.url).origin !== baseURL && !request.url.startsWith('https://static.cloudflareinsights.com/') && !request.url.startsWith('https://pagead2.googlesyndication.com/'));
+  assert.deepEqual(unexpectedExternal, [], 'only the explicitly isolated Cloudflare RUM and AdSense scripts may be external');
   await visualContext.close();
   await context.close();
   await browser.close();
