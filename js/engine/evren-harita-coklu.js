@@ -1848,6 +1848,18 @@
     /* Ziyaretçi görünümünde kaydırma sonrası yanlış seçim tıklamasını engeller; bina/sokak/alan seçimi sağlar. */
     document.addEventListener("click", function (e) {
       if (!EVS || !e.target || !e.target.closest) return;
+      const kapatBtn = e.target.closest("#evrenSayfa [data-evh-bilgi-kapat]");
+      if (kapatBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        EVS.secili = null;
+        EVS.seciliOge = null;
+        const aktifSvg = document.querySelector("#evrenSayfa .evh-svg");
+        if (aktifSvg) aktifSvg.querySelectorAll(".secili").forEach(function (el) { el.classList.remove("secili"); });
+        const kart = document.querySelector("#evrenSayfa .evh-kutu .evh-bilgi");
+        if (kart) kart.remove();
+        return;
+      }
       const svg = e.target.closest("#evrenSayfa .evh-svg");
       if (!svg) return;
       if (kaydirildi) {
@@ -1857,19 +1869,63 @@
         return;
       }
       if (!svg.classList.contains("duzenle")) {
+        const yerEl = e.target.closest("[data-evh-yer]");
         const binaEl = e.target.closest("[data-evh-bina]");
         const sokakEl = e.target.closest("[data-evh-sokak]");
         const kentalanEl = e.target.closest("[data-evh-kentalan]");
-        if (binaEl || sokakEl || kentalanEl) {
-          const yeni = binaEl
-            ? { tur: "bina", id: binaEl.getAttribute("data-evh-bina") }
-            : sokakEl
-              ? { tur: "sokak", id: sokakEl.getAttribute("data-evh-sokak") }
-              : { tur: "alan", id: kentalanEl.getAttribute("data-evh-kentalan") };
-          const ayni = EVS.seciliOge && EVS.seciliOge.tur === yeni.tur && EVS.seciliOge.id === yeni.id;
-          EVS.secili = null;
-          EVS.seciliOge = ayni ? null : yeni;
-          evrenSayfaCiz();
+        if (yerEl || binaEl || sokakEl || kentalanEl) {
+          e.stopPropagation();
+          if (yerEl) {
+            const id = yerEl.getAttribute("data-evh-yer");
+            EVS.secili = EVS.secili === id ? null : id;
+            EVS.seciliOge = null;
+          } else {
+            const yeni = binaEl
+              ? { tur: "bina", id: binaEl.getAttribute("data-evh-bina") }
+              : sokakEl
+                ? { tur: "sokak", id: sokakEl.getAttribute("data-evh-sokak") }
+                : { tur: "alan", id: kentalanEl.getAttribute("data-evh-kentalan") };
+            const ayni = EVS.seciliOge && EVS.seciliOge.tur === yeni.tur && EVS.seciliOge.id === yeni.id;
+            EVS.secili = null;
+            EVS.seciliOge = ayni ? null : yeni;
+          }
+          svg.querySelectorAll(".secili").forEach(function (el) { el.classList.remove("secili"); });
+          if (EVS.secili) {
+            svg.querySelectorAll('[data-evh-yer="' + CSS.escape(EVS.secili) + '"]').forEach(function (el) { el.classList.add("secili"); });
+          } else if (EVS.seciliOge) {
+            const attr = EVS.seciliOge.tur === "bina" ? "data-evh-bina" : (EVS.seciliOge.tur === "sokak" ? "data-evh-sokak" : "data-evh-kentalan");
+            svg.querySelectorAll("[" + attr + '="' + CSS.escape(EVS.seciliOge.id) + '"]').forEach(function (el) { el.classList.add("secili"); });
+          }
+          const kutu = svg.closest(".evh-kutu");
+          const sayfa = typeof evrenSayfaVerisi === "function" ? evrenSayfaVerisi() : null;
+          if (kutu && sayfa && typeof window.evrenHaritaVerisi === "function") {
+            const n = window.evrenHaritaVerisi(sayfa);
+            const html = EVS.secili
+              ? (typeof window.evrenSeciliFormu === "function" ? window.evrenSeciliFormu(sayfa, n) : "")
+              : (EVS.seciliOge ? evhKentSeciliFormu(n) : "");
+            const mevcut = kutu.querySelector(".evh-bilgi");
+            if (!html) {
+              if (mevcut) mevcut.remove();
+            } else {
+              const sarmal = document.createElement("div");
+              sarmal.innerHTML = html;
+              const yeniKart = sarmal.firstElementChild;
+              if (yeniKart) {
+                yeniKart.classList.add("evh-bilgi--cekmece");
+                const kapat = document.createElement("button");
+                kapat.type = "button";
+                kapat.className = "evh-bilgi-kapat";
+                kapat.setAttribute("data-evh-bilgi-kapat", "");
+                kapat.setAttribute("aria-label", "Bilgi kartını kapat");
+                kapat.textContent = "✕";
+                yeniKart.insertBefore(kapat, yeniKart.firstChild);
+                if (mevcut) mevcut.replaceWith(yeniKart);
+                else kutu.appendChild(yeniKart);
+              }
+            }
+          } else {
+            evrenSayfaCiz();
+          }
         }
       }
     }, true);

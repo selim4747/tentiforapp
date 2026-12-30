@@ -1757,3 +1757,36 @@ body:has(.tf-serit){scroll-padding-top:calc(var(--ust-h,62px) + 72px);padding-to
 }
 .hesap-hatirlat.tf-serit .dugme,.tf-davet-kutu.tf-serit .dugme,.tf-davet-kutu.tf-serit .tf-dv-kapat{min-height:44px;min-width:44px}
 #tfE24Ozet p,#evrenSayfa .kutu-y p,#evrenSayfa .evs-govde p,#evrenSayfa .fan-oku p,main .bolum p,#evrenSayfa .evs-roman p{max-width:58ch}
+
+/* Harita Hareket & Alt Bilgi Çekmecesi (Bottom Sheet) */
+#evrenSayfa .evh-svg{touch-action:none}
+#evrenSayfa .evh-kutu .evh-bilgi--cekmece{
+  position:sticky;
+  bottom:10px;
+  z-index:6;
+  margin-top:10px;
+  padding-right:40px;
+  box-shadow:0 10px 28px rgba(10,15,20,.18);
+  backdrop-filter:blur(8px);
+  animation:evhCekmeceGir .16s ease-out;
+}
+#evrenSayfa .evh-bilgi-kapat{
+  position:absolute;
+  top:8px;
+  right:8px;
+  width:30px;
+  height:30px;
+  border-radius:8px;
+  border:1px solid var(--cizgi,#cbd5e1);
+  background:transparent;
+  color:inherit;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-size:13px;
+}
+@keyframes evhCekmeceGir{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
