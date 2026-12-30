@@ -244,4 +244,18 @@ public class TentiforNativePlugin extends Plugin {
         call.resolve(result);
     }
 
+    @PluginMethod
+    public void consumePendingRoutes(PluginCall call) {
+        com.getcapacitor.JSArray routes = new com.getcapacitor.JSArray();
+        Activity baseActivity = getActivity();
+        if (baseActivity instanceof MainActivity) {
+            for (JSObject item : ((MainActivity) baseActivity).consumePendingRoutes()) {
+                routes.put(item);
+            }
+        }
+        JSObject result = new JSObject();
+        result.put("routes", routes);
+        call.resolve(result);
+    }
+
 }

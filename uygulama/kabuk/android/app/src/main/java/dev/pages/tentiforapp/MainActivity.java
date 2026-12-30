@@ -1,22 +1,63 @@
 package dev.pages.tentiforapp;
 
-import android.content.Intent;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import android.webkit.WebView;
 
+import androidx.activity.OnBackPressedCallback;
+
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.JSObject;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class MainActivity extends BridgeActivity {
-    private Intent pendingRouteIntent;
+    private static final AtomicLong ROUTE_SEQ = new AtomicLong(1);
+    private final List<JSObject> pendingRouteQueue = new ArrayList<>();
+    private OnBackPressedCallback backCallback;
+
     @Override
     public void onCreate(Bundle state) {
         registerPlugin(TentiforNativePlugin.class);
         createNotificationChannel();
         super.onCreate(state);
+        registerPredictiveBackHandler();
         handleRouteIntent(getIntent());
+    }
+
+    private void registerPredictiveBackHandler() {
+        backCallback = new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                WebView webView = getBridge() == null ? null : getBridge().getWebView();
+                if (webView == null) {
+                    triggerDefaultBack();
+                    return;
+                }
+                webView.evaluateJavascript(
+                        "(function(){window.__tf62BackHandled=false;window.dispatchEvent(new Event('tentifor-back-button'));return window.__tf62BackHandled?'1':'0';})()",
+                        value -> {
+                            if (!"\"1\"".equals(value)) {
+                                triggerDefaultBack();
+                            }
+                        });
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, backCallback);
+    }
+
+    private void triggerDefaultBack() {
+        if (backCallback != null) backCallback.setEnabled(false);
+        try {
+            getOnBackPressedDispatcher().onBackPressed();
+        } finally {
+            if (backCallback != null) backCallback.setEnabled(true);
+        }
     }
 
     private void createNotificationChannel() {
@@ -44,28 +85,17 @@ public class MainActivity extends BridgeActivity {
         super.onResume();
         WebView webView = getBridge() == null ? null : getBridge().getWebView();
         if (webView != null) {
-            webView.postDelayed(() -> {
-                webView.evaluateJavascript("window.dispatchEvent(new Event('capacitorResume'));", null);
-                if (pendingRouteIntent != null) {
-                    Intent pending = pendingRouteIntent;
-                    pendingRouteIntent = null;
-                    handleRouteIntent(pending);
-                }
-            }, 120);
+            webView.postDelayed(() ->
+                    webView.evaluateJavascript("window.dispatchEvent(new Event('capacitorResume'));", null), 120);
         }
     }
 
-    @Override
-    public void onBackPressed() {
-        if (getBridge() == null || getBridge().getWebView() == null) {
-            super.onBackPressed();
-            return;
+    public List<JSObject> consumePendingRoutes() {
+        synchronized (pendingRouteQueue) {
+            List<JSObject> snapshot = new ArrayList<>(pendingRouteQueue);
+            pendingRouteQueue.clear();
+            return snapshot;
         }
-        getBridge().getWebView().evaluateJavascript(
-                "(function(){window.__tf62BackHandled=false;window.dispatchEvent(new Event('tentifor-back-button'));return window.__tf62BackHandled?'1':'0';})()",
-                value -> {
-                    if (!"\"1\"".equals(value)) MainActivity.super.onBackPressed();
-                });
     }
 
     private void handleRouteIntent(Intent intent) {
@@ -75,26 +105,36 @@ public class MainActivity extends BridgeActivity {
                 || (Intent.ACTION_VIEW.equals(intent.getAction()) && intent.getData() != null);
         if ((route == null || route.isEmpty()) && shared) route = "#/fan";
         if (route == null || route.isEmpty()) return;
+
+        String id = "r-" + System.currentTimeMillis() + "-" + ROUTE_SEQ.getAndIncrement();
         String title = intent.getStringExtra(Intent.EXTRA_TITLE);
         String text = intent.getStringExtra(Intent.EXTRA_TEXT);
         String mime = intent.getType();
         String uri = intent.getDataString();
-        final String targetRoute = route;
-        final String sharedTitle = title == null ? "" : title;
-        final String sharedText = text == null ? "" : text;
-        final String sharedMime = mime == null ? "" : mime;
-        final String sharedUri = uri == null ? "" : uri;
-        WebView webView = getBridge() == null ? null : getBridge().getWebView();
-        if (webView == null) {
-            pendingRouteIntent = new Intent(intent);
-            return;
+
+        JSObject payload = new JSObject();
+        payload.put("id", id);
+        payload.put("route", route);
+        payload.put("title", title == null ? "" : title);
+        payload.put("text", text == null ? "" : text);
+        payload.put("mime", mime == null ? "" : mime);
+        payload.put("uri", uri == null ? "" : uri);
+
+        synchronized (pendingRouteQueue) {
+            if (pendingRouteQueue.size() >= 10) pendingRouteQueue.remove(0);
+            pendingRouteQueue.add(payload);
         }
-        String detail = "{route:" + org.json.JSONObject.quote(targetRoute)
-                + ",title:" + org.json.JSONObject.quote(sharedTitle)
-                + ",text:" + org.json.JSONObject.quote(sharedText)
-                + ",mime:" + org.json.JSONObject.quote(sharedMime)
-                + ",uri:" + org.json.JSONObject.quote(sharedUri) + "}";
+
+        WebView webView = getBridge() == null ? null : getBridge().getWebView();
+        if (webView == null) return;
+
+        String detail = "{id:" + org.json.JSONObject.quote(id)
+                + ",route:" + org.json.JSONObject.quote(route)
+                + ",title:" + org.json.JSONObject.quote(title == null ? "" : title)
+                + ",text:" + org.json.JSONObject.quote(text == null ? "" : text)
+                + ",mime:" + org.json.JSONObject.quote(mime == null ? "" : mime)
+                + ",uri:" + org.json.JSONObject.quote(uri == null ? "" : uri) + "}";
         String script = "(function(d){if(window.__tfQueueNativeRoute)window.__tfQueueNativeRoute(d);else{window.__tfPendingNativeRoutes=window.__tfPendingNativeRoutes||[];window.__tfPendingNativeRoutes.push(d);}})(" + detail + ");";
-        webView.postDelayed(() -> webView.evaluateJavascript(script, null), 350);
+        webView.postDelayed(() -> webView.evaluateJavascript(script, null), 180);
     }
 }
