@@ -1038,7 +1038,7 @@
       const sw = typeof navigator !== 'undefined' && navigator.serviceWorker && navigator.serviceWorker.controller ? 'AKTİF (Offline Ready)' : 'STANDBY';
       this.yaz(ekran, `
 <span class="term-parlak">Tömye Arşiv Çekirdeği:</span> Tentifor-MicroV6 (Build 6.3.15)
-<span class="term-vurgu">Kozmoloji    :</span> 24. Evren · Tömye (Aysız Gezegen / 28 Günlük Takvim)
+<span class="term-vurgu">Kozmoloji    :</span> E24 · Tömye (Aysız Gezegen / 28 Günlük Takvim)
 <span class="term-vurgu">Epok Yılı    :</span> 744 Tömye Yılı (Dünya: 2026.10)
 <span class="term-vurgu">Platform     :</span> Web PWA / Capacitor Shell Native
 <span class="term-vurgu">PWA Motoru   :</span> ${sw}
@@ -1093,7 +1093,7 @@
 
       const gecerliRotalar = [
         { id: 'arsiv', ad: 'Ana Sayfa & Karakterler' },
-        { id: 'tomye', ad: 'Tömye Evreni' },
+        { id: 'tomye', ad: 'E24' },
         { id: 'okuma', ad: 'Okuma Alanı & Roman' },
         { id: 'atolye', ad: 'Evren Kurucu Atölye' },
         { id: 'fan', ad: 'Fan Evrenleri' },
@@ -1664,7 +1664,7 @@ ${tumHikayeler.length ? tumHikayeler.map((h, i) => `<span class="term-vurgu">•
 
     komutKanon(ekran, altKomut) {
       const kanonlar = [
-        { id: 'e25', ad: 'E-25 Tömye', tur: 'Ana Evren (Kanon)', durum: 'MUTLAK KORUMA' },
+        { id: 'e24', ad: 'E24', tur: 'Ana Evren (Kanon)', durum: 'MUTLAK KORUMA' },
         { id: 'legacy-universe', ad: 'Eski arşiv içeriği', tur: 'Model Evreni', durum: 'KORUMALI' },
         { id: 'somdo', ad: 'Şomdo', tur: 'Kadim Yankı Evreni', durum: 'KORUMALI' },
         { id: 'kul', ad: 'Kül Evreni', tur: 'Gırılar Külliyatı', durum: 'KORUMALI' },

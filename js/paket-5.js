@@ -858,7 +858,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
     const perde = document.getElementById('perde');
     if (!perde) return;
     const evrenler = [
-      { id: 'tomye', ad: 'Tömye Evreni', kurallar: ['Gökyüzünde ay yoktur'] },
+      { id: 'e24', ad: 'E24', kurallar: ['Gökyüzünde ay yoktur'] },
       { id: 'e25', ad: 'E25 Evreni', kurallar: ['Sis ve boyut çatlağı'] }
     ];
     if (typeof window.fanEserlerim === 'function') {
@@ -6382,10 +6382,21 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
     var liste = yetkiler[String(evren || '').toLowerCase()] || [];
     return liste.indexOf(String(yetki || 'duzenle')) !== -1;
   };
+  window.kanonE24OzelYoneticiMi = function () {
+    return window.kanonEvrenYetkisiVar('e24', 'duzenle');
+  };
   window.kanonE26OzelYoneticiMi = function () {
     return window.kanonEvrenYetkisiVar('e26', 'duzenle');
   };
   window.kanonE26YetkiYukle = yukle;
+  window.addEventListener('tf-kanon-yetki-hazir', function () {
+    if (typeof evrenSayfaCiz === 'function' && document.querySelector('#evrenSayfa')) {
+      try { evrenSayfaCiz(); } catch (_) {}
+    }
+    if (typeof evrenAtolyeCiz === 'function' && document.querySelector('#evrenAtolyeAlan')) {
+      try { evrenAtolyeCiz(); } catch (_) {}
+    }
+  });
   window.addEventListener('tf-hesap-hazir', function () {
     yukleniyor = null;
     yukle();
@@ -8999,7 +9010,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
       const sw = typeof navigator !== 'undefined' && navigator.serviceWorker && navigator.serviceWorker.controller ? 'AKTİF (Offline Ready)' : 'STANDBY';
       this.yaz(ekran, `
 <span class="term-parlak">Tömye Arşiv Çekirdeği:</span> Tentifor-MicroV6 (Build 6.3.15)
-<span class="term-vurgu">Kozmoloji    :</span> 24. Evren · Tömye (Aysız Gezegen / 28 Günlük Takvim)
+<span class="term-vurgu">Kozmoloji    :</span> E24 · Tömye (Aysız Gezegen / 28 Günlük Takvim)
 <span class="term-vurgu">Epok Yılı    :</span> 744 Tömye Yılı (Dünya: 2026.10)
 <span class="term-vurgu">Platform     :</span> Web PWA / Capacitor Shell Native
 <span class="term-vurgu">PWA Motoru   :</span> ${sw}
@@ -9054,7 +9065,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
 
       const gecerliRotalar = [
         { id: 'arsiv', ad: 'Ana Sayfa & Karakterler' },
-        { id: 'tomye', ad: 'Tömye Evreni' },
+        { id: 'tomye', ad: 'E24' },
         { id: 'okuma', ad: 'Okuma Alanı & Roman' },
         { id: 'atolye', ad: 'Evren Kurucu Atölye' },
         { id: 'fan', ad: 'Fan Evrenleri' },
@@ -9625,7 +9636,7 @@ ${tumHikayeler.length ? tumHikayeler.map((h, i) => `<span class="term-vurgu">•
 
     komutKanon(ekran, altKomut) {
       const kanonlar = [
-        { id: 'e25', ad: 'E-25 Tömye', tur: 'Ana Evren (Kanon)', durum: 'MUTLAK KORUMA' },
+        { id: 'e24', ad: 'E24', tur: 'Ana Evren (Kanon)', durum: 'MUTLAK KORUMA' },
         { id: 'legacy-universe', ad: 'Eski arşiv içeriği', tur: 'Model Evreni', durum: 'KORUMALI' },
         { id: 'somdo', ad: 'Şomdo', tur: 'Kadim Yankı Evreni', durum: 'KORUMALI' },
         { id: 'kul', ad: 'Kül Evreni', tur: 'Gırılar Külliyatı', durum: 'KORUMALI' },
