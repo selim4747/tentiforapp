@@ -22,7 +22,12 @@ export const ANON_ISLEMLER = new Set([
   "anon_giris",
   "anon_ad_degistir",
   "anon_sifre_degistir",
-  "anon_sil"
+  "anon_sil",
+  "anon_cuzdan_kaydet",
+  "anon_cuzdan_getir",
+  "anon_izin_guncelle",
+  "anon_sifreli_taslak_kaydet",
+  "anon_sifreli_taslak_getir"
 ]);
 
 export function anonIslemMi(islem) {
@@ -39,6 +44,14 @@ function anahtarAd(kullaniciAdi) {
 
 function anahtarBilet(biletHashHex) {
   return `tentifor.anon.bilet.${biletHashHex}`;
+}
+
+function anahtarCuzdan(anonId) {
+  return `tentifor.anon.cuzdan.${anonId}`;
+}
+
+function anahtarTaslak(anonId, taslakId) {
+  return `tentifor.anon.taslak.${anonId}.${taslakId}`;
 }
 
 function baytToHex(bytes) {
@@ -314,6 +327,10 @@ export async function anonIslemIsle(islem, payload = {}, bilet = null, kvDepo) {
 
     await kvDepo.sil(anahtarAd(kayit.kullaniciAdi));
     await kvDepo.sil(anahtarBilet(biletHashHex));
+    await kvDepo.sil(anahtarCuzdan(kayit.anonId));
+    for (const tid of Array.isArray(kayit.taslakIdleri) ? kayit.taslakIdleri : []) {
+      await kvDepo.sil(anahtarTaslak(kayit.anonId, tid));
+    }
     await kvDepo.sil(anahtarId(kayit.anonId));
 
     return {
@@ -321,6 +338,91 @@ export async function anonIslemIsle(islem, payload = {}, bilet = null, kvDepo) {
       durum: 200,
       veri: { silindi: true }
     };
+  }
+
+  // Para, ödüller ve madalyalar anon kimlikte HER ZAMAN korunur (izin kapalı olsa da).
+  if (islem === "anon_cuzdan_kaydet") {
+    const bulunan = await bilettenKayitBul(bilet, kvDepo);
+    if (!bulunan) return { ok: false, durum: 401, hata: "Oturum geçersiz veya süresi dolmuş." };
+    const { kayit } = bulunan;
+    const mevcut = (await kvDepo.oku(anahtarCuzdan(kayit.anonId))) || { ecka: 0, oduller: [], madalyalar: [] };
+    const yeniCuzdan = {
+      ecka: typeof payload.ecka === "number" ? payload.ecka : mevcut.ecka,
+      oduller: Array.isArray(payload.oduller) ? [...new Set(payload.oduller)] : mevcut.oduller,
+      madalyalar: Array.isArray(payload.madalyalar) ? [...new Set(payload.madalyalar)] : mevcut.madalyalar,
+      guncellemeZamani: simdi
+    };
+    await kvDepo.yaz(anahtarCuzdan(kayit.anonId), yeniCuzdan);
+    return { ok: true, durum: 200, veri: { anonId: kayit.anonId, cuzdan: yeniCuzdan } };
+  }
+
+  if (islem === "anon_cuzdan_getir") {
+    const bulunan = await bilettenKayitBul(bilet, kvDepo);
+    if (!bulunan) return { ok: false, durum: 401, hata: "Oturum geçersiz veya süresi dolmuş." };
+    const { kayit } = bulunan;
+    const cuzdan = (await kvDepo.oku(anahtarCuzdan(kayit.anonId))) || { ecka: 0, oduller: [], madalyalar: [] };
+    return { ok: true, durum: 200, veri: { anonId: kayit.anonId, cuzdan } };
+  }
+
+  // Para/ödül/madalya hariç isteğe bağlı veritabanı izinleri kullanıcı tarafından anlık değiştirilebilir.
+  if (islem === "anon_izin_guncelle") {
+    const bulunan = await bilettenKayitBul(bilet, kvDepo);
+    if (!bulunan) return { ok: false, durum: 401, hata: "Oturum geçersiz veya süresi dolmuş." };
+    const { kayit } = bulunan;
+    const mevcutIzin = kayit.bulutIzinleri || { taslakBarindirma: false, evrenler: false, hikayeler: false, tercihler: false };
+    kayit.bulutIzinleri = {
+      taslakBarindirma: payload.taslakBarindirma !== undefined ? !!payload.taslakBarindirma : !!mevcutIzin.taslakBarindirma,
+      evrenler: payload.evrenler !== undefined ? !!payload.evrenler : !!mevcutIzin.evrenler,
+      hikayeler: payload.hikayeler !== undefined ? !!payload.hikayeler : !!mevcutIzin.hikayeler,
+      tercihler: payload.tercihler !== undefined ? !!payload.tercihler : !!mevcutIzin.tercihler
+    };
+    kayit.guncellemeZamani = simdi;
+    await kvDepo.yaz(anahtarId(kayit.anonId), kayit);
+    return { ok: true, durum: 200, veri: { anonId: kayit.anonId, bulutIzinleri: kayit.bulutIzinleri } };
+  }
+
+  // Şifreli evren/hikâye taslağı yalnızca kullanıcı "taslakBarindirma" hakkı verdiyse kabul edilir.
+  if (islem === "anon_sifreli_taslak_kaydet") {
+    const bulunan = await bilettenKayitBul(bilet, kvDepo);
+    if (!bulunan) return { ok: false, durum: 401, hata: "Oturum geçersiz veya süresi dolmuş." };
+    const { kayit } = bulunan;
+    if (!kayit.bulutIzinleri || !kayit.bulutIzinleri.taslakBarindirma) {
+      return { ok: false, durum: 403, hata: "Siteye taslak barındırma izni verilmemiş." };
+    }
+    const taslakId = String(payload.taslakId || "").trim();
+    if (!/^[a-zA-Z0-9_-]{2,64}$/.test(taslakId)) {
+      return { ok: false, durum: 400, hata: "Geçersiz taslak kimliği." };
+    }
+    const paket = payload.sifreliPaket;
+    if (!paket || paket.sifreli !== true || paket.alg !== "AES-GCM" || !paket.iv || !paket.veri) {
+      return { ok: false, durum: 400, hata: "Taslaklar yalnızca istemci tarafında AES-GCM ile şifrelenmiş olarak barındırılır." };
+    }
+    await kvDepo.yaz(anahtarTaslak(kayit.anonId, taslakId), {
+      taslakId,
+      anonId: kayit.anonId,
+      tur: String(payload.tur || "evren"),
+      sifreliPaket: paket,
+      guncellemeZamani: simdi
+    });
+    const liste = new Set(Array.isArray(kayit.taslakIdleri) ? kayit.taslakIdleri : []);
+    liste.add(taslakId);
+    kayit.taslakIdleri = [...liste];
+    kayit.guncellemeZamani = simdi;
+    await kvDepo.yaz(anahtarId(kayit.anonId), kayit);
+    return { ok: true, durum: 200, veri: { anonId: kayit.anonId, taslakId, kaydedildi: true } };
+  }
+
+  if (islem === "anon_sifreli_taslak_getir") {
+    const bulunan = await bilettenKayitBul(bilet, kvDepo);
+    if (!bulunan) return { ok: false, durum: 401, hata: "Oturum geçersiz veya süresi dolmuş." };
+    const { kayit } = bulunan;
+    const taslakId = String(payload.taslakId || "").trim();
+    if (!/^[a-zA-Z0-9_-]{2,64}$/.test(taslakId)) {
+      return { ok: false, durum: 400, hata: "Geçersiz taslak kimliği." };
+    }
+    const taslak = await kvDepo.oku(anahtarTaslak(kayit.anonId, taslakId));
+    if (!taslak) return { ok: false, durum: 404, hata: "Şifreli taslak bulunamadı." };
+    return { ok: true, durum: 200, veri: taslak };
   }
 
   return { ok: false, durum: 400, hata: `Desteklenmeyen anon işlem: ${islem}` };
