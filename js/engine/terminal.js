@@ -461,16 +461,17 @@
         var worlds = veri.kanonEvrenleri || {};
         if (!eId) {
           appendLine(container, 'Mevcut Kanon ve Resmi Evrenler:', 'head');
-          appendLine(container, '  • <b>tomye</b> : 24. Evren (Tömye Kanonu - Aysız gezegen)', 'good');
+          appendLine(container, '  • <b>e24</b> : E24 (Tömye gezegeni - Aysız gezegen)', 'good');
           Object.keys(worlds).forEach(function (kId) {
+            if (kId === 'e24') return;
             appendLine(container, '  • <b>' + kId + '</b> : ' + (worlds[kId].ad || kId), 'good');
           });
           if (veri.e99) appendLine(container, '  • <b>e99</b> : E99 Ortak Okur Evreni', 'good');
           appendLine(container, 'Detay için: evren <id> (Örn: evren e25)', 'dim');
           break;
         }
-        if (eId === 'tomye') {
-          appendLine(container, 'TÖMYE (24. Evren): Aysız bir gezegen, ayları 28 gün çeken bir takvim.', 'good');
+        if (eId === 'tomye' || eId === 'e24') {
+          appendLine(container, 'E24 · Tömye: Aysız bir gezegen, ayları 28 gün çeken bir takvim.', 'good');
         } else if (worlds[eId]) {
           appendLine(container, 'EVREN: <b>' + (worlds[eId].ad || eId) + '</b> [' + eId + ']', 'good');
           if (worlds[eId].ozet) appendLine(container, worlds[eId].ozet, 'dim');

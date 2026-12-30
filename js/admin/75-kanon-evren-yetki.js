@@ -26,10 +26,21 @@
     var liste = yetkiler[String(evren || '').toLowerCase()] || [];
     return liste.indexOf(String(yetki || 'duzenle')) !== -1;
   };
+  window.kanonE24OzelYoneticiMi = function () {
+    return window.kanonEvrenYetkisiVar('e24', 'duzenle');
+  };
   window.kanonE26OzelYoneticiMi = function () {
     return window.kanonEvrenYetkisiVar('e26', 'duzenle');
   };
   window.kanonE26YetkiYukle = yukle;
+  window.addEventListener('tf-kanon-yetki-hazir', function () {
+    if (typeof evrenSayfaCiz === 'function' && document.querySelector('#evrenSayfa')) {
+      try { evrenSayfaCiz(); } catch (_) {}
+    }
+    if (typeof evrenAtolyeCiz === 'function' && document.querySelector('#evrenAtolyeAlan')) {
+      try { evrenAtolyeCiz(); } catch (_) {}
+    }
+  });
   window.addEventListener('tf-hesap-hazir', function () {
     yukleniyor = null;
     yukle();

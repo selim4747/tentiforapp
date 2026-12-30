@@ -156,7 +156,7 @@
     const perde = document.getElementById('perde');
     if (!perde) return;
     const evrenler = [
-      { id: 'tomye', ad: 'Tömye Evreni', kurallar: ['Gökyüzünde ay yoktur'] },
+      { id: 'e24', ad: 'E24', kurallar: ['Gökyüzünde ay yoktur'] },
       { id: 'e25', ad: 'E25 Evreni', kurallar: ['Sis ve boyut çatlağı'] }
     ];
     if (typeof window.fanEserlerim === 'function') {
