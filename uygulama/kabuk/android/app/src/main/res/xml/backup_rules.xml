@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- KeyStore ile şifrelenen dosyalar yeni cihazda çözülemeyeceği için yedekten hariç tutulur. -->
+    <exclude domain="file" path="tentiforapp-state.json" />
+    <exclude domain="file" path="tentiforapp-state.json.tmp" />
+    <exclude domain="sharedpref" path="tentifor_native.xml" />
+</full-backup-content>

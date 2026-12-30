@@ -818,30 +818,37 @@ if (fs.existsSync(swPath) && fs.existsSync(indexPath)) {
   fs.writeFileSync(swPath, swIcerik, 'utf8');
 }
 
-// 5. Capacitor kabuk için www dizinini senkronize et
+// 5. Capacitor kabuk için www dizinini senkronize et (APK uyumlu & şişkinliksiz)
 const wwwDir = path.join(ROOT_DIR, 'uygulama', 'kabuk', 'www');
 if (fs.existsSync(path.dirname(wwwDir))) {
   const hataSayfasi = path.join(wwwDir, 'hata.html');
   fs.rmSync(wwwDir, { recursive: true, force: true });
   fs.mkdirSync(wwwDir, { recursive: true });
-  
+
   const dosyalarVeDizinler = [
     'index.html',
     'veri.json',
-  'veri.en.json',
+    'veri.en.json',
     'surum.json',
     'manifest.webmanifest',
     'favicon.ico',
     'sw.js',
-    'robots.txt',
-    'sitemap.xml',
-    'paylasim.png',
     'css',
     'js',
     'ikon',
     'yazitipi',
     'evrenler',
+    'macera',
+    'evrenatolye',
+    'evrenAtolye',
+    'evren-atolye',
   ];
+
+  const isApkExcludedPath = (relPath) => {
+    const norm = relPath.replaceAll('\\', '/');
+    if (norm === 'ikon/og' || norm.startsWith('ikon/og/')) return true;
+    return isHiddenUniverseAssetPath(relPath);
+  };
 
   for (const oge of dosyalarVeDizinler) {
     const kaynak = path.join(ROOT_DIR, oge);
@@ -849,14 +856,41 @@ if (fs.existsSync(path.dirname(wwwDir))) {
     if (fs.existsSync(kaynak)) {
       const stats = fs.statSync(kaynak);
       if (stats.isDirectory()) {
-        fs.cpSync(kaynak, hedef, { recursive: true, filter: (src) => !isHiddenUniverseAssetPath(path.relative(ROOT_DIR, src)) });
+        fs.cpSync(kaynak, hedef, { recursive: true, filter: (src) => !isApkExcludedPath(path.relative(ROOT_DIR, src)) });
       } else {
         copyPublicAsset(kaynak, hedef, oge);
       }
     }
   }
   fs.copyFileSync(path.join(wwwDir, "index.html"), hataSayfasi);
-  console.log('✓ uygulama/kabuk/www yerel APK varlıkları güncellendi');
+  console.log('✓ uygulama/kabuk/www yerel APK varlıkları güncellendi (macera dahil, ikon/og hariç)');
+}
+
+// 5.1 Android Gradle versionCode/versionName ve kabuk/package.json sürümünü senkronize et
+const gradleAppPath = path.join(ROOT_DIR, 'uygulama', 'kabuk', 'android', 'app', 'build.gradle');
+const shellPkgPath = path.join(ROOT_DIR, 'uygulama', 'kabuk', 'package.json');
+const semverParts = String(canonicalVersion || '').split('.').map(Number);
+if (semverParts.length === 3 && semverParts.every((n) => Number.isInteger(n) && n >= 0)) {
+  const expectedVersionCode = semverParts[0] * 1000 + semverParts[1] * 100 + semverParts[2] - 1;
+  if (fs.existsSync(gradleAppPath)) {
+    const gradleBefore = fs.readFileSync(gradleAppPath, 'utf8');
+    const gradleAfter = gradleBefore
+      .replace(/versionCode\s+\d+/, `versionCode ${expectedVersionCode}`)
+      .replace(/versionName\s+"[^"]+"/, `versionName "${canonicalVersion}"`);
+    if (gradleAfter !== gradleBefore) {
+      fs.writeFileSync(gradleAppPath, gradleAfter, 'utf8');
+      console.log(`✓ Android build.gradle sürümü senkronize edildi (${canonicalVersion} / code ${expectedVersionCode})`);
+    }
+  }
+  if (fs.existsSync(shellPkgPath)) {
+    const shellPkgRaw = fs.readFileSync(shellPkgPath, 'utf8');
+    const shellPkgObj = JSON.parse(shellPkgRaw);
+    if (shellPkgObj.version !== canonicalVersion) {
+      shellPkgObj.version = canonicalVersion;
+      fs.writeFileSync(shellPkgPath, `${JSON.stringify(shellPkgObj, null, 2)}\n`, 'utf8');
+      console.log(`✓ uygulama/kabuk/package.json sürümü senkronize edildi (${canonicalVersion})`);
+    }
+  }
 }
 
 // 6. Cloudflare Pages uyumluluğu için dist dizinini senkronize et
@@ -1009,8 +1043,8 @@ for (const root of [distDir, ROOT_DIR, wwwDir]) {
     fs.writeFileSync(target, yoneticiHtml, 'utf8');
   }
 }
-// Public SEO sayfalarını da kök dizin ve www ile eşitle; eski profil snapshot'ı
-// silinmiş yayın kayıtlarını taşımaya devam etmesin.
+// Public SEO sayfalarını yalnızca kök dizinle eşitle (APK www içine arama motoru
+// kopyaları konmaz; Capacitor SPA tüm rotaları index.html üzerinden açar).
 for (const route of [...staticSeoPages, ...publicSeoPages, ...appRoutes]) {
   const routePath = route.path || seoMetadata(route)?.route || '';
   const rel = routePath.replace(/^\/+|\/+$/g, '');
@@ -1019,13 +1053,11 @@ for (const route of [...staticSeoPages, ...publicSeoPages, ...appRoutes]) {
   const rootRoute = path.join(ROOT_DIR, rel);
   if (fs.existsSync(distRoute)) {
     fs.cpSync(distRoute, rootRoute, { recursive: true });
-    if (fs.existsSync(wwwDir)) fs.cpSync(distRoute, path.join(wwwDir, rel), { recursive: true });
   }
   const distFlat = path.join(distDir, `${rel}.html`);
   const rootFlat = path.join(ROOT_DIR, `${rel}.html`);
   if (fs.existsSync(distFlat)) {
     fs.copyFileSync(distFlat, rootFlat);
-    if (fs.existsSync(wwwDir)) fs.copyFileSync(distFlat, path.join(wwwDir, `${rel}.html`));
   }
 }
 // SEO ve uygulama sayfalarının sabit HTML'sinde gizli evren başlıkları kalmasın.
