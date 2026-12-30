@@ -162,6 +162,27 @@ function rozetHarfi(ad) {
   return String(ad || "?").slice(0, 2).toUpperCase();
 }
 
+const SVG_KAMERA_DURUM = new WeakMap();
+const SVG_YAKIN_MIN = 1;
+const SVG_YAKIN_MAKS = 4;
+
+function kameraSinirla(g, w, h) {
+  const k = Math.max(SVG_YAKIN_MIN, Math.min(SVG_YAKIN_MAKS, Number(g && g.k) || 1));
+  const vw = w / k;
+  const vh = h / k;
+  const maxX = Math.max(0, w - vw);
+  const maxY = Math.max(0, h - vh);
+  const x = Math.max(0, Math.min(maxX, Number(g && g.x) || 0));
+  const y = Math.max(0, Math.min(maxY, Number(g && g.y) || 0));
+  return { k, x, y };
+}
+
+function viewBoxMetni(g, w, h) {
+  const vw = w / g.k;
+  const vh = h / g.k;
+  return `${g.x.toFixed(2)} ${g.y.toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}`;
+}
+
 export function svgHaritaCiz(konteyner, secenekler = {}) {
   if (!konteyner) return;
   const dugumler = dugumleriNormalizeEt(secenekler.dugumler || []);
@@ -171,7 +192,7 @@ export function svgHaritaCiz(konteyner, secenekler = {}) {
   const komsuKisitli = !!secenekler.komsuKisitli;
   const onDugumSec = typeof secenekler.onDugumSec === "function" ? secenekler.onDugumSec : null;
 
-  konteyner.innerHTML = "";
+  konteyner.textContent = "";
   if (dugumler.length === 0) {
     const bos = document.createElement("div");
     bos.className = "svg-harita-bos";
@@ -191,9 +212,21 @@ export function svgHaritaCiz(konteyner, secenekler = {}) {
     }
   }
 
+  const onceki = SVG_KAMERA_DURUM.get(konteyner);
+  const ayniBoyut = onceki && onceki.genislik === genislik && onceki.yukseklik === yukseklik;
+  const kamera = ayniBoyut
+    ? kameraSinirla(onceki, genislik, yukseklik)
+    : { k: 1, x: 0, y: 0 };
+  let seciliBilgiId = (onceki && onceki.seciliBilgiId && konumlar[onceki.seciliBilgiId])
+    ? onceki.seciliBilgiId
+    : null;
+
+  const sahne = document.createElement("div");
+  sahne.className = "svg-harita-sahne";
+
   const svg = svgEl("svg", {
     class: "macera-svg-harita",
-    viewBox: `0 0 ${genislik} ${yukseklik}`,
+    viewBox: viewBoxMetni(kamera, genislik, yukseklik),
     preserveAspectRatio: "xMidYMid meet",
     role: "img",
     "aria-label": "İnteraktif Macera Düğüm Haritası"
@@ -225,9 +258,216 @@ export function svgHaritaCiz(konteyner, secenekler = {}) {
   }
   svg.appendChild(kenarKatmani);
 
+  // Alt bilgi çekmecesi (Bottom Sheet)
+  const cekmece = document.createElement("div");
+  cekmece.className = "svg-harita-cekmece";
+  cekmece.hidden = true;
+
+  function kameraKaydet() {
+    SVG_KAMERA_DURUM.set(konteyner, {
+      k: kamera.k,
+      x: kamera.x,
+      y: kamera.y,
+      genislik,
+      yukseklik,
+      seciliBilgiId
+    });
+  }
+
+  let yakinYuzdeEl = null;
+  function kameraUygula(yeni) {
+    const sinirli = kameraSinirla(yeni, genislik, yukseklik);
+    kamera.k = sinirli.k;
+    kamera.x = sinirli.x;
+    kamera.y = sinirli.y;
+    svg.setAttribute("viewBox", viewBoxMetni(kamera, genislik, yukseklik));
+    if (yakinYuzdeEl) yakinYuzdeEl.textContent = `${Math.round(kamera.k * 100)}%`;
+    kameraKaydet();
+  }
+
+  function noktayaOdaklan(pos, hedefK = 1.65) {
+    if (!pos) return;
+    const k = Math.max(SVG_YAKIN_MIN, Math.min(SVG_YAKIN_MAKS, hedefK));
+    const vw = genislik / k;
+    const vh = yukseklik / k;
+    kameraUygula({ k, x: pos.x - vw / 2, y: pos.y - vh / 2 });
+  }
+
+  const tutsak = !!(aktifOyuncu && aktifOyuncu.haritaKilidi);
+
+  function cekmeceCiz(dugumId) {
+    seciliBilgiId = dugumId || null;
+    kameraKaydet();
+    if (!seciliBilgiId) {
+      cekmece.hidden = true;
+      cekmece.textContent = "";
+      return;
+    }
+    const d = dugumler.find((item) => item.id === seciliBilgiId);
+    if (!d) {
+      cekmece.hidden = true;
+      return;
+    }
+    const kayit = durumlar[d.id] || {};
+    const durum = kayit.durum || "sakin";
+    const durumEtiket = durum === "kaos" ? "Kaos" : (durum === "dusman" ? "Düşman" : "Sakin");
+    const izSayisi = Array.isArray(kayit.izler) ? kayit.izler.length : 0;
+    const buradakiler = oyuncular.filter((o) => o.dugumId === d.id);
+    const buradaAktif = !!(aktifOyuncu && aktifOyuncu.dugumId === d.id);
+    const komsuMu = komsuSeti.has(d.id);
+    const erisilebilir = !buradaAktif && !tutsak && (!komsuKisitli || komsuMu);
+
+    cekmece.textContent = "";
+    const ust = document.createElement("div");
+    ust.className = "svg-cekmece-ust";
+
+    const baslikGrup = document.createElement("div");
+    baslikGrup.className = "svg-cekmece-baslik-grup";
+    const baslik = document.createElement("strong");
+    baslik.textContent = d.ad;
+    const rozet = document.createElement("span");
+    rozet.className = `svg-cekmece-durum svg-cekmece-durum--${durum}`;
+    rozet.textContent = izSayisi > 0 ? `${durumEtiket} · ${izSayisi} iz` : durumEtiket;
+    baslikGrup.appendChild(baslik);
+    baslikGrup.appendChild(rozet);
+
+    const kapatBtn = document.createElement("button");
+    kapatBtn.type = "button";
+    kapatBtn.className = "svg-cekmece-kapat";
+    kapatBtn.setAttribute("aria-label", "Düğüm bilgisini kapat");
+    kapatBtn.textContent = "✕";
+    kapatBtn.addEventListener("click", () => cekmeceCiz(null));
+
+    ust.appendChild(baslikGrup);
+    ust.appendChild(kapatBtn);
+    cekmece.appendChild(ust);
+
+    if (d.aciklama) {
+      const aciklama = document.createElement("p");
+      aciklama.className = "svg-cekmece-aciklama";
+      aciklama.textContent = d.aciklama;
+      cekmece.appendChild(aciklama);
+    }
+
+    const alt = document.createElement("div");
+    alt.className = "svg-cekmece-alt";
+    const meta = document.createElement("span");
+    meta.className = "svg-cekmece-meta";
+    if (buradakiler.length > 0) {
+      meta.textContent = `Gezginler: ${buradakiler.map((o) => o.ad).join(", ")}`;
+    } else if (komsuKisitli && !buradaAktif && !komsuMu) {
+      meta.textContent = "Doğrudan bağlantı yok · önce komşu düğüme ilerle";
+    } else if (buradaAktif) {
+      meta.textContent = "Şu an buradasın";
+    } else {
+      meta.textContent = "Sessiz bölge";
+    }
+    alt.appendChild(meta);
+
+    if (erisilebilir && onDugumSec) {
+      const gitBtn = document.createElement("button");
+      gitBtn.type = "button";
+      gitBtn.className = "svg-cekmece-git";
+      gitBtn.textContent = "Buraya İlerle →";
+      gitBtn.addEventListener("click", () => {
+        cekmeceCiz(null);
+        onDugumSec(d.id);
+      });
+      alt.appendChild(gitBtn);
+    }
+    cekmece.appendChild(alt);
+    cekmece.hidden = false;
+  }
+
+  // Birleşik işaretçi motoru (tek parmak/fare sürükleme + iki parmak pinch-zoom + tekerlek)
+  const isaretciler = new Map();
+  let surukleDurum = null;
+  let suruklendi = false;
+
+  function surukleBaslat() {
+    const kutu = svg.getBoundingClientRect();
+    const noktalar = Array.from(isaretciler.values());
+    if (!noktalar.length || !kutu.width || !kutu.height) return;
+    const mx = noktalar.reduce((t, p) => t + p.x, 0) / noktalar.length;
+    const my = noktalar.reduce((t, p) => t + p.y, 0) / noktalar.length;
+    const fx = (mx - kutu.left) / kutu.width;
+    const fy = (my - kutu.top) / kutu.height;
+    const vw = genislik / kamera.k;
+    const vh = yukseklik / kamera.k;
+    surukleDurum = {
+      kutu,
+      k0: kamera.k,
+      ax: kamera.x + fx * vw,
+      ay: kamera.y + fy * vh,
+      d0: noktalar.length > 1 ? Math.max(1, Math.hypot(noktalar[0].x - noktalar[1].x, noktalar[0].y - noktalar[1].y)) : 0
+    };
+  }
+
+  svg.addEventListener("pointerdown", (ev) => {
+    if (ev.pointerType === "mouse" && ev.button !== 0 && ev.button !== 1) return;
+    suruklendi = false;
+    isaretciler.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY });
+    try { svg.setPointerCapture(ev.pointerId); } catch {}
+    surukleBaslat();
+  });
+
+  svg.addEventListener("pointermove", (ev) => {
+    const kayit = isaretciler.get(ev.pointerId);
+    if (!kayit || !surukleDurum) return;
+    kayit.x = ev.clientX;
+    kayit.y = ev.clientY;
+    const hareket = Math.hypot(kayit.x - kayit.x0, kayit.y - kayit.y0);
+    if (hareket > 6 || isaretciler.size > 1) suruklendi = true;
+    if (!suruklendi) return;
+
+    const noktalar = Array.from(isaretciler.values());
+    const mx = noktalar.reduce((t, p) => t + p.x, 0) / noktalar.length;
+    const my = noktalar.reduce((t, p) => t + p.y, 0) / noktalar.length;
+    const fx = (mx - surukleDurum.kutu.left) / surukleDurum.kutu.width;
+    const fy = (my - surukleDurum.kutu.top) / surukleDurum.kutu.height;
+    let yeniK = surukleDurum.k0;
+    if (noktalar.length > 1 && surukleDurum.d0 > 0) {
+      const d1 = Math.max(1, Math.hypot(noktalar[0].x - noktalar[1].x, noktalar[0].y - noktalar[1].y));
+      yeniK = Math.max(SVG_YAKIN_MIN, Math.min(SVG_YAKIN_MAKS, surukleDurum.k0 * (d1 / surukleDurum.d0)));
+    }
+    const vw = genislik / yeniK;
+    const vh = yukseklik / yeniK;
+    kameraUygula({
+      k: yeniK,
+      x: surukleDurum.ax - fx * vw,
+      y: surukleDurum.ay - fy * vh
+    });
+  });
+
+  function isaretciBitir(ev) {
+    if (!isaretciler.has(ev.pointerId)) return;
+    isaretciler.delete(ev.pointerId);
+    try { svg.releasePointerCapture(ev.pointerId); } catch {}
+    if (isaretciler.size > 0) surukleBaslat();
+    else surukleDurum = null;
+  }
+  svg.addEventListener("pointerup", isaretciBitir);
+  svg.addEventListener("pointercancel", isaretciBitir);
+
+  svg.addEventListener("wheel", (ev) => {
+    ev.preventDefault();
+    const kutu = svg.getBoundingClientRect();
+    if (!kutu.width || !kutu.height) return;
+    const fx = (ev.clientX - kutu.left) / kutu.width;
+    const fy = (ev.clientY - kutu.top) / kutu.height;
+    const carpan = ev.deltaMode === 1 ? 16 : (ev.deltaMode === 2 ? 320 : 1);
+    const yeniK = Math.max(SVG_YAKIN_MIN, Math.min(SVG_YAKIN_MAKS, kamera.k * Math.exp(-ev.deltaY * carpan * 0.0022)));
+    const ax = kamera.x + fx * (genislik / kamera.k);
+    const ay = kamera.y + fy * (yukseklik / kamera.k);
+    kameraUygula({
+      k: yeniK,
+      x: ax - fx * (genislik / yeniK),
+      y: ay - fy * (yukseklik / yeniK)
+    });
+  }, { passive: false });
+
   // Düğüm katmanı
   const dugumKatmani = svgEl("g", { class: "svg-dugum-katmani" });
-  const tutsak = !!(aktifOyuncu && aktifOyuncu.haritaKilidi);
 
   for (const d of dugumler) {
     const pos = konumlar[d.id];
@@ -252,8 +492,8 @@ export function svgHaritaCiz(konteyner, secenekler = {}) {
         tiklanabilir ? "svg-dugum--tiklanabilir" : "svg-dugum--kilitli"
       ].filter(Boolean).join(" "),
       "data-dugum-id": d.id,
-      role: tiklanabilir ? "button" : "group",
-      tabindex: tiklanabilir ? "0" : "-1",
+      role: "button",
+      tabindex: "0",
       "aria-label": `${d.ad} (${durum})${uzakKilitli ? " — Doğrudan bağlantı yok" : ""}${buradakiler.length ? " — Gezginler: " + buradakiler.map((o) => o.ad).join(", ") : ""}`
     });
 
@@ -348,21 +588,80 @@ export function svgHaritaCiz(konteyner, secenekler = {}) {
       });
     }
 
-    if (tiklanabilir) {
-      grup.addEventListener("click", () => onDugumSec(d.id));
-      grup.addEventListener("keydown", (ev) => {
-        if (ev.key === "Enter" || ev.key === " ") {
-          ev.preventDefault();
-          onDugumSec(d.id);
-        }
-      });
-    }
+    const dugumEtkilesim = () => {
+      if (suruklendi) return;
+      if (tiklanabilir) {
+        cekmeceCiz(null);
+        onDugumSec(d.id);
+      } else {
+        cekmeceCiz(seciliBilgiId === d.id ? null : d.id);
+      }
+    };
+
+    grup.addEventListener("click", dugumEtkilesim);
+    grup.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        dugumEtkilesim();
+      }
+    });
 
     dugumKatmani.appendChild(grup);
   }
 
   svg.appendChild(dugumKatmani);
-  konteyner.appendChild(svg);
+
+  // Yüzen harita kontrolleri (+ / − / Sığdır / Konumuma Odaklan)
+  const kontroller = document.createElement("div");
+  kontroller.className = "svg-harita-kontroller";
+  kontroller.setAttribute("role", "toolbar");
+  kontroller.setAttribute("aria-label", "Harita yakınlaştırma ve odak kontrolleri");
+
+  const kontrolEkle = (metin, etiket, tikla) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "svg-kontrol-btn";
+    btn.textContent = metin;
+    btn.title = etiket;
+    btn.setAttribute("aria-label", etiket);
+    btn.addEventListener("click", tikla);
+    kontroller.appendChild(btn);
+    return btn;
+  };
+
+  kontrolEkle("+", "Haritaya yakınlaş", () => {
+    const yeniK = Math.min(SVG_YAKIN_MAKS, kamera.k * 1.35);
+    const mx = kamera.x + (genislik / kamera.k) / 2;
+    const my = kamera.y + (yukseklik / kamera.k) / 2;
+    kameraUygula({ k: yeniK, x: mx - (genislik / yeniK) / 2, y: my - (yukseklik / yeniK) / 2 });
+  });
+  kontrolEkle("−", "Haritadan uzaklaş", () => {
+    const yeniK = Math.max(SVG_YAKIN_MIN, kamera.k / 1.35);
+    const mx = kamera.x + (genislik / kamera.k) / 2;
+    const my = kamera.y + (yukseklik / kamera.k) / 2;
+    kameraUygula({ k: yeniK, x: mx - (genislik / yeniK) / 2, y: my - (yukseklik / yeniK) / 2 });
+  });
+  kontrolEkle("⤢", "Tüm haritaya sığdır", () => {
+    kameraUygula({ k: 1, x: 0, y: 0 });
+  });
+  if (aktifOyuncu && aktifOyuncu.dugumId && konumlar[aktifOyuncu.dugumId]) {
+    kontrolEkle("◎", "Aktif oyuncuya odaklan", () => {
+      noktayaOdaklan(konumlar[aktifOyuncu.dugumId], 1.75);
+      cekmeceCiz(aktifOyuncu.dugumId);
+    });
+  }
+
+  yakinYuzdeEl = document.createElement("span");
+  yakinYuzdeEl.className = "svg-kontrol-yuzde";
+  yakinYuzdeEl.textContent = `${Math.round(kamera.k * 100)}%`;
+  kontroller.appendChild(yakinYuzdeEl);
+
+  sahne.appendChild(svg);
+  sahne.appendChild(kontroller);
+  konteyner.appendChild(sahne);
+  konteyner.appendChild(cekmece);
+  if (seciliBilgiId) cekmeceCiz(seciliBilgiId);
+  kameraKaydet();
 }
 
 export default svgHaritaCiz;
