@@ -1381,7 +1381,7 @@
       EVS.seciliOge = { tur: "sokak", id: id };
       evrenSayfaCiz();
       const adGiris = document.querySelector("#evhKentAd");
-      if (adGiris) adGiris.focus();
+      if (adGiris) adGiris.focus({ preventScroll: true });
       return;
     }
 
@@ -1401,7 +1401,7 @@
       EVS.seciliOge = { tur: "alan", id: id };
       evrenSayfaCiz();
       const adGiris = document.querySelector("#evhKentAd");
-      if (adGiris) adGiris.focus();
+      if (adGiris) adGiris.focus({ preventScroll: true });
       return;
     }
 
@@ -1645,7 +1645,7 @@
         EVS.seciliOge = { tur: "bina", id: id };
         evrenSayfaCiz();
         const adEl = document.querySelector("#evhKentAd");
-        if (adEl) adEl.focus();
+        if (adEl) adEl.focus({ preventScroll: true });
         return;
       }
 
@@ -1668,7 +1668,7 @@
         EVS.mod = "sec";
         evrenSayfaCiz();
         const adEl = document.querySelector("#evhAd");
-        if (adEl) { adEl.focus(); adEl.select(); }
+        if (adEl) { adEl.focus({ preventScroll: true }); adEl.select(); }
         return;
       }
 
