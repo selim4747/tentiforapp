@@ -3,9 +3,21 @@ name: Android build
 on:
   push:
     branches: [main, 'feat/**']
+    tags:
+      - 'v*'
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      build_aab:
+        description: 'Play Store için imzalı .aab (App Bundle) da üret'
+        required: false
+        type: boolean
+        default: true
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -16,6 +28,7 @@ jobs:
     timeout-minutes: 35
     env:
       TF_ANDROID_SIGNING_READY: ${{ secrets.TF_ANDROID_KEYSTORE_BASE64 != '' && secrets.TF_ANDROID_KEYSTORE_PASSWORD != '' && secrets.TF_ANDROID_KEY_ALIAS != '' && secrets.TF_ANDROID_KEY_PASSWORD != '' }}
+      TF_BUILD_AAB: ${{ startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.build_aab == true) }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -63,6 +76,16 @@ jobs:
           TF_ANDROID_KEY_PASSWORD: ${{ secrets.TF_ANDROID_KEY_PASSWORD }}
         run: ./gradlew --no-daemon --stacktrace assembleRelease
 
+      - name: Build signed release AAB (Play Store)
+        if: env.TF_ANDROID_SIGNING_READY == 'true' && env.TF_BUILD_AAB == 'true'
+        working-directory: uygulama/kabuk/android
+        env:
+          TF_ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/tentifor-release.jks
+          TF_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.TF_ANDROID_KEYSTORE_PASSWORD }}
+          TF_ANDROID_KEY_ALIAS: ${{ secrets.TF_ANDROID_KEY_ALIAS }}
+          TF_ANDROID_KEY_PASSWORD: ${{ secrets.TF_ANDROID_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon --stacktrace bundleRelease
+
       - name: Build debug APK (signing secrets not configured)
         if: env.TF_ANDROID_SIGNING_READY != 'true'
         working-directory: uygulama/kabuk/android
@@ -74,8 +97,10 @@ jobs:
           apk="${{ env.TF_ANDROID_SIGNING_READY == 'true' && 'uygulama/kabuk/android/app/build/outputs/apk/release/app-release.apk' || 'uygulama/kabuk/android/app/build/outputs/apk/debug/app-debug.apk' }}"
           test -s "$apk"
           python3 - "$apk" <<'PY'
-          import json, re, sys, zipfile
-          with zipfile.ZipFile(sys.argv[1]) as archive:
+          import json, os, re, sys, zipfile
+          apk_path = sys.argv[1]
+          size_mb = os.path.getsize(apk_path) / (1024 * 1024)
+          with zipfile.ZipFile(apk_path) as archive:
               names = set(archive.namelist())
               config = json.loads(archive.read('assets/capacitor.config.json'))
               assert not config.get('server', {}).get('url'), 'APK cold start must use its bundled local web shell'
@@ -101,7 +126,7 @@ jobs:
                   relative = entry.split('?', 1)[0].lstrip('./') or 'index.html'
                   assert f'assets/public/{relative}' in names, f'precache asset missing from APK: {entry}'
               assert not any('34b-model-evreni.js' in entry for entry in entries), 'retired model asset must not be precached'
-              print(f'Offline APK shell verified: {len(entries)} precache assets (+ macera & anon-kasa)')
+              print(f'Offline APK shell verified: {len(entries)} precache assets (+ macera & anon-kasa) · {size_mb:.2f} MB')
           PY
           retired_pattern='cl''aude|et''erya|fornek-et''erya'
           if unzip -l "$apk" | grep -Eiq "$retired_pattern"; then
@@ -109,12 +134,22 @@ jobs:
             exit 1
           fi
           echo "APK doğrulandı: $apk"
+
       - name: Upload signed release APK
         if: env.TF_ANDROID_SIGNING_READY == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: tentiforapp-release-apk
           path: uygulama/kabuk/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload signed release AAB
+        if: env.TF_ANDROID_SIGNING_READY == 'true' && env.TF_BUILD_AAB == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tentiforapp-release-aab
+          path: uygulama/kabuk/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
 
