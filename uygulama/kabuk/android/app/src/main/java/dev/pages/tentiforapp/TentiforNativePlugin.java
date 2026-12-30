@@ -176,12 +176,15 @@ public class TentiforNativePlugin extends Plugin {
         }
         File target = durableStateFile();
         File temp = new File(target.getParentFile(), target.getName() + ".tmp");
-        try (FileOutputStream output = new FileOutputStream(temp)) {
-            output.write(encryptDurableState(value));
-            output.getFD().sync();
+        try {
+            byte[] encrypted = encryptDurableState(value);
+            try (FileOutputStream output = new FileOutputStream(temp)) {
+                output.write(encrypted);
+                output.getFD().sync();
+            }
             if (!temp.renameTo(target)) {
                 try (FileOutputStream fallback = new FileOutputStream(target)) {
-                    fallback.write(value.getBytes(StandardCharsets.UTF_8));
+                    fallback.write(encrypted);
                     fallback.getFD().sync();
                 }
                 temp.delete();
@@ -209,8 +212,9 @@ public class TentiforNativePlugin extends Plugin {
             while (length < bytes.length && (read = input.read(bytes, length, bytes.length - length)) != -1) {
                 length += read;
             }
+            byte[] actual = length == bytes.length ? bytes : java.util.Arrays.copyOf(bytes, length);
             JSObject result = new JSObject();
-            result.put("value", length > 0 ? decryptDurableState(bytes) : "");
+            result.put("value", length > 0 ? decryptDurableState(actual) : "");
             call.resolve(result);
         } catch (Exception error) {
             call.reject("Uygulama durumu okunamadı.", error);

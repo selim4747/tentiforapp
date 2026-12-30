@@ -42,4 +42,22 @@ assert.equal(capacitor.server.url, undefined, 'APK ilk olarak bundled local web 
 assert.equal(capacitor.server.cleartext, false, 'uzak site yalnızca HTTPS kullanmalı');
 assert.ok(capacitor.server.allowNavigation.includes('tentifor.com'));
 assert.ok(capacitor.server.allowNavigation.includes('www.tentifor.com'));
-console.log('Android native contracts: PASS (local offline shell, live HTTPS navigation, Capacitor plugin, biometric, widget, intents and CI)');
+
+// APK uyumluluk, şifreleme güvenliği ve boyut optimizasyonu sözleşmeleri
+const gradle = read('uygulama/kabuk/android/app/build.gradle');
+const proguard = read('uygulama/kabuk/android/app/proguard-rules.pro');
+const backupRules = read('uygulama/kabuk/android/app/src/main/res/xml/backup_rules.xml');
+const dataRules = read('uygulama/kabuk/android/app/src/main/res/xml/data_extraction_rules.xml');
+assert.doesNotMatch(plugin, /fallback\.write\(value\.getBytes/, 'saveAppState yedeği düz metin yazmamalı');
+assert.match(plugin, /Arrays\.copyOf\(bytes,\s*length\)/, 'loadAppState okunan uzunluğa göre kırpılmalı');
+assert.match(manifest, /android:fullBackupContent="@xml\/backup_rules"/);
+assert.match(manifest, /android:dataExtractionRules="@xml\/data_extraction_rules"/);
+assert.match(backupRules, /tentiforapp-state\.json/);
+assert.match(dataRules, /tentiforapp-state\.json/);
+assert.match(gradle, /minifyEnabled\s+true/);
+assert.match(gradle, /shrinkResources\s+true/);
+assert.match(proguard, /TentiforNativePlugin/);
+assert.ok(fs.existsSync(path.join(root, 'uygulama/kabuk/www/macera/index.html')), 'macera/index.html APK www içine dahil edilmeli');
+assert.ok(fs.existsSync(path.join(root, 'uygulama/kabuk/www/js/core/anon-kasa.js')), 'anon-kasa.js APK www içine dahil edilmeli');
+assert.equal(fs.existsSync(path.join(root, 'uygulama/kabuk/www/ikon/og')), false, 'SEO OG görselleri (ikon/og) APK www içine kopyalanmamalı');
+console.log('Android native contracts: PASS (local offline shell, live HTTPS navigation, macera/anon-kasa, R8, backup exclusion, encrypted fallback, Capacitor plugin, biometric, widget, intents and CI)');
