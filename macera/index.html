@@ -1038,6 +1038,47 @@
 
       <div id="anonMesaj" class="anon-mesaj" role="status" aria-live="polite"></div>
 
+      <div id="anonCikisUyari" class="oda-katil-kart gizli" style="margin-top:10px; border-color:var(--kaos); background:var(--kaos-z);">
+        <h4 style="margin:0 0 6px; color:var(--kaos);">Çıkmadan Önce Taslaklarını Kaydet</h4>
+        <p id="anonCikisUyariMetin" style="font-size:12.5px; color:var(--y); margin:0 0 10px;">
+          Taslaklarını çıkmadan önce hepsini .zip olarak telefona kaydet! Kaydetmezsen önbellekte kalır ve önbellek silinirse tamamen gider.
+        </p>
+        <div class="mekanik-butonlar">
+          <button id="btnCikisZipVeCik" class="ana kucuk" type="button">Tüm Taslakları .zip Kaydet ve Çık</button>
+          <button id="btnCikisYineDe" class="tehlike kucuk" type="button">Kaydetmeden Çık</button>
+          <button id="btnCikisVazgec" class="kucuk" type="button">Vazgeç</button>
+        </div>
+      </div>
+
+      <div id="anonIzinAlani" class="mufettis-kart" style="margin-top:12px;">
+        <h4 style="margin:0 0 6px;">Veri &amp; Gizlilik İzinleri (İstediğin An Değiştir)</h4>
+        <p style="font-size:12px; color:var(--sakin); margin:0 0 8px;">
+          Para (Eçka), ödüller ve madalyalar anon kimliğinde her zaman korunur; paranı kaybetmezsin. Aşağıdaki diğer tüm veriler isteğe bağlıdır:
+        </p>
+        <label class="kural-secenek">
+          <input type="checkbox" id="chkIzinTaslak">
+          <span>Siteye taslaklarımı (evrenler &amp; hikâyeler) kimliğimle şifrelenmiş olarak barındırma hakkı ver</span>
+        </label>
+        <label class="kural-secenek">
+          <input type="checkbox" id="chkIzinEvren">
+          <span>Anon evrenlerimi şifreli olarak veritabanına yedekle</span>
+        </label>
+        <label class="kural-secenek">
+          <input type="checkbox" id="chkIzinHikaye">
+          <span>Hikâyelerimi şifreli olarak veritabanına yedekle</span>
+        </label>
+        <label class="kural-secenek">
+          <input type="checkbox" id="chkIzinTercih">
+          <span>Diğer tercih ve ayarlarımı veritabanında sakla</span>
+        </label>
+        <div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--sinir);">
+          <button id="btnAnonZipIndir" class="kucuk altin" type="button">Tüm Taslakları .zip Olarak Telefona Kaydet</button>
+          <p style="font-size:11.5px; color:var(--y2); margin:6px 0 0;">
+            Veri şifren cihazda kalıcı site verisi olarak (önbellek temizlemede silinmeyecek biçimde) saklanır; cihazda yoksa Supabase yedeğinden çekilir.
+          </p>
+        </div>
+      </div>
+
       <div id="anonSilAlani" class="anon-sil-alan gizli">
         <h4 style="margin:0 0 6px; color:var(--tehlike);">Kimliği Kalıcı Sil</h4>
         <p style="font-size:12.5px; color:var(--y2); margin:0 0 8px;">Sunucudaki anonim kimlik kaydın ve bu cihazdaki oturumun geri alınamaz biçimde silinir.</p>
@@ -1063,6 +1104,15 @@
       anonCikisYap,
       anonVeriSil
     } from "./../js/core/anon-kimlik.js";
+    import {
+      anonVeriSifresiHazirla,
+      kaliciVeriSifresiSil,
+      supabaseVeriSifresiSil,
+      anonBulutIzinleriOku,
+      anonBulutIzinleriGuncelle,
+      taslaklariZipIndir,
+      cikisOncesiZipUyarisiGerekliMi
+    } from "./../js/core/anon-kasa.js";
     import { HAZIR_SENARYOLAR, senaryoBul } from "./../js/macera/macera-senaryolar.js";
     import { svgHaritaCiz } from "./../js/macera/macera-harita-svg.js";
     import { siteHaritalariniYukle, haritayiMaceraVerisineCevir, cokluHaritaCiz } from "./../js/macera/macera-harita-baglanti.js";
@@ -3091,13 +3141,71 @@
       } catch (e) { anonMesajYaz(e.message, "hata"); }
     });
 
+    function aktifMaceraTaslakListesi() {
+      const liste = [];
+      try {
+        if (taslak && taslak.haritalar && Object.keys(taslak.haritalar).length > 0) {
+          liste.push({
+            ad: "macera-taslagi.json",
+            icerik: {
+              ad: $("yAd") ? $("yAd").value : "Macera Taslağı",
+              aciklama: $("yAciklama") ? $("yAciklama").value : "",
+              taslak
+            }
+          });
+        }
+      } catch { /* sessiz */ }
+      return liste;
+    }
+
+    function anonIzinleriCiz() {
+      const izinler = anonBulutIzinleriOku();
+      if ($("chkIzinTaslak")) $("chkIzinTaslak").checked = !!izinler.taslakBarindirma;
+      if ($("chkIzinEvren")) $("chkIzinEvren").checked = !!izinler.evrenler;
+      if ($("chkIzinHikaye")) $("chkIzinHikaye").checked = !!izinler.hikayeler;
+      if ($("chkIzinTercih")) $("chkIzinTercih").checked = !!izinler.tercihler;
+    }
+
+    let sonZipAlindi = false;
+    function anonCikisiTamamla() {
+      $("anonCikisUyari").classList.add("gizli");
+      anonCikisYap();
+      anonRozetiGuncelle();
+      anonMesajYaz("Cihazdaki oturum kapatıldı; yerel moda geçildi.", "basari");
+      bildirimGoster("Anon oturum kapatıldı.", "bilgi", false);
+    }
+
+    for (const [id, alan] of [
+      ["chkIzinTaslak", "taslakBarindirma"],
+      ["chkIzinEvren", "evrenler"],
+      ["chkIzinHikaye", "hikayeler"],
+      ["chkIzinTercih", "tercihler"]
+    ]) {
+      if ($(id)) {
+        $(id).addEventListener("change", async (e) => {
+          const deger = !!e.target.checked;
+          await anonBulutIzinleriGuncelle({ [alan]: deger });
+          anonMesajYaz("Veri ve gizlilik tercihlerin güncellendi.", "basari");
+        });
+      }
+    }
+
+    $("btnAnonZipIndir").addEventListener("click", () => {
+      const paket = taslaklariZipIndir(aktifMaceraTaslakListesi());
+      sonZipAlindi = true;
+      anonMesajYaz(`Yedek indirildi: ${paket.dosyaAdi} (${paket.dosyaSayisi} taslak).`, "basari");
+      bildirimGoster(`Taslaklar .zip olarak kaydedildi: ${paket.dosyaAdi}`, "basari", false);
+    });
+
     $("btnAnonKayit").addEventListener("click", async () => {
       try {
         anonMesajYaz("Anon kimlik oluşturuluyor...");
         const durum = await anonKayitOl($("anonKayitAd").value, $("anonKayitSifre").value);
         $("anonKayitSifre").value = "";
+        await anonVeriSifresiHazirla({ anonDurum: durum }).catch(() => {});
         anonRozetiGuncelle();
-        anonMesajYaz(`Anon kimlik oluşturuldu: ${durum.kullaniciAdi}`, "basari");
+        anonIzinleriCiz();
+        anonMesajYaz(`Anon kimlik oluşturuldu: ${durum.kullaniciAdi} (veri şifren kalıcı site verisine kaydedildi).`, "basari");
         bildirimGoster(`Yeni Anon kimlik hazır: ${durum.kullaniciAdi}`, "basari", false);
       } catch (e) { anonMesajYaz(e.message, "hata"); }
     });
@@ -3127,22 +3235,48 @@
     });
 
     $("btnAnonCikis").addEventListener("click", () => {
-      anonCikisYap();
-      anonRozetiGuncelle();
-      anonMesajYaz("Cihazdaki oturum kapatıldı; yerel moda geçildi.", "basari");
-      bildirimGoster("Anon oturum kapatıldı.", "bilgi", false);
+      const uyari = cikisOncesiZipUyarisiGerekliMi(aktifMaceraTaslakListesi());
+      if (uyari.uyar && !sonZipAlindi) {
+        $("anonCikisUyariMetin").textContent = uyari.mesaj;
+        $("anonCikisUyari").classList.remove("gizli");
+        return;
+      }
+      anonCikisiTamamla();
     });
+
+    $("btnCikisZipVeCik").addEventListener("click", () => {
+      const paket = taslaklariZipIndir(aktifMaceraTaslakListesi());
+      sonZipAlindi = true;
+      bildirimGoster(`Taslaklar .zip olarak kaydedildi: ${paket.dosyaAdi}`, "basari", false);
+      anonCikisiTamamla();
+    });
+    $("btnCikisYineDe").addEventListener("click", () => anonCikisiTamamla());
+    $("btnCikisVazgec").addEventListener("click", () => $("anonCikisUyari").classList.add("gizli"));
 
     $("btnAnonSil").addEventListener("click", async () => {
       try {
+        const onceki = anonDurumGetir();
         anonMesajYaz("Kimlik kalıcı olarak siliniyor...");
         await anonVeriSil($("anonSilSifre").value);
+        if (onceki && onceki.anonId) {
+          await kaliciVeriSifresiSil(onceki.anonId).catch(() => {});
+          if (onceki.bilet) await supabaseVeriSifresiSil(onceki.anonId, onceki.bilet).catch(() => {});
+        }
         $("anonSilSifre").value = "";
         anonRozetiGuncelle();
         anonSekmeAc("giris");
         anonMesajYaz("Anon kimlik sunucudan ve bu cihazdan kalıcı olarak silindi.", "basari");
         bildirimGoster("Anon kimlik kalıcı olarak silindi.", "uyari", false);
       } catch (e) { anonMesajYaz(e.message, "hata"); }
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (sonZipAlindi) return;
+      const uyari = cikisOncesiZipUyarisiGerekliMi(aktifMaceraTaslakListesi());
+      if (uyari.uyar && !uyari.bulutAcik) {
+        e.preventDefault();
+        e.returnValue = uyari.mesaj;
+      }
     });
 
     $("btnKatilAnonAc").addEventListener("click", () => anonCekmeceAc("giris"));
@@ -3171,8 +3305,9 @@
 
     // ---- Başlatma ----
     (async () => {
-      // Cihazdaki yerel anon durumunu oku (sunucuya istek atmaz)
+      // Cihazdaki yerel anon durumunu ve izinleri oku (sunucuya istek atmaz)
       anonRozetiGuncelle();
+      anonIzinleriCiz();
 
       // Varsayılan boş düzenlenebilir harita
       const bas = bosHaritaOlustur({ id: "dunya_1", ad: "Yeni Dünya", seviye: "dunya" });

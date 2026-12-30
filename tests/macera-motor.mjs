@@ -33,6 +33,19 @@ import {
   anonIslemIsle,
   bellekMaceraDepoOlustur
 } from '../worker/tentimacera-anon.js';
+import {
+  veriSifresiUret,
+  kaliciVeriSifresiKaydet,
+  kaliciVeriSifresiOku,
+  kaliciVeriSifresiSil,
+  anonIcerikSifrele,
+  anonIcerikCoz,
+  githubEvrenCekVeAc,
+  anonBulutIzinleriGuncelle,
+  anonTaslakHazirlaVeSifrele,
+  taslaklariZiple,
+  cikisOncesiZipUyarisiGerekliMi
+} from '../js/core/anon-kasa.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -544,4 +557,123 @@ assert.ok(sonKoyOda.evren.anlaticiNotlari.some((n) => n.metin.includes('dayak ye
   assert.ok(maceraHtml.includes('odaKatilKutusu'), 'macera/index.html içinde Bu Odaya Katıl kutusu olmalı');
 }
 
-console.log('✓ tests/macera-motor.mjs geçti (35 metot, CSP/Turso, 3 senaryo, komşu kısıtı, site haritası, harita editörü, özel para birimi, sis perdesi, NPC, devriye düşman, görev, süreli kurallar, Olay Motoru v2, özel metinler, eşya kazanım mesajı, PvP etkileşim ve Sıfır İzlemeli Anon Kimlik).');
+// 10. Anon Kasa: Para/Ödül/Madalya Koruması, İsteğe Bağlı İzinler, AES-GCM Şifreleme, Supabase Yormayan GitHub Evren Açma ve ZIP Yedek
+{
+  const kasaDepolama = bellekDepolamaOlustur();
+  const tursoBellek = bellekMaceraDepoOlustur();
+
+  // Anon kullanıcı oluştur
+  const kayitRes = await anonIslemIsle('anon_kayit', { kullaniciAdi: 'kasa_gezgini', sifre: 'kasaSifre123' }, null, tursoBellek);
+  assert.equal(kayitRes.ok, true);
+  const { anonId, bilet } = kayitRes.veri;
+  const anonDurum = { anonId, kullaniciAdi: 'kasa_gezgini', bilet, mod: 'bulut' };
+
+  // 10a. İzinler kapalıyken bile para/ödül/madalya korunur
+  const cuzdanKayit = await anonIslemIsle(
+    'anon_cuzdan_kaydet',
+    { ecka: 250, oduller: ['ilk_zafer'], madalyalar: ['tomyeli_kasif'] },
+    bilet,
+    tursoBellek
+  );
+  assert.equal(cuzdanKayit.ok, true);
+  assert.equal(cuzdanKayit.veri.cuzdan.ecka, 250);
+  const cuzdanOku = await anonIslemIsle('anon_cuzdan_getir', {}, bilet, tursoBellek);
+  assert.equal(cuzdanOku.veri.cuzdan.ecka, 250);
+  assert.deepEqual(cuzdanOku.veri.cuzdan.madalyalar, ['tomyeli_kasif']);
+
+  // İzin kapalıyken şifreli taslak barındırma reddedilmeli (403)
+  const veriSifresi = veriSifresiUret();
+  const ornekEvren = { id: 'anon-e900', ad: 'Gizli Buzul Evreni', hikayeler: [{ baslik: 'Kuzey Notu', metin: 'Çok gizli metin.' }] };
+  const sifreliPaket = await anonIcerikSifrele(ornekEvren, veriSifresi);
+  assert.equal(sifreliPaket.sifreli, true);
+  assert.equal(sifreliPaket.alg, 'AES-GCM');
+  assert.ok(!JSON.stringify(sifreliPaket).includes('Gizli Buzul Evreni'), 'Şifreli pakette düz metin bulunmamalı');
+
+  const izinsizKayit = await anonIslemIsle(
+    'anon_sifreli_taslak_kaydet',
+    { taslakId: 'anon-e900', tur: 'evren', sifreliPaket },
+    bilet,
+    tursoBellek
+  );
+  assert.equal(izinsizKayit.ok, false);
+  assert.equal(izinsizKayit.durum, 403, 'Taslak barındırma izni olmadan buluta yazılamamalı');
+
+  // 10b. İzin açılınca şifreli taslak barındırılabilir ve şifreyle çözülür
+  const izinAc = await anonIslemIsle('anon_izin_guncelle', { taslakBarindirma: true, evrenler: true }, bilet, tursoBellek);
+  assert.equal(izinAc.ok, true);
+  assert.equal(izinAc.veri.bulutIzinleri.taslakBarindirma, true);
+  const izinliKayit = await anonIslemIsle(
+    'anon_sifreli_taslak_kaydet',
+    { taslakId: 'anon-e900', tur: 'evren', sifreliPaket },
+    bilet,
+    tursoBellek
+  );
+  assert.equal(izinliKayit.ok, true);
+  const cozulmus = await anonIcerikCoz(sifreliPaket, veriSifresi);
+  assert.equal(cozulmus.ad, 'Gizli Buzul Evreni');
+
+  // İstemci tarafı izin kapalı/açık kontrolü
+  await anonBulutIzinleriGuncelle({ taslakBarindirma: false }, { depolama: kasaDepolama, sunucuyaYaz: false });
+  const hakYok = await anonTaslakHazirlaVeSifrele(ornekEvren, { depolama: kasaDepolama, anonDurum, idbDevreDisi: true });
+  assert.equal(hakYok.barindirmaHakkiVar, false);
+
+  // 10c. Telefonda veri şifresi varsa Supabase'e HİÇ İSTEK ATILMAMALI
+  await kaliciVeriSifresiKaydet(anonId, veriSifresi, { depolama: kasaDepolama, idbDevreDisi: true });
+  let supabaseCagriSayisi = 0;
+  const mockGithubVeSupabaseFetch = async (url) => {
+    if (String(url).includes('raw.githubusercontent.com')) {
+      return { ok: true, status: 200, async json() { return sifreliPaket; } };
+    }
+    if (String(url).includes('/rest/v1/rpc/anonim_veri_sifresi_getir')) {
+      supabaseCagriSayisi += 1;
+      return { ok: true, status: 200, async json() { return { ok: true, anon_id: anonId, veri_sifresi: veriSifresi }; } };
+    }
+    return { ok: false, status: 404, async json() { return {}; } };
+  };
+  const githubUrl = 'https://raw.githubusercontent.com/selim4747/tentiforapp-media/main/anon-e900.json';
+  const ortakSecenek = { depolama: kasaDepolama, anonDurum, fetchFn: mockGithubVeSupabaseFetch, idbDevreDisi: true };
+
+  // Senaryo A: Telefonda doğru şifre var -> Supabase 0 çağrı
+  const acA = await githubEvrenCekVeAc(githubUrl, ortakSecenek);
+  assert.equal(acA.icerik.ad, 'Gizli Buzul Evreni');
+  assert.equal(acA.sifreKaynagi, 'telefon');
+  assert.equal(acA.supabaseIstegiAtildi, false);
+  assert.equal(supabaseCagriSayisi, 0, 'Telefonda veri şifresi varken Supabase çağrılmamalı');
+
+  // Senaryo B: Telefondaki şifre silinmiş -> Supabase'den çeker ve telefona kaydeder
+  await kaliciVeriSifresiSil(anonId, { depolama: kasaDepolama, idbDevreDisi: true });
+  const acB = await githubEvrenCekVeAc(githubUrl, ortakSecenek);
+  assert.equal(acB.icerik.ad, 'Gizli Buzul Evreni');
+  assert.equal(acB.sifreKaynagi, 'supabase');
+  assert.equal(acB.supabaseIstegiAtildi, true);
+  assert.equal(supabaseCagriSayisi, 1);
+  assert.equal(await kaliciVeriSifresiOku(anonId, { depolama: kasaDepolama, idbDevreDisi: true }), veriSifresi);
+
+  // Bir sonraki açılışta artık telefonda olduğu için Supabase tekrar çağrılmaz!
+  const acB2 = await githubEvrenCekVeAc(githubUrl, ortakSecenek);
+  assert.equal(acB2.sifreKaynagi, 'telefon');
+  assert.equal(supabaseCagriSayisi, 1);
+
+  // Senaryo C: Telefondaki şifre yanlış -> Supabase'den doğrusunu çekip açar ve telefonu düzeltir
+  await kaliciVeriSifresiKaydet(anonId, veriSifresiUret(), { depolama: kasaDepolama, idbDevreDisi: true });
+  const acC = await githubEvrenCekVeAc(githubUrl, ortakSecenek);
+  assert.equal(acC.icerik.ad, 'Gizli Buzul Evreni');
+  assert.equal(acC.sifreKaynagi, 'supabase');
+  assert.equal(supabaseCagriSayisi, 2);
+  assert.equal(await kaliciVeriSifresiOku(anonId, { depolama: kasaDepolama, idbDevreDisi: true }), veriSifresi);
+
+  // 10d. Saf ES6 ZIP üretici ve çıkış öncesi ZIP uyarısı
+  const ekTaslak = [{ ad: 'evren-taslagi.json', icerik: ornekEvren }];
+  const uyari = cikisOncesiZipUyarisiGerekliMi(ekTaslak, { depolama: kasaDepolama });
+  assert.equal(uyari.uyar, true);
+  assert.ok(uyari.mesaj.includes('.zip') && uyari.mesaj.includes('önbellek'), 'Çıkış uyarısı .zip ve önbellek bilgisini içermeli');
+
+  const zipSonuc = taslaklariZiple(ekTaslak, { depolama: kasaDepolama });
+  assert.ok(zipSonuc.dosyaAdi.endsWith('.zip'));
+  assert.equal(zipSonuc.zipBayt[0], 0x50); // 'P'
+  assert.equal(zipSonuc.zipBayt[1], 0x4b); // 'K'
+  assert.equal(zipSonuc.zipBayt[2], 0x03);
+  assert.equal(zipSonuc.zipBayt[3], 0x04);
+}
+
+console.log('✓ tests/macera-motor.mjs geçti (35 metot, CSP/Turso, 3 senaryo, komşu kısıtı, site haritası, harita editörü, özel para birimi, sis perdesi, NPC, devriye düşman, görev, süreli kurallar, Olay Motoru v2, özel metinler, eşya kazanım mesajı, PvP etkileşim, Sıfır İzlemeli Anon Kimlik ve Anon Kasa/Şifreli Taslak/ZIP).');
