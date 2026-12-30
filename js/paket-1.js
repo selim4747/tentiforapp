@@ -36,6 +36,7 @@ function rotadanYol(rotaMetni) {
   if (parcalar[0] === 'evrenatolye' || parcalar[0] === 'evrenAtolye') return '/atolye/';
   if (parcalar[0] === 'evren' && parcalar[1] === 'e126' && parcalar.length === 2) return yol(['evren', 'e126']);
   if (parcalar[0] === 'yonetici' || parcalar[0] === 'yönetici') return '/yonetici/';
+  if (parcalar[0] === 'macera') return '/macera/';
   if (parcalar[0] === 'ev') {
     if (parcalar[1] === 'e99' && parcalar.length === 2) return '/evren/e99/';
     if (parcalar.length === 2 && /^e\d+$/.test(parcalar[1])) return yol(['evren', parcalar[1]]);
@@ -94,6 +95,11 @@ function rotaBildir() {
 }
 
 function rotaGit(hedef, replace) {
+  const ham = String(hedef || '').trim();
+  if (ham === '/macera' || ham === '/macera/' || ham === '#/macera' || ham === '#macera') {
+    location.assign('/macera/');
+    return '/macera/';
+  }
   const yol = rotaHedefYol(hedef);
   const url = yol + location.search;
   const simdiki = location.pathname + location.search;
@@ -131,6 +137,7 @@ function rotaUygulamaYoluMu(href) {
     const url = new URL(href, location.origin);
     if (url.origin !== location.origin) return false;
     if (ROTA_STATIK_DOSYA.test(url.pathname)) return false;
+    if (url.pathname === '/macera' || url.pathname.indexOf('/macera/') === 0) return false;
     if (url.pathname.indexOf('/css/') === 0 || url.pathname.indexOf('/js/') === 0 || url.pathname.indexOf('/ikon/') === 0) return false;
     if (url.pathname.indexOf('/yazitipi/') === 0 || url.pathname.indexOf('/evrenler/') === 0) return false;
     if (url.pathname.indexOf('/uygulama/') === 0 || url.pathname.indexOf('/.well-known/') === 0) return false;
@@ -471,7 +478,7 @@ const GEZINME=[{id:"arsiv",ad:"Ana sayfa",ikon:"▤",bolumler:[["kesif","Keşif 
   var oncekiOdak=document.activeElement;
   var kat=document.createElement("div");kat.id="icindekiler";kat.className="ic-katman";kat._tfOncekiOdak=oncekiOdak;
   var say=function(id){if(!bolumErisimi(id))return 0;return id==="arsiv"?(veri.karakterler||[]).filter(function(p){return typeof kanonKimlikListedeGorunur!=="function"||kanonKimlikListedeGorunur(p)}).length:id==="evren"?(veri.evren||[]).length:id==="zaman"?(veri.zamanCizelgesi||[]).length:id==="harita"&&typeof tumHaritaYerleri==="function"?tumHaritaYerleri().length:id==="mektuplar"?(veri.mektuplar||[]).length:id==="alintilar"?(veri.alintilar||[]).length:id==="sozluk"?(veri.sozluk||[]).length:id==="yankilar"?(veri.yankilar||[]).length:id==="galeri"?(veri.galeri||[]).length:id==="bilinmeyenler"?(veri.bilinmeyenler||[]).length:id==="oyunlar"?6:0};
-  var satirlar=function(raf){return raf.bolumler.map(function(item){var id=item[0],adet=say(id);return "<button class=\"ic-satir\" data-gez-git=\""+id+"\"><span class=\"ic-ad\">"+kacir(item[1])+kanonKilitIsareti(id)+"</span>"+(adet?"<span class=\"ic-sayi\">"+adet+"</span>":"")+"</button>"}).join("")};
+  var satirlar=function(raf){return raf.bolumler.map(function(item){var id=item[0],adet=say(id);if(id==="macera")return "<a class=\"ic-satir\" href=\"/macera/\"><span class=\"ic-ad\">"+kacir(item[1])+"</span></a>";return "<button class=\"ic-satir\" data-gez-git=\""+id+"\"><span class=\"ic-ad\">"+kacir(item[1])+kanonKilitIsareti(id)+"</span>"+(adet?"<span class=\"ic-sayi\">"+adet+"</span>":"")+"</button>"}).join("")};
   kat.innerHTML="<div class=\"ic-panel\" role=\"dialog\" aria-modal=\"true\" aria-label=\"İçindekiler\"><div class=\"ic-ust\"><div><h3>İçindekiler</h3><p class=\"ic-aciklama\">Bir raf seç; ayrıntılı sayfalar yalnızca gerektiğinde açılsın.</p></div><button class=\"pencere-kapat\" data-ic-kapat=\"1\" aria-label=\"Kapat\">✕</button></div>"+IC_RAF.map(function(raf,index){return "<details class=\"ic-raf\""+(index<2?" open":"")+"><summary><span>"+kacir(raf.ad)+"</span><small>"+raf.bolumler.length+" bölüm</small></summary><div class=\"ic-raf-ic\">"+satirlar(raf)+"</div></details>"}).join("")+"</div>";
   kat.addEventListener("keydown",function(ev){if(ev.key==="Escape"){ev.stopPropagation();var geri=kat._tfOncekiOdak;kat.remove();if(geri&&geri.focus)try{geri.focus()}catch{}return}if(ev.key!=="Tab")return;var odaklanabilir=Array.from(kat.querySelectorAll('button,a[href],summary,input,select,textarea,[tabindex]:not([tabindex="-1"])')).filter(function(el){return el.offsetParent!==null});if(!odaklanabilir.length)return;var ilk=odaklanabilir[0],son=odaklanabilir[odaklanabilir.length-1];if(ev.shiftKey&&document.activeElement===ilk){ev.preventDefault();son.focus()}else if(!ev.shiftKey&&document.activeElement===son){ev.preventDefault();ilk.focus()}});
   document.body.appendChild(kat);
@@ -520,14 +527,15 @@ function kilitAyarlariniHazirla(){if(typeof veri==="undefined"||!veri)return{gen
     if (document.documentElement.hasAttribute("data-standalone-admin")) return;
     const aktif = aktifGrupId();
     const mevcut = Array.from(nav.querySelectorAll("[data-tf-gez-sekme]")).map(el => el.dataset.tfGezSekme);
-    const zaten4 = mevcut.length === 4 && GRUPLAR.every((g, i) => mevcut[i] === g.id) && !!nav.querySelector("#icindekilerBtn");
+    const zaten4 = mevcut.length === 4 && GRUPLAR.every((g, i) => mevcut[i] === g.id) && !!nav.querySelector("#icindekilerBtn") && !!nav.querySelector("[data-tf-macera-link]");
 
     if (!zaten4) {
       nav.innerHTML =
         '<button class="gez-btn" id="icindekilerBtn" type="button" aria-label="Tüm sayfalar ve içindekiler" aria-haspopup="dialog">☰ Tüm sayfalar</button>' +
         GRUPLAR.map(g =>
           '<a class="gez-btn" href="/' + g.hedef.slice(1) + '/" data-tf-gez-sekme="' + g.id + '" data-gez-git="' + g.hedef.slice(1) + '">' + g.ad + '</a>'
-        ).join("");
+        ).join("") +
+        '<a class="gez-btn" href="/macera/" data-tf-macera-link="1">Macera</a>';
     }
     nav.querySelectorAll("[data-tf-gez-sekme]").forEach(el => {
       const secili = el.dataset.tfGezSekme === aktif;

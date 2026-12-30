@@ -19,6 +19,20 @@ import {
   haritaAltGecitEkle,
   tumOynanabilirDugumleriTopla
 } from '../js/macera/macera-harita-editor.js';
+import {
+  ANON_DEPOLAMA_ANAHTARI,
+  anonDurumGetir,
+  anonKayitOl,
+  anonGirisYap,
+  anonKullaniciAdiDegistir,
+  anonSifreDegistir,
+  anonCikisYap,
+  anonVeriSil
+} from '../js/core/anon-kimlik.js';
+import {
+  anonIslemIsle,
+  bellekMaceraDepoOlustur
+} from '../worker/tentimacera-anon.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -433,4 +447,101 @@ const sonKoyOda = await motor.odaGetir(koyOda.kod);
 assert.equal(sonKoyOda.evren.bayraklar.ihanet_yasandi, true);
 assert.ok(sonKoyOda.evren.anlaticiNotlari.some((n) => n.metin.includes('dayak yedin -3 can')), 'İhanet mesajı anlatıcı notlarına yazılmalı');
 
-console.log('✓ tests/macera-motor.mjs geçti (35 metot, CSP/Turso, 3 senaryo, komşu kısıtı, site haritası, harita editörü, özel para birimi, sis perdesi, NPC, devriye düşman, görev, süreli kurallar, Olay Motoru v2, özel metinler, eşya kazanım mesajı ve PvP etkileşim).');
+// 9. Sıfır İzlemeli "Anon Kimlik" Sistemi (Opt-In, PBKDF2, Ad/Şifre Değiştirme, Kalıcı Silme)
+{
+  const anonDepolama = bellekDepolamaOlustur();
+  const tursoBellek = bellekMaceraDepoOlustur();
+  let agIstekSayisi = 0;
+
+  const mockFetch = async (_url, init) => {
+    agIstekSayisi += 1;
+    const govde = JSON.parse(init.body);
+    const sonuc = await anonIslemIsle(govde.islem, govde.payload, govde.bilet || null, tursoBellek);
+    return {
+      ok: sonuc.ok,
+      status: sonuc.durum,
+      async json() {
+        return sonuc.ok ? { veri: sonuc.veri } : { hata: sonuc.hata };
+      }
+    };
+  };
+  const secenekler = { depolama: anonDepolama, fetchFn: mockFetch, workerUrl: 'https://tentifor.com/api/macera' };
+
+  // 9a. Giriş yapılmadan ağ isteği atılmamalı
+  const baslangic = anonDurumGetir(secenekler);
+  assert.equal(baslangic.mod, 'yerel');
+  assert.equal(baslangic.anonId, null);
+  assert.equal(baslangic.bilet, null);
+  assert.equal(agIstekSayisi, 0, 'anonDurumGetir() sunucuya istek atmamalı');
+
+  anonCikisYap(secenekler);
+  assert.equal(agIstekSayisi, 0, 'anonCikisYap() sunucuya istek atmamalı');
+
+  // 9b. Kayıt ol (düz metin şifre ne localStorage'da ne DB'de bulunmamalı)
+  const kayit = await anonKayitOl('gece_gezgini', 'gizliSifre123', secenekler);
+  assert.equal(kayit.mod, 'bulut');
+  assert.ok(kayit.anonId.startsWith('anon_'), 'anonId "anon_" ön ekiyle başlamalı');
+  assert.equal(kayit.kullaniciAdi, 'gece_gezgini');
+  assert.ok(kayit.bilet && kayit.bilet.length > 20);
+  assert.equal(agIstekSayisi, 1);
+
+  const yerelHam = anonDepolama.getItem(ANON_DEPOLAMA_ANAHTARI);
+  assert.ok(!yerelHam.includes('gizliSifre123'), 'Düz metin şifre localStorage içine yazılmamalı');
+  const dbTumMetin = [...tursoBellek.tablo.values()].join('\n');
+  assert.ok(!dbTumMetin.includes('gizliSifre123'), 'Düz metin şifre veritabanında saklanmamalı');
+  assert.ok(tursoBellek.tablo.has(`tentifor.anon.id.${kayit.anonId}`), 'tentifor.anon.id.<anonId> anahtarı olmalı');
+  assert.ok(tursoBellek.tablo.has('tentifor.anon.ad.gece_gezgini'), 'tentifor.anon.ad.<ad> anahtarı olmalı');
+
+  // 9c. Kullanıcı adı değiştirme (anonId sabit kalır, eski ad serbest kalır)
+  const eskiAnonId = kayit.anonId;
+  const adDegis = await anonKullaniciAdiDegistir('yeni_gezgin', 'gizliSifre123', secenekler);
+  assert.equal(adDegis.anonId, eskiAnonId, 'Kullanıcı adı değişince anonId sabit kalmalı');
+  assert.equal(adDegis.kullaniciAdi, 'yeni_gezgin');
+  assert.ok(!tursoBellek.tablo.has('tentifor.anon.ad.gece_gezgini'), 'Eski kullanıcı adı anahtarı serbest bırakılmalı');
+  assert.ok(tursoBellek.tablo.has('tentifor.anon.ad.yeni_gezgin'), 'Yeni kullanıcı adı anahtarı oluşturulmalı');
+
+  // Başka biri eski adı artık alabilmeli
+  const baskaDepolama = bellekDepolamaOlustur();
+  const baskaKayit = await anonKayitOl('gece_gezgini', 'baskaSifre999', { ...secenekler, depolama: baskaDepolama });
+  assert.notEqual(baskaKayit.anonId, eskiAnonId);
+
+  // 9d. Şifre değiştirme ve eski biletin geçersiz kılınması
+  const eskiBilet = adDegis.bilet;
+  const sifreDegis = await anonSifreDegistir('gizliSifre123', 'yeniGucluSifre456', secenekler);
+  assert.equal(sifreDegis.anonId, eskiAnonId);
+  assert.notEqual(sifreDegis.bilet, eskiBilet, 'Şifre değişince yeni oturum bileti üretilmeli');
+
+  // Eski biletle yapılan işlem reddedilmeli
+  const eskiBiletSonuc = await anonIslemIsle(
+    'anon_ad_degistir',
+    { yeniKullaniciAdi: 'deneme_ad', mevcutSifre: 'yeniGucluSifre456' },
+    eskiBilet,
+    tursoBellek
+  );
+  assert.equal(eskiBiletSonuc.ok, false);
+  assert.equal(eskiBiletSonuc.durum, 401, 'Eski oturum bileti geçersiz kılınmalı');
+
+  // Çıkış + eski şifreyle giriş reddedilmeli + yeni şifreyle giriş başarılı olmalı
+  const cikisOnceSayi = agIstekSayisi;
+  anonCikisYap(secenekler);
+  assert.equal(agIstekSayisi, cikisOnceSayi, 'Çıkış yaparken sunucuya istek atılmamalı');
+  await assert.rejects(() => anonGirisYap('yeni_gezgin', 'gizliSifre123', secenekler), /hatalı/i);
+  const giris = await anonGirisYap('yeni_gezgin', 'yeniGucluSifre456', secenekler);
+  assert.equal(giris.anonId, eskiAnonId);
+  assert.equal(giris.kullaniciAdi, 'yeni_gezgin');
+
+  // 9e. Kalıcı silme
+  const silme = await anonVeriSil('yeniGucluSifre456', secenekler);
+  assert.equal(silme.silindi, true);
+  assert.equal(anonDurumGetir(secenekler).mod, 'yerel');
+  assert.ok(!tursoBellek.tablo.has(`tentifor.anon.id.${eskiAnonId}`), 'Silinen anonId DB’den kalkmalı');
+  assert.ok(!tursoBellek.tablo.has('tentifor.anon.ad.yeni_gezgin'), 'Silinen kullanıcı adı DB’den kalkmalı');
+
+  // 9f. macera/index.html entegrasyon kontrolleri
+  const maceraHtml = fs.readFileSync(path.join(ROOT, 'macera/index.html'), 'utf8');
+  assert.ok(!maceraHtml.includes('misafir-bilet'), 'macera/index.html içinde "misafir-bilet" sabiti kalmamalı');
+  assert.ok(maceraHtml.includes('anonDurumGetir'), 'macera/index.html Anon Kimlik modülüne bağlı olmalı');
+  assert.ok(maceraHtml.includes('odaKatilKutusu'), 'macera/index.html içinde Bu Odaya Katıl kutusu olmalı');
+}
+
+console.log('✓ tests/macera-motor.mjs geçti (35 metot, CSP/Turso, 3 senaryo, komşu kısıtı, site haritası, harita editörü, özel para birimi, sis perdesi, NPC, devriye düşman, görev, süreli kurallar, Olay Motoru v2, özel metinler, eşya kazanım mesajı, PvP etkileşim ve Sıfır İzlemeli Anon Kimlik).');
