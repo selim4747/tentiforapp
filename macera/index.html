@@ -348,6 +348,77 @@
     .oda-katil-satir { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
     .oda-katil-satir input { max-width: 240px; margin: 0; }
 
+    /* EvrenGezer Kartı */
+    .kart-bolumu { background: var(--kart); border: 1px solid var(--sinir); border-radius: 14px; padding: 12px 16px; margin-bottom: 16px; }
+    .kart-bolumu > summary { cursor: pointer; font-weight: 600; color: var(--v); font-size: 14.5px; }
+    .kart-duzen { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; margin-top: 12px; align-items: start; }
+    @media (max-width: 760px) { .kart-duzen { grid-template-columns: 1fr; } }
+    .kart-renk-paleti { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 10px; }
+    .kart-renk-nokta { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--sinir); padding: 0; }
+    .kart-renk-nokta.secili { border-color: var(--y); box-shadow: 0 0 0 2px var(--kart), 0 0 0 4px var(--v); }
+    .evrengezer-kart {
+      --tas-ana: #F2F6FF; --tas-parlak: #BFD8FF; --tas-koyu: #7E9CC4;
+      width: 100%; max-width: 380px; margin: 0 auto; aspect-ratio: 5 / 7;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: 18px 18px 14px; border-radius: 20px; overflow: hidden; position: relative;
+      color: #F4F8FC; border: 3px solid var(--tas-ana);
+      background: linear-gradient(160deg, #0B1220 0%, #101B2E 55%, #080D16 100%);
+      background:
+        radial-gradient(circle at 50% 24%, color-mix(in srgb, var(--tas-parlak) 55%, transparent) 0%, transparent 42%),
+        linear-gradient(160deg, #0B1220 0%, #101B2E 55%, #080D16 100%);
+      box-shadow: 0 0 26px var(--tas-ana), 0 12px 30px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 0 26px color-mix(in srgb, var(--tas-ana) 38%, transparent), 0 12px 30px rgba(0, 0, 0, 0.35);
+      font-family: "Karla", system-ui, sans-serif;
+    }
+    .evrengezer-kart::after { content: ""; position: absolute; inset: 6px; border: 1px solid color-mix(in srgb, var(--tas-ana) 45%, transparent); border-radius: 14px; pointer-events: none; }
+    .eg-kart-ust { font-family: "DM Mono", monospace; font-size: 10px; letter-spacing: 0.16em; color: var(--tas-parlak); }
+    .eg-kart-alt-ust { font-size: 9px; color: rgba(255,255,255,0.58); letter-spacing: 0.08em; margin-top: 2px; }
+    .eg-tas { width: 54px; height: 54px; margin: 10px 0 6px; transform: rotate(45deg); border-radius: 8px; background: linear-gradient(135deg, #ffffff 0%, var(--tas-parlak) 38%, var(--tas-ana) 100%); box-shadow: 0 0 26px var(--tas-parlak), inset 0 0 0 2px var(--tas-koyu); }
+    .eg-lakap { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: var(--tas-parlak); margin-top: 4px; text-transform: uppercase; }
+    .eg-isim { font-family: "Bodoni Moda", Georgia, serif; font-size: 25px; line-height: 1.15; font-weight: 600; color: #fff; margin-top: 2px; word-break: break-word; }
+    .eg-ayrac { width: 58%; height: 1px; background: var(--tas-ana); opacity: 0.6; margin: 8px 0; }
+    .eg-bilgi { width: 100%; }
+    .eg-etiket { font-size: 9px; letter-spacing: 0.1em; color: rgba(255,255,255,0.5); text-transform: uppercase; }
+    .eg-deger { font-size: 13px; font-weight: 600; color: #F4F8FC; margin-bottom: 5px; word-break: break-word; }
+    .eg-uc-kutu { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid var(--tas-ana); border: 1px solid color-mix(in srgb, var(--tas-ana) 35%, transparent); border-radius: 10px; padding: 6px 10px; text-align: left; min-height: 0; }
+    .eg-uc-satir { display: flex; gap: 6px; font-size: 11.5px; padding: 2px 0; color: #F4F8FC; }
+    .eg-uc-satir b { color: var(--tas-parlak); font-family: "DM Mono", monospace; }
+    .eg-imza { font-family: "Bodoni Moda", Georgia, serif; font-style: italic; font-size: 12.5px; color: #fff; margin-top: 7px; word-break: break-word; }
+    .eg-alt { margin-top: auto; font-family: "DM Mono", monospace; font-size: 8px; color: rgba(255,255,255,0.45); padding-top: 6px; }
+
+    /* 3 Kademeli Kaos Göstergesi */
+    .kaos-gosterge { background: var(--kart); border: 1px solid var(--sinir); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+    .kaos-ust { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .kaos-ad { font-weight: 700; font-size: 13.5px; }
+    .kaos-gosterge[data-kademe="iyi"] .kaos-ad { color: var(--sakin); }
+    .kaos-gosterge[data-kademe="dengeli"] .kaos-ad { color: var(--v); }
+    .kaos-gosterge[data-kademe="kasoscu"] .kaos-ad { color: var(--tehlike); }
+    .kaos-deger { font-family: "DM Mono", monospace; font-size: 12px; color: var(--y2); }
+    .kaos-bar { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3px; margin: 8px 0 6px; padding-bottom: 12px; }
+    .kaos-bolum { font-size: 10.5px; text-align: center; padding: 5px 2px; border-radius: 6px; color: var(--y2); border: 1px solid var(--sinir); }
+    .kaos-bolum.iyi { background: var(--sakin-z); color: var(--sakin); }
+    .kaos-bolum.dengeli { background: var(--rozet); color: var(--v); }
+    .kaos-bolum.kasoscu { background: var(--tehlike-z); color: var(--tehlike); }
+    .kaos-ibre { position: absolute; top: -3px; width: 4px; height: 100%; margin-left: -2px; background: var(--y); border-radius: 3px; transition: left 0.25s ease; }
+    .kaos-ibre::before { content: ""; position: absolute; top: -4px; left: -4px; width: 12px; height: 12px; border-radius: 50%; background: var(--y); }
+    .kaos-aciklama { font-size: 12px; color: var(--y2); }
+
+    /* Dinamik Olay Modalı */
+    .olay-katman { position: fixed; inset: 0; z-index: 60; background: rgba(8, 13, 22, 0.72); display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .olay-modal { width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; background: var(--kart); border: 1px solid var(--sinir); border-radius: 16px; padding: 18px; box-shadow: var(--golge); }
+    .olay-modal-ust { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .olay-tip-rozet { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: var(--rozet); color: var(--v); }
+    .olay-tip-rozet.rastgele { background: var(--altin-z); color: var(--altin); }
+    .olay-tip-rozet.kasoscu { background: var(--tehlike-z); color: var(--tehlike); }
+    .olay-tip-rozet.iyi { background: var(--sakin-z); color: var(--sakin); }
+    .olay-metin { font-size: 14.5px; line-height: 1.6; color: var(--y); margin: 0 0 12px; }
+    .olay-secenekler { display: flex; flex-direction: column; gap: 8px; }
+    .olay-secenek-bt { text-align: left; padding: 10px 12px; line-height: 1.4; white-space: normal; }
+    .olay-secenek-bt .kilit-not { display: block; font-size: 11.5px; color: var(--tehlike); margin-top: 3px; font-weight: 500; }
+    .olay-sonuc { border-top: 1px solid var(--sinir); margin-top: 12px; padding-top: 10px; font-size: 14px; }
+    .olay-sonuc .olay-degisim { font-size: 12.5px; color: var(--y2); margin-top: 6px; }
+    @media (max-width: 520px) { .evrengezer-kart { max-width: 320px; padding: 14px 14px 12px; } .eg-isim { font-size: 21px; } }
+
     @media print {
       body { background: #fff !important; color: #16324A !important; }
       header, .durum-seridi, #yazarPaneli, #gezerPaneli, .toast-yigin, .sertifika-aksiyonlar, #aniPaneli details, .anon-katman { display: none !important; }
@@ -385,7 +456,42 @@
       </div>
     </div>
 
-    <!-- ==================== EVRENYAZAR (4 TEMİZ SEKME, SIFIR JSON ZORUNLULUĞU) ==================== -->
+    <!-- ==================== EVRENGEZER KARTI (EĞLENCE / KOZMETİK) ==================== -->
+    <details id="evrenGezerKartiBolumu" class="kart-bolumu">
+      <summary>EvrenGezer Kartı · Eğlence Amaçlı Kimlik Kartı (İsteğe Bağlı · PNG İndir)</summary>
+      <div class="kart-duzen">
+        <div>
+          <div class="grid-2">
+            <label>İsim <input id="kartIsim" maxlength="48" placeholder="Örn: Kael"></label>
+            <label>Lakap / Unvan <input id="kartLakap" maxlength="48" placeholder="Örn: Gölge Yürüyen"></label>
+          </div>
+          <label>Beyaz Taş Aura Rengi
+            <select id="kartTasRengi" aria-label="Beyaz Taş aura rengi"></select>
+          </label>
+          <div class="kart-renk-paleti" id="kartRenkPaleti" role="group" aria-label="Taş renk paleti"></div>
+          <div class="grid-2">
+            <label>Favori Evren <input id="kartFavoriEvren" maxlength="64" placeholder="Örn: Tömye Kütüphanesi"></label>
+            <label>En Sevdiği Şey <input id="kartEnSevdigiSey" maxlength="80" placeholder="Örn: Yıldız haritaları"></label>
+          </div>
+          <label>Beyaz Taşının İçindeki 1. Şey <input id="kartTas1" maxlength="80" placeholder="Örn: Çocukluk anısı"></label>
+          <label>Beyaz Taşının İçindeki 2. Şey <input id="kartTas2" maxlength="80" placeholder="Örn: Yağmur kokusu"></label>
+          <label>Beyaz Taşının İçindeki 3. Şey <input id="kartTas3" maxlength="80" placeholder="Örn: Bir dostun gülüşü"></label>
+          <label>İmza Sözü <textarea id="kartImza" rows="2" maxlength="180" placeholder="Örn: Her evren bir kapıdır."></textarea></label>
+          <div class="mekanik-butonlar">
+            <button id="btnKartiIndir" class="ana" type="button">Kartı İndir (PNG)</button>
+            <button id="btnKartiKaydet" class="kucuk altin gizli" type="button">Kartı Gezgin Kaydına Kaydet</button>
+            <button id="btnKartTemizle" class="kucuk" type="button">Temizle</button>
+          </div>
+          <p id="kartDurumNotu" style="font-size:12px; color:var(--y2); margin:6px 0 0;">Kart tamamen kozmetiktir; oyun mekaniklerini etkilemez. Olay metinlerinde {isim} ve {lakap} olarak görünür.</p>
+        </div>
+        <div>
+          <div id="kartOnizleme" class="evrengezer-kart" aria-live="polite"></div>
+          <p style="font-size:11.5px; color:var(--y2); margin:6px 0 0; text-align:center;">Canlı önizleme · PNG 1000×1400 yüksek çözünürlük</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- ==================== EVRENYAZAR (5 TEMİZ SEKME, SIFIR JSON ZORUNLULUĞU) ==================== -->
     <section id="yazarPaneli">
       <div class="oturum-ust">
         <h2 style="margin:0;">EvrenYazar · Görsel Macera Stüdyosu</h2>
@@ -397,7 +503,8 @@
         <button type="button" class="sekme-btn aktif" data-ysekme="dunya">1. Dünya &amp; Gezginler</button>
         <button type="button" class="sekme-btn" data-ysekme="harita">2. Harita Çiz &amp; Mekânlar</button>
         <button type="button" class="sekme-btn" data-ysekme="gorev">3. Görevler &amp; Kurallar</button>
-        <button type="button" class="sekme-btn" data-ysekme="aktar">4. Taslak İndir / Yükle</button>
+        <button type="button" class="sekme-btn" data-ysekme="olaylar">4. Olaylar &amp; Kaos</button>
+        <button type="button" class="sekme-btn" data-ysekme="aktar">5. Taslak İndir / Yükle</button>
       </div>
 
       <!-- SEKME 1: DÜNYA & GEZGİNLER -->
@@ -769,7 +876,89 @@
         </div>
       </div>
 
-      <!-- SEKME 4: TASLAK İNDİR / YÜKLE & HAZIR ŞABLONLAR -->
+      <!-- SEKME 4: OLAYLAR & KAOS (DİNAMİK / RASTGELE OLAY EDİTÖRÜ) -->
+      <div id="ySekme-olaylar" class="gizli">
+        <div class="mufettis-kart">
+          <h4 style="margin-top:0;">Olay Ayarları (Dinamik &amp; Rastgele)</h4>
+          <div class="grid-2">
+            <label>Adım Başı Rastgele Olay Şansı (0-1) <input id="olayRastgeleSans" type="number" step="0.05" min="0" max="1" value="0.20"></label>
+            <label>Arka Arkaya Olay Engeli (adım) <input id="olayArkaArkayaEngel" type="number" step="1" min="0" value="2"></label>
+          </div>
+          <p style="font-size:12px; color:var(--y2); margin:0;">Kaos kademeleri: İyi/Barışçıl ≤ -20 · Ortalama/Dengeli -19 ile +19 arası · Saldırgan/Kaosçu ≥ +20.</p>
+        </div>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <div class="mufettis-kart">
+            <h4 style="margin-top:0;">Yeni Rastgele / Dinamik Olay</h4>
+            <div class="grid-3">
+              <label>Olay Başlığı <input id="fOlayBaslik" placeholder="Örn: Tömye'de Kayıp Fısıltı"></label>
+              <label>Tür
+                <select id="fOlayTip">
+                  <option value="rastgele">Rastgele</option>
+                  <option value="dinamik">Dinamik (Kaos / Bayrak)</option>
+                </select>
+              </label>
+              <label>Bölge Etiketi (opsiyonel) <input id="fOlayBolge" placeholder="Örn: Blero"></label>
+            </div>
+            <label>Hikâye Metni ({isim}, {lakap} kullanabilirsin)
+              <textarea id="fOlayMetin" rows="2" placeholder="Örn: {isim}, Tömye'nin tozlu raflarında bir fısıltı duyar..."></textarea>
+            </label>
+            <div class="grid-4">
+              <label>Ağırlık <input id="fOlayAgirlik" type="number" value="1" min="0"></label>
+              <label class="kural-secenek" style="align-self:end;"><input type="checkbox" id="fOlayTekSeferlik" checked> <span>Tek Seferlik</span></label>
+              <label>Min Kaos <input id="fOlayMinKaos" type="number" value="-100" step="1"></label>
+              <label>Maks Kaos <input id="fOlayMaksKaos" type="number" value="100" step="1"></label>
+            </div>
+            <div class="grid-3">
+              <label>Min Bilgi <input id="fOlayMinBilgi" type="number" value="0" min="0"></label>
+              <label>Gerekli Bayrak <input id="fOlayBayrakGerekli" placeholder="opsiyonel"></label>
+              <label>Yasak Bayrak <input id="fOlayBayrakYasak" placeholder="opsiyonel"></label>
+            </div>
+
+            <h4>Seçenek Ekle</h4>
+            <div class="grid-3">
+              <label>Seçenek Metni <input id="fOlaySecenekMetin" placeholder="Örn: Kitabı incele"></label>
+              <label>Sonuç Metni <input id="fOlaySecenekSonuc" placeholder="Seçim sonrası gösterilecek metin"></label>
+              <label>Gerekli Eşya (opsiyonel) <input id="fOlaySecEsya" placeholder="esya_id"></label>
+            </div>
+            <div class="grid-4">
+              <label>Koşul Min Kaos <input id="fOlaySecMinKaos" type="number" placeholder="yok"></label>
+              <label>Koşul Maks Kaos <input id="fOlaySecMaksKaos" type="number" placeholder="yok"></label>
+              <label>Koşul Min Bilgi <input id="fOlaySecMinBilgi" type="number" placeholder="yok"></label>
+              <label>Koşul Min Egca <input id="fOlaySecMinEgca" type="number" placeholder="yok"></label>
+            </div>
+            <div class="grid-3">
+              <label>Etki: Kaos (+/-) <input id="fOlayEtkiKaos" type="number" value="0"></label>
+              <label>Etki: Can (+/-) <input id="fOlayEtkiCan" type="number" value="0"></label>
+              <label>Etki: Maks Can (+/-) <input id="fOlayEtkiMaksCan" type="number" value="0"></label>
+            </div>
+            <div class="grid-3">
+              <label>Etki: Egca (+/-) <input id="fOlayEtkiEgca" type="number" value="0"></label>
+              <label>Etki: Bilgi (+/-) <input id="fOlayEtkiBilgi" type="number" value="0"></label>
+              <label>Etki: Eşya Adı <input id="fOlayEtkiEsya" placeholder="Örn: Dahrıga Taş Kırığı"></label>
+            </div>
+            <div class="grid-2">
+              <label>Etki: Bayrak Ekle <input id="fOlayEtkiBayrak" placeholder="opsiyonel"></label>
+              <div style="display:flex; align-items:end; gap:8px; padding-bottom:8px; flex-wrap:wrap;">
+                <button id="btnOlaySecenekEkle" class="kucuk" type="button">+ Seçenek Ekle</button>
+                <button id="btnOlayEkle" class="kucuk ana" type="button">+ Olayı Ekle</button>
+              </div>
+            </div>
+            <div class="mini-liste" id="olaySecenekListe"></div>
+          </div>
+
+          <div class="mufettis-kart">
+            <h4 style="margin-top:0;">Kayıtlı Olaylar</h4>
+            <div class="mekanik-butonlar" style="margin-bottom:8px;">
+              <button id="btnOrnekOlaylar" class="kucuk altin" type="button">Tömye Örnek Olaylarını Yükle (3 Rastgele + 3 Dinamik)</button>
+            </div>
+            <p style="font-size:12px; color:var(--y2); margin:0 0 8px;">Dinamik olaylar tetikleyici aralığı tutunca; rastgele olaylar her adımda şansla açılır. Örnekler: 3 rastgele, 1 iyi (≤ -20), 1 dengeli (-19..+19), 1 kaosçu (≥ +20).</p>
+            <div class="mini-liste" id="olayListe"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEKME 5: TASLAK İNDİR / YÜKLE & HAZIR ŞABLONLAR -->
       <div id="ySekme-aktar" class="gizli">
         <div class="mekanik-butonlar" style="margin-bottom:12px;">
           <button id="btnTaslakIndir" class="ana" type="button">Taslağı .json Olarak İndir</button>
@@ -792,6 +981,7 @@
             <span class="canli-nokta"></span>
             <span id="senkronYazi">Canlı · 4sn</span>
           </span>
+          <button id="btnStudyo" class="kucuk" type="button">Stüdyo</button>
           <button id="btnYenile" class="kucuk" type="button">Yenile</button>
         </div>
       </div>
@@ -803,6 +993,9 @@
         <p id="odaKatilAciklama" style="margin:0; font-size:13.5px; color:var(--y2);">
           Bu aktif odada henüz kendi karakterin yok. Başka bir oyuncunun kontrolünü devralmak yerine kendi gezgininle odaya katıl.
         </p>
+        <p id="odaKatilAnonNotu" style="margin:6px 0 0; font-size:12.5px; color:var(--y2);">
+          Anon Kimlik oturumun yoksa, yazdığın gezgin adıyla misafir olarak katılırsın. Misafir oturumu yalnızca bu cihazda saklanır.
+        </p>
         <div class="oda-katil-satir">
           <input id="inpKatilGezginAd" placeholder="Gezgin adın (örn: Kael)" maxlength="24" aria-label="Odaya katılacak gezgin adı">
           <button id="btnOdayaKatil" class="ana" type="button">Bu Odaya Katıl</button>
@@ -812,6 +1005,22 @@
 
       <div class="oyuncu-sekmeler" id="oyuncuSekmeleri"></div>
       <div id="durumBilgi" style="font-size:14px; color:var(--y2); margin-bottom:6px;"></div>
+      <div id="gezginKimlikNotu" class="gizli" role="status" style="font-size:12.5px; color:var(--y2); margin-bottom:8px; padding:6px 10px; border:1px dashed var(--y2); border-radius:8px;"></div>
+
+      <!-- 3 KADEMELİ KAOS GÖSTERGESİ -->
+      <div id="kaosGostergesi" class="kaos-gosterge gizli" role="status" aria-live="polite">
+        <div class="kaos-ust">
+          <span class="kaos-ad" id="kaosKademeAd">Ortalama / Dengeli</span>
+          <span class="kaos-deger" id="kaosDeger">Kaos: 0</span>
+        </div>
+        <div class="kaos-bar" aria-hidden="true">
+          <div class="kaos-bolum iyi">İyi ≤ -20</div>
+          <div class="kaos-bolum dengeli">Dengeli -19..+19</div>
+          <div class="kaos-bolum kasoscu">Kaosçu ≥ +20</div>
+          <div class="kaos-ibre" id="kaosIbre"></div>
+        </div>
+        <div class="kaos-aciklama" id="kaosAciklama"></div>
+      </div>
 
       <!-- HARİTA HER ZAMAN MERKEZDE -->
       <div class="svg-harita-sarici" id="svgHaritaKutu"></div>
@@ -994,6 +1203,20 @@
     </section>
   </main>
 
+  <!-- DİNAMİK / RASTGELE OLAY MODALI -->
+  <div id="olayKatman" class="olay-katman gizli" role="dialog" aria-modal="true" aria-labelledby="olayBaslik">
+    <div class="olay-modal">
+      <div class="olay-modal-ust">
+        <span class="olay-tip-rozet" id="olayTipRozet">Olay</span>
+        <button id="btnOlayKapat" class="kucuk" type="button" aria-label="Olay penceresini kapat">Kapat</button>
+      </div>
+      <h2 id="olayBaslik" style="margin:0 0 8px;"></h2>
+      <p id="olayMetin" class="olay-metin"></p>
+      <div id="olaySecenekler" class="olay-secenekler"></div>
+      <div id="olaySonuc" class="olay-sonuc gizli"></div>
+    </div>
+  </div>
+
   <div id="anonKatman" class="anon-katman gizli" role="dialog" aria-modal="true" aria-labelledby="anonBaslik">
     <div class="anon-kart">
       <div class="anon-ust">
@@ -1127,14 +1350,32 @@
     } from "./../js/core/anon-kimlik.js";
     import {
       anonVeriSifresiHazirla,
+      kaliciVeriSifresiOku,
       kaliciVeriSifresiSil,
+      supabaseVeriSifresiKaydet,
       supabaseVeriSifresiSil,
+      supabaseCuzdanVeIzinGuncelle,
       anonBulutIzinleriOku,
       anonBulutIzinleriGuncelle,
       taslaklariZipIndir,
       cikisOncesiZipUyarisiGerekliMi
     } from "./../js/core/anon-kasa.js";
     import { HAZIR_SENARYOLAR, senaryoBul } from "./../js/macera/macera-senaryolar.js";
+    import {
+      TAS_RENKLERI,
+      tasRengiBul,
+      evrenGezerKartiNormalizeEt,
+      evrenGezerKartiVarsayilan,
+      kartPngIndir
+    } from "./../js/macera/macera-karti.js";
+    import { oyuncuDurumNormalizeEt, kaosKademesi } from "./../js/macera/macera-durum.js";
+    import {
+      OlayMotoru,
+      TOMYE_ORNEK_OLAYLARI,
+      OLAY_AYARLARI_VARSAYILAN,
+      olayAyarNormalizeEt,
+      olaySemaUygunMu
+    } from "./../js/macera/macera-olay-motoru.js";
     import { svgHaritaCiz } from "./../js/macera/macera-harita-svg.js";
     import { siteHaritalariniYukle, haritayiMaceraVerisineCevir, cokluHaritaCiz } from "./../js/macera/macera-harita-baglanti.js";
     import {
@@ -1165,12 +1406,11 @@
     } from "./../js/macera/macera-dunya.js";
 
     const depo = new TursoDepo({
-      tursoUrl: "https://tentiformacera-theblackstone.aws-eu-central-1.turso.io",
-      readToken: "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicm8iLCJpYXQiOjE3OTg1NzQ4OTIsImlkIjoiMDFhMmMzNWUtN2YwMS03NjBlLWJiYmYtNjllZmM1MzE4ZDI4Iiwia2lkIjoiVGxBNTdDbFBNeXllZkRVMU1uQU5MMnJxLXdmV0dMdjFlUmx0ZFF4MVFvRSIsInJpZCI6ImVhYTRiYTM3LTIxYzctNDk5Yy1hMzY3LTk0OWQ1Yjk5NmU5YyJ9.00jdzoqdVK6fpibqEf_o7UcPIiDctV521yK7wbtUi7Tc07rnAf35QvNQzUt5c6cRKLMpjuEAaTZqhA_F-NaRCA",
       workerWriteUrl: window.location.origin + "/api/macera",
-      biletGetir: async () => anonDurumGetir()?.bilet || null
+      biletGetir: async () => anonDurumGetir()?.bilet || misafirBiletOku(odaKod) || null
     });
     const motor = new MaceraMotoru(depo);
+    const olayMotoru = new OlayMotoru(motor);
 
     // ---- EvrenYazar Görsel Taslak Durumu (Sıfır JSON) ----
     const taslak = {
@@ -1182,10 +1422,15 @@
       gorevler: [],
       npcler: [],
       dusmanlar: [],
-      olaylar: [],
+      olaylar: TOMYE_ORNEK_OLAYLARI.map((o) => JSON.parse(JSON.stringify(o))),
+      olay_ayarlari: { ...OLAY_AYARLARI_VARSAYILAN },
       kurallar: [],
       oyuncuEtkilesimleri: []
     };
+    let olaySecenekTaslagi = [];
+    let aktifOlayKarti = null;
+    let kartFormOyuncuId = null;
+    const KART_TASLAGI_ANAHTARI = "tentifor.macera.kartTaslagi";
     let editorMod = "sec";
     let seciliYerId = null;
     let baglantiKaynakId = null;
@@ -1261,8 +1506,9 @@
       if (!btn) return;
       const hedef = btn.dataset.ysekme;
       $("yazarSekmeleri").querySelectorAll("button").forEach((b) => b.classList.toggle("aktif", b === btn));
-      ["dunya", "harita", "gorev", "aktar"].forEach((s) => $("ySekme-" + s).classList.toggle("gizli", s !== hedef));
+      ["dunya", "harita", "gorev", "olaylar", "aktar"].forEach((s) => $("ySekme-" + s).classList.toggle("gizli", s !== hedef));
       if (hedef === "harita") editoruYenile();
+      if (hedef === "olaylar") { olayListesiniCiz(); olaySecenekListesiniCiz(); }
     });
 
     $("gezerSekmeleri").addEventListener("click", (ev) => {
@@ -1606,6 +1852,7 @@
       secicileriDoldur();
       mufettisiCiz();
       gorevVeKuralListeleriniCiz();
+      olayListesiniCiz();
     }
 
     $("btnOzelStatEkle").addEventListener("click", () => {
@@ -2093,6 +2340,7 @@
         npcler: taslak.npcler,
         dusmanlar: taslak.dusmanlar,
         olaylar: taslak.olaylar,
+        olay_ayarlari: olayAyarlariTopla(),
         kurallar: taslak.kurallar,
         oyuncuEtkilesimleri: taslak.oyuncuEtkilesimleri
       };
@@ -2156,6 +2404,9 @@
       taslak.npcler = Array.isArray(v.npcler) ? JSON.parse(JSON.stringify(v.npcler)) : [];
       taslak.dusmanlar = Array.isArray(v.dusmanlar) ? JSON.parse(JSON.stringify(v.dusmanlar)) : [];
       taslak.olaylar = Array.isArray(v.olaylar) ? JSON.parse(JSON.stringify(v.olaylar)) : [];
+      taslak.olay_ayarlari = olayAyarNormalizeEt(v.olay_ayarlari || OLAY_AYARLARI_VARSAYILAN);
+      if ($("olayRastgeleSans")) $("olayRastgeleSans").value = String(taslak.olay_ayarlari.adim_basi_rastgele_sans);
+      if ($("olayArkaArkayaEngel")) $("olayArkaArkayaEngel").value = String(taslak.olay_ayarlari.arka_arkaya_olay_engeli);
       taslak.kurallar = Array.isArray(v.kurallar) ? JSON.parse(JSON.stringify(v.kurallar)) : [];
       taslak.oyuncuEtkilesimleri = Array.isArray(v.oyuncuEtkilesimleri) ? JSON.parse(JSON.stringify(v.oyuncuEtkilesimleri)) : [];
       seciliYerId = v.baslangicDugumuId || null;
@@ -2189,6 +2440,385 @@
       }
       ev.target.value = "";
     });
+
+    // ---- Olaylar & Kaos Editörü ----
+    function olayFormSayiOku(id) {
+      const el = $(id);
+      if (!el || el.value === "") return undefined;
+      const n = Number(el.value);
+      return Number.isFinite(n) ? n : undefined;
+    }
+
+    function olayAyarlariTopla() {
+      return olayAyarNormalizeEt({
+        adim_basi_rastgele_sans: $("olayRastgeleSans") ? $("olayRastgeleSans").value : 0.20,
+        arka_arkaya_olay_engeli: $("olayArkaArkayaEngel") ? $("olayArkaArkayaEngel").value : 2
+      });
+    }
+
+    function olaySecenekTaslagiOlustur() {
+      const metin = $("fOlaySecenekMetin").value.trim();
+      if (!metin) return null;
+      const kosul = {};
+      const minK = olayFormSayiOku("fOlaySecMinKaos"); if (minK !== undefined) kosul.min_kaos = minK;
+      const maksK = olayFormSayiOku("fOlaySecMaksKaos"); if (maksK !== undefined) kosul.maks_kaos = maksK;
+      const minB = olayFormSayiOku("fOlaySecMinBilgi"); if (minB !== undefined) kosul.min_bilgi = minB;
+      const minE = olayFormSayiOku("fOlaySecMinEgca"); if (minE !== undefined) kosul.min_egca = minE;
+      const esya = $("fOlaySecEsya").value.trim(); if (esya) kosul.esya_gerekli = esya;
+      const etki = {};
+      const kaos = olayFormSayiOku("fOlayEtkiKaos"); if (kaos !== undefined && kaos !== 0) etki.kaos = kaos;
+      const can = olayFormSayiOku("fOlayEtkiCan"); if (can !== undefined && can !== 0) etki.can = can;
+      const maksCan = olayFormSayiOku("fOlayEtkiMaksCan"); if (maksCan !== undefined && maksCan !== 0) etki.maksCan = maksCan;
+      const egca = olayFormSayiOku("fOlayEtkiEgca"); if (egca !== undefined && egca !== 0) etki.egca = egca;
+      const bilgi = olayFormSayiOku("fOlayEtkiBilgi"); if (bilgi !== undefined && bilgi !== 0) etki.bilgi = bilgi;
+      const esyaAd = $("fOlayEtkiEsya").value.trim(); if (esyaAd) etki.esya_ekle = esyaAd;
+      const bayrak = $("fOlayEtkiBayrak").value.trim(); if (bayrak) etki.bayrak_ekle = bayrak;
+      return {
+        metin,
+        ...(Object.keys(kosul).length ? { kosul } : {}),
+        ...(Object.keys(etki).length ? { etki } : {}),
+        sonuc_metni: $("fOlaySecenekSonuc").value.trim() || "Seçim uygulandı."
+      };
+    }
+
+    function olaySecenekFormunuTemizle() {
+      ["fOlaySecenekMetin", "fOlaySecenekSonuc", "fOlaySecEsya", "fOlaySecMinKaos", "fOlaySecMaksKaos", "fOlaySecMinBilgi", "fOlaySecMinEgca", "fOlayEtkiKaos", "fOlayEtkiCan", "fOlayEtkiMaksCan", "fOlayEtkiEgca", "fOlayEtkiBilgi", "fOlayEtkiEsya", "fOlayEtkiBayrak"].forEach((id) => {
+        if ($(id)) $(id).value = id.startsWith("fOlayEtki") && (id === "fOlayEtkiKaos" || id === "fOlayEtkiCan" || id === "fOlayEtkiMaksCan" || id === "fOlayEtkiEgca" || id === "fOlayEtkiBilgi") ? "0" : "";
+      });
+    }
+
+    function olaySecenekListesiniCiz() {
+      const kutu = $("olaySecenekListe");
+      if (!kutu) return;
+      kutu.innerHTML = "";
+      if (!olaySecenekTaslagi.length) {
+        const bos = document.createElement("div");
+        bos.style.fontSize = "12px"; bos.style.color = "var(--y2)";
+        bos.textContent = "Henüz seçenek eklenmedi.";
+        kutu.appendChild(bos);
+        return;
+      }
+      olaySecenekTaslagi.forEach((sec, idx) => {
+        const d = document.createElement("div"); d.className = "mini-satir";
+        const sp = document.createElement("span");
+        const etkiParca = Object.entries(sec.etki || {}).map(([k, v]) => `${k}:${typeof v === "number" && v > 0 ? "+" : ""}${v}`).join(", ");
+        const kosulParca = Object.entries(sec.kosul || {}).map(([k, v]) => `${k}:${v}`).join(", ");
+        sp.textContent = `${idx + 1}. ${sec.metin}${kosulParca ? ` [${kosulParca}]` : ""}${etkiParca ? ` → ${etkiParca}` : ""}`;
+        const b = document.createElement("button"); b.type = "button"; b.className = "kucuk tehlike"; b.textContent = "Sil";
+        b.addEventListener("click", () => { olaySecenekTaslagi.splice(idx, 1); olaySecenekListesiniCiz(); });
+        d.appendChild(sp); d.appendChild(b); kutu.appendChild(d);
+      });
+    }
+
+    function olayListesiniCiz() {
+      const kutu = $("olayListe");
+      if (!kutu) return;
+      kutu.innerHTML = "";
+      const yeniOlaylar = taslak.olaylar.filter(olaySemaUygunMu);
+      if (!yeniOlaylar.length) {
+        const bos = document.createElement("div");
+        bos.style.fontSize = "12px"; bos.style.color = "var(--y2)";
+        bos.textContent = "Henüz olay yok. Sağdaki butonla Tömye örneklerini yükleyebilirsin.";
+        kutu.appendChild(bos);
+        return;
+      }
+      for (const o of yeniOlaylar) {
+        const d = document.createElement("div"); d.className = "mini-satir";
+        const sp = document.createElement("span");
+        const t = o.tetikleyici || {};
+        const aralik = (typeof t.min_kaos === "number" || typeof t.maks_kaos === "number")
+          ? ` · Kaos ${typeof t.min_kaos === "number" ? t.min_kaos : "-"}..${typeof t.maks_kaos === "number" ? t.maks_kaos : "+"}` : "";
+        const bolge = o.bolge_etiketi ? ` · ${o.bolge_etiketi}` : "";
+        sp.textContent = `${o.tip === "dinamik" ? "⚡ Dinamik" : "🎲 Rastgele"} · ${o.baslik || o.id}${aralik}${bolge} · ${(o.secenekler || []).length} seçenek`;
+        const b = document.createElement("button"); b.type = "button"; b.className = "kucuk tehlike"; b.textContent = "Sil";
+        b.addEventListener("click", () => { taslak.olaylar = taslak.olaylar.filter((x) => x.id !== o.id); olayListesiniCiz(); });
+        d.appendChild(sp); d.appendChild(b); kutu.appendChild(d);
+      }
+    }
+
+    $("btnOlaySecenekEkle").addEventListener("click", () => {
+      const sec = olaySecenekTaslagiOlustur();
+      if (!sec) { bildirimGoster("Seçenek metni gir.", "uyari", false); return; }
+      olaySecenekTaslagi.push(sec);
+      olaySecenekFormunuTemizle();
+      olaySecenekListesiniCiz();
+      bildirimGoster("Seçenek eklendi.", "basari", false);
+    });
+
+    $("btnOlayEkle").addEventListener("click", () => {
+      const baslik = $("fOlayBaslik").value.trim();
+      const metin = $("fOlayMetin").value.trim();
+      if (!baslik || !metin) { bildirimGoster("Olay başlığı ve hikâye metni gerekli.", "uyari", false); return; }
+      if (!olaySecenekTaslagi.length) { bildirimGoster("En az 1 seçenek ekle.", "uyari", false); return; }
+      const tip = $("fOlayTip").value === "dinamik" ? "dinamik" : "rastgele";
+      const bolge = $("fOlayBolge").value.trim();
+      const agirlik = Number($("fOlayAgirlik").value) || 1;
+      const olay = {
+        id: `olay_${Date.now().toString(36)}`,
+        tip,
+        ...(bolge ? { bolge_etiketi: bolge } : {}),
+        agirlik,
+        tek_seferlik: $("fOlayTekSeferlik").checked,
+        ...(tip === "dinamik" ? {
+          tetikleyici: {
+            ...(olayFormSayiOku("fOlayMinKaos") !== undefined ? { min_kaos: olayFormSayiOku("fOlayMinKaos") } : {}),
+            ...(olayFormSayiOku("fOlayMaksKaos") !== undefined ? { maks_kaos: olayFormSayiOku("fOlayMaksKaos") } : {}),
+            ...(olayFormSayiOku("fOlayMinBilgi") !== undefined ? { min_bilgi: olayFormSayiOku("fOlayMinBilgi") } : {}),
+            ...($("fOlayBayrakGerekli").value.trim() ? { bayrak_gerekli: $("fOlayBayrakGerekli").value.trim() } : {}),
+            ...($("fOlayBayrakYasak").value.trim() ? { bayrak_yasak: $("fOlayBayrakYasak").value.trim() } : {})
+          }
+        } : {}),
+        baslik,
+        metin,
+        secenekler: olaySecenekTaslagi.map((s) => JSON.parse(JSON.stringify(s)))
+      };
+      taslak.olaylar.push(olay);
+      olaySecenekTaslagi = [];
+      $("fOlayBaslik").value = ""; $("fOlayMetin").value = ""; $("fOlayBolge").value = "";
+      $("fOlayBayrakGerekli").value = ""; $("fOlayBayrakYasak").value = "";
+      olaySecenekFormunuTemizle();
+      olaySecenekListesiniCiz();
+      olayListesiniCiz();
+      bildirimGoster(`Olay eklendi: ${baslik}`, "basari", false);
+    });
+
+    $("btnOrnekOlaylar").addEventListener("click", () => {
+      // Eski v2 olaylarını koru; yalnızca yeni şemadaki olayları örneklerle değiştir.
+      const eskiOlaylar = taslak.olaylar.filter((o) => o && !olaySemaUygunMu(o));
+      taslak.olaylar = [...eskiOlaylar, ...TOMYE_ORNEK_OLAYLARI.map((o) => JSON.parse(JSON.stringify(o)))];
+      taslak.olay_ayarlari = { ...OLAY_AYARLARI_VARSAYILAN };
+      if ($("olayRastgeleSans")) $("olayRastgeleSans").value = String(taslak.olay_ayarlari.adim_basi_rastgele_sans);
+      if ($("olayArkaArkayaEngel")) $("olayArkaArkayaEngel").value = String(taslak.olay_ayarlari.arka_arkaya_olay_engeli);
+      olayListesiniCiz();
+      bildirimGoster("Tömye örnek olayları yüklendi: 3 rastgele + 1 iyi + 1 dengeli + 1 kaosçu dinamik olay.", "basari", false);
+    });
+
+    // ---- EvrenGezer Kartı (Canlı Önizleme + PNG) ----
+    function kartFormDegeri() {
+      return evrenGezerKartiNormalizeEt({
+        isim: $("kartIsim").value,
+        lakap: $("kartLakap").value,
+        tasRengi: $("kartTasRengi").value,
+        favoriEvren: $("kartFavoriEvren").value,
+        enSevdigiSey: $("kartEnSevdigiSey").value,
+        tasIcindekiUcSey: [$("kartTas1").value, $("kartTas2").value, $("kartTas3").value],
+        imzaSozu: $("kartImza").value
+      }) || evrenGezerKartiVarsayilan();
+    }
+
+    function kartOnizlemeGuncelle() {
+      const kart = kartFormDegeri();
+      const renk = tasRengiBul(kart.tasRengi);
+      if ($("kartTasRengi").value !== renk.id) $("kartTasRengi").value = renk.id;
+      const kutu = $("kartOnizleme");
+      if (!kutu) return;
+      kutu.style.setProperty("--tas-ana", renk.ana);
+      kutu.style.setProperty("--tas-parlak", renk.parlak);
+      kutu.style.setProperty("--tas-koyu", renk.koyu);
+      kutu.innerHTML = "";
+      const ekle = (etiket, sinif, metin) => {
+        const el = document.createElement(etiket);
+        if (sinif) el.className = sinif;
+        if (metin !== undefined) el.textContent = metin;
+        kutu.appendChild(el);
+        return el;
+      };
+      ekle("div", "eg-kart-ust", "T E N T I F O R V E R S E");
+      ekle("div", "eg-kart-alt-ust", "TÖMYE KÜTÜPHANESİ · EVRENGEZER KARTI");
+      ekle("div", "eg-tas");
+      ekle("div", "eg-lakap", kart.lakap || "Evren Gezgini");
+      ekle("div", "eg-isim", kart.isim || "İsimsiz Gezgin");
+      ekle("div", "eg-ayrac");
+      const bilgi = ekle("div", "eg-bilgi");
+      const bilgiSatir = (etiket, deger) => {
+        const e = document.createElement("div"); e.className = "eg-etiket"; e.textContent = etiket; bilgi.appendChild(e);
+        const d = document.createElement("div"); d.className = "eg-deger"; d.textContent = deger || "—"; bilgi.appendChild(d);
+      };
+      bilgiSatir("FAVORİ EVREN", kart.favoriEvren);
+      bilgiSatir("EN SEVDİĞİ ŞEY", kart.enSevdigiSey);
+      const ucEtiket = ekle("div", "eg-etiket", "BEYAZ TAŞININ İÇİNDEKİ ÜÇ ŞEY");
+      ucEtiket.style.marginTop = "4px";
+      const ucKutu = ekle("div", "eg-uc-kutu");
+      [0, 1, 2].forEach((i) => {
+        const satir = document.createElement("div"); satir.className = "eg-uc-satir";
+        const no = document.createElement("b"); no.textContent = `${i + 1}.`;
+        const yz = document.createElement("span"); yz.textContent = kart.tasIcindekiUcSey[i] || "—";
+        satir.appendChild(no); satir.appendChild(yz); ucKutu.appendChild(satir);
+      });
+      if (kart.imzaSozu) ekle("div", "eg-imza", `“${kart.imzaSozu}”`);
+      const alt = ekle("div", "eg-alt", "EVRENGEZER KARTI · KOZMETİK VE İSTEĞE BAĞLI · tentifor.com/macera");
+      alt.title = "Kart oyun mekaniklerini etkilemez";
+      document.querySelectorAll("#kartRenkPaleti button").forEach((b) => b.classList.toggle("secili", b.dataset.renk === renk.id));
+      try { localStorage.setItem(KART_TASLAGI_ANAHTARI, JSON.stringify(kart)); } catch { /* depolama kapalı olabilir */ }
+    }
+
+    function kartFormDoldur(kartGirdi) {
+      const k = evrenGezerKartiNormalizeEt(kartGirdi) || evrenGezerKartiVarsayilan();
+      $("kartIsim").value = k.isim;
+      $("kartLakap").value = k.lakap;
+      $("kartTasRengi").value = k.tasRengi;
+      $("kartFavoriEvren").value = k.favoriEvren;
+      $("kartEnSevdigiSey").value = k.enSevdigiSey;
+      $("kartTas1").value = k.tasIcindekiUcSey[0] || "";
+      $("kartTas2").value = k.tasIcindekiUcSey[1] || "";
+      $("kartTas3").value = k.tasIcindekiUcSey[2] || "";
+      $("kartImza").value = k.imzaSozu;
+      kartOnizlemeGuncelle();
+    }
+
+    function kartModulunuBaslat() {
+      const sel = $("kartTasRengi");
+      const palet = $("kartRenkPaleti");
+      for (const renk of TAS_RENKLERI) {
+        const opt = document.createElement("option");
+        opt.value = renk.id; opt.textContent = renk.ad;
+        sel.appendChild(opt);
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "kart-renk-nokta"; btn.dataset.renk = renk.id;
+        btn.title = renk.ad; btn.setAttribute("aria-label", `Taş rengi: ${renk.ad}`);
+        btn.style.background = `linear-gradient(135deg, #fff, ${renk.parlak} 45%, ${renk.ana})`;
+        btn.addEventListener("click", () => { sel.value = renk.id; kartOnizlemeGuncelle(); });
+        palet.appendChild(btn);
+      }
+      ["kartIsim", "kartLakap", "kartFavoriEvren", "kartEnSevdigiSey", "kartTas1", "kartTas2", "kartTas3", "kartImza"].forEach((id) => {
+        if ($(id)) $(id).addEventListener("input", kartOnizlemeGuncelle);
+      });
+      sel.addEventListener("change", kartOnizlemeGuncelle);
+
+      $("btnKartiIndir").addEventListener("click", async () => {
+        const btn = $("btnKartiIndir");
+        const kart = kartFormDegeri();
+        btn.disabled = true;
+        btn.textContent = "PNG hazırlanıyor...";
+        try {
+          const r = await kartPngIndir(kart);
+          bildirimGoster(`EvrenGezer Kartı indirildi: ${r.dosyaAdi}`, "basari", false);
+        } catch (e) {
+          bildirimGoster("Kart indirilemedi: " + e.message, "hata", false);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Kartı İndir (PNG)";
+        }
+      });
+
+      $("btnKartiKaydet").addEventListener("click", async () => {
+        if (!odaKod || !oyuncuId) { bildirimGoster("Kartı kaydetmek için önce bir odaya katıl.", "uyari", false); return; }
+        try {
+          const kart = kartFormDegeri();
+          await depo.oyuncuGuncelle(odaKod, oyuncuId, { evrenGezerKarti: kart });
+          kartFormOyuncuId = oyuncuId;
+          bildirimGoster("EvrenGezer Kartı gezgin kaydına kaydedildi.", "basari", false);
+          await gezerGuncelle();
+        } catch (e) {
+          bildirimGoster("Kart kaydedilemedi: " + e.message, "hata", false);
+        }
+      });
+
+      $("btnKartTemizle").addEventListener("click", () => {
+        try { localStorage.removeItem(KART_TASLAGI_ANAHTARI); } catch { /* yok say */ }
+        kartFormDoldur(evrenGezerKartiVarsayilan());
+      });
+
+      let taslakKart = null;
+      try { taslakKart = JSON.parse(localStorage.getItem(KART_TASLAGI_ANAHTARI) || "null"); } catch { taslakKart = null; }
+      kartFormDoldur(taslakKart || evrenGezerKartiVarsayilan());
+    }
+
+    // ---- Dinamik / Rastgele Olay Modalı ----
+    function olayKartiAc(sonuc) {
+      if (!sonuc || !sonuc.tetiklendi) return;
+      aktifOlayKarti = sonuc;
+      const kademe = sonuc.kademe || kaosKademesi(sonuc.kaos || 0);
+      const rozet = $("olayTipRozet");
+      rozet.className = "olay-tip-rozet" + (sonuc.tip === "rastgele" ? " rastgele" : ` ${kademe.id}`);
+      rozet.textContent = sonuc.tip === "rastgele" ? "Rastgele Olay" : `Dinamik Olay · ${kademe.kisa}`;
+      $("olayBaslik").textContent = sonuc.baslik || "Olay";
+      $("olayMetin").textContent = sonuc.metin || "";
+      $("olaySonuc").classList.add("gizli");
+      $("olaySonuc").innerHTML = "";
+      const kutu = $("olaySecenekler");
+      kutu.innerHTML = "";
+      for (const sec of sonuc.secenekler || []) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "olay-secenek-bt" + (sec.kilitli ? "" : " ana");
+        btn.disabled = !!sec.kilitli;
+        const ana = document.createElement("span");
+        ana.textContent = sec.metin || "Seçim";
+        btn.appendChild(ana);
+        if (sec.kilitli && sec.kilitNedeni) {
+          const not = document.createElement("span");
+          not.className = "kilit-not";
+          not.textContent = `Kilitli · ${sec.kilitNedeni}`;
+          btn.appendChild(not);
+        }
+        btn.addEventListener("click", () => olaySecenegiSec(sec.index));
+        kutu.appendChild(btn);
+      }
+      $("olayKatman").classList.remove("gizli");
+      $("btnOlayKapat").focus();
+    }
+
+    function olayKartiKapat() {
+      $("olayKatman").classList.add("gizli");
+      aktifOlayKarti = null;
+    }
+
+    async function olaySecenegiSec(secenekIndex) {
+      if (!aktifOlayKarti) return;
+      const kart = aktifOlayKarti;
+      const btns = Array.from($("olaySecenekler").querySelectorAll("button"));
+      const oncekiDurum = btns.map((b) => b.disabled);
+      const kilidiAc = () => btns.forEach((b, i) => { b.disabled = oncekiDurum[i]; });
+      btns.forEach((b) => { b.disabled = true; });
+      try {
+        const r = await olayMotoru.secenekUygula(odaKod, oyuncuId, kart.olayId, secenekIndex);
+        if (!r.uygulandi) {
+          bildirimGoster(r.sebep || "Seçim uygulanamadı.", "uyari");
+          kilidiAc();
+          await gezerGuncelle();
+          return;
+        }
+        $("olaySecenekler").innerHTML = "";
+        const sonucKutu = $("olaySonuc");
+        sonucKutu.innerHTML = "";
+        const p = document.createElement("p");
+        p.style.margin = "0";
+        p.textContent = r.sonucMetni || "Seçim uygulandı.";
+        sonucKutu.appendChild(p);
+        const deg = document.createElement("div");
+        deg.className = "olay-degisim";
+        const parcalar = [];
+        if (Array.isArray(r.degisimler) && r.degisimler.length) parcalar.push(r.degisimler.join(" · "));
+        if (r.kademe) parcalar.push(`Kaos ${r.kaos >= 0 ? "+" : ""}${r.kaos} · ${r.kademe.ad}`);
+        deg.textContent = parcalar.join(" | ");
+        sonucKutu.appendChild(deg);
+        sonucKutu.classList.remove("gizli");
+        // Sonuç görünür kalsın diye katman açık kalır; aktif kart temizlenir.
+        aktifOlayKarti = null;
+        bildirimGoster(r.sonucMetni || "Olay sonucu uygulandı.", "basari");
+        await gezerGuncelle();
+      } catch (e) {
+        bildirimGoster("Olay uygulanamadı: " + e.message, "hata");
+        kilidiAc();
+        await gezerGuncelle();
+      }
+    }
+
+    async function olayAdiminiCalistir(hedefDugumId, hedefAd) {
+      if (!odaKod || !oyuncuId) return;
+      try {
+        // Bölge etiketi olarak hedef düğümün adı kullanılır (ör. "Blero").
+        const dugumler = (oda && oda.evren && oda.evren.dugumler) || [];
+        const dugum = dugumler.find((d) => (typeof d === "string" ? d : d.id) === hedefDugumId);
+        const bolgeEtiketi = (dugum && typeof dugum === "object" && dugum.ad) || hedefAd || "";
+        const sonuc = await olayMotoru.adimKontrol(bolgeEtiketi, odaKod, oyuncuId);
+        if (sonuc && sonuc.tetiklendi) olayKartiAc(sonuc);
+      } catch { /* olay kontrolü oyun akışını bozmaz */ }
+    }
+
+    $("btnOlayKapat").addEventListener("click", olayKartiKapat);
+    $("olayKatman").addEventListener("click", (ev) => { if (ev.target === $("olayKatman")) olayKartiKapat(); });
 
     // ---- Odayı Başlat ----
     $("btnYazarOlustur").addEventListener("click", async () => {
@@ -2370,15 +3000,56 @@
     function yerelOdaOyuncuKaydet(kod, id) {
       try { if (kod && id) localStorage.setItem(yerelOdaOyuncuAnahtari(kod), String(id)); } catch { /* sessiz */ }
     }
+    function misafirOturumAnahtari(kod) {
+      return `tentifor_macera_oda_misafir_${String(kod || "").toUpperCase()}`;
+    }
+    function misafirOturumOku(kod) {
+      if (!kod) return null;
+      try {
+        const ham = localStorage.getItem(misafirOturumAnahtari(kod));
+        if (!ham) return null;
+        const veri = JSON.parse(ham);
+        return veri && veri.bilet && veri.oyuncuId ? veri : null;
+      } catch { return null; }
+    }
+    function misafirOturumKaydet(kod, bilet, oyuncuId) {
+      try { if (kod && bilet && oyuncuId) localStorage.setItem(misafirOturumAnahtari(kod), JSON.stringify({ bilet, oyuncuId })); } catch { /* sessiz */ }
+    }
+    function misafirBiletOku(kod) {
+      const oturum = misafirOturumOku(kod);
+      return oturum ? oturum.bilet : null;
+    }
+
+    function misafirDurumuGuncelle() {
+      const not = $("gezginKimlikNotu");
+      if (!not) return;
+      const anon = anonDurumGetir();
+      const oturum = odaKod ? misafirOturumOku(odaKod) : null;
+      const oyuncu = oda && oyuncuId && oda.oyuncular ? oda.oyuncular[oyuncuId] : null;
+      const misafirMi = anon.mod !== "bulut" && !!(oturum && oyuncu && oturum.oyuncuId === oyuncuId);
+      not.classList.toggle("gizli", !misafirMi);
+      if (misafirMi) {
+        not.textContent = `Misafir gezgin: ${oyuncu.ad} · Anon Kimlik yok. Bu misafir oturumu yalnızca bu cihazda saklanır; Anon Kimlik ile giriş yaparsan kalıcı gezginine geçebilirsin.`;
+      }
+    }
 
     function odaKatilKutusunuGuncelle() {
       const kutu = $("odaKatilKutusu");
       if (!kutu) return;
       const aktifOda = oda && oda.mod === "aktif";
-      const odadaMi = !!(aktifOda && oyuncuId && oda.oyuncular && oda.oyuncular[oyuncuId]);
+      const anon = anonDurumGetir();
+      let odadaMi = false;
+      if (aktifOda) {
+        if (anon.mod === "bulut" && anon.anonId) {
+          odadaMi = !!(oda.oyuncular && oda.oyuncular[anon.anonId]);
+        } else {
+          const oturum = misafirOturumOku(oda.kod);
+          odadaMi = !!(oturum && oda.oyuncular && oda.oyuncular[oturum.oyuncuId]);
+          if (odadaMi) oyuncuId = oturum.oyuncuId;
+        }
+      }
       kutu.classList.toggle("gizli", !aktifOda || odadaMi);
       if (aktifOda && !odadaMi) {
-        const anon = anonDurumGetir();
         const inp = $("inpKatilGezginAd");
         if (anon.mod === "bulut" && anon.kullaniciAdi) {
           inp.value = anon.kullaniciAdi;
@@ -2387,11 +3058,21 @@
           $("btnKatilAnonAc").classList.add("gizli");
         } else {
           inp.readOnly = false;
-          $("odaKatilAciklama").textContent = "Bu aktif odada henüz kendi karakterin yok. Kendi gezgin adınla veya Anon Kimlik ile odaya katıl.";
+          if (!inp.value.trim()) inp.value = "";
+          $("odaKatilAciklama").textContent = "Bu aktif odada henüz kendi karakterin yok. Kendi yazdığın gezgin adıyla misafir olarak veya Anon Kimlik ile odaya katıl.";
           $("btnKatilAnonAc").classList.remove("gizli");
         }
       }
+      misafirDurumuGuncelle();
     }
+
+    $("btnStudyo").addEventListener("click", () => {
+      pollingDurdur();
+      $("gezerPaneli").classList.add("gizli");
+      $("aniPaneli").classList.add("gizli");
+      $("yazarPaneli").classList.remove("gizli");
+      window.scrollTo(0, 0);
+    });
 
     async function odaYukle(kod) {
       odaKod = kod;
@@ -2402,17 +3083,19 @@
       durumBasligiGuncelle();
       const oyuncularHarita = oda.oyuncular || {};
       const anon = anonDurumGetir();
-      const kayitliId = yerelOdaOyuncuOku(kod);
-      if (anon.anonId && oyuncularHarita[anon.anonId]) {
+      const misafirOturum = misafirOturumOku(kod);
+      if (anon.mod === "bulut" && anon.anonId && oyuncularHarita[anon.anonId]) {
         oyuncuId = anon.anonId;
-      } else if (oyuncuId && oyuncularHarita[oyuncuId]) {
-        // mevcut seçili oyuncu geçerli
-      } else if (kayitliId && oyuncularHarita[kayitliId]) {
-        oyuncuId = kayitliId;
+      } else if (anon.mod !== "bulut" && misafirOturum && oyuncularHarita[misafirOturum.oyuncuId]) {
+        oyuncuId = misafirOturum.oyuncuId;
+      } else if (!anon.anonId && oyuncuId && oyuncularHarita[oyuncuId] && yerelOdaOyuncuOku(kod) === oyuncuId) {
+        // aynı oturumda seçilen gezgin
       } else {
         // Ziyaretçi odadaki oyunculardan biri değilse ilk oyuncunun kontrolünü devralmaz
         oyuncuId = null;
       }
+      $("yazarPaneli").classList.add("gizli");
+      window.scrollTo(0, 0);
       if (oda.mod === "ani") { pollingDurdur(); await aniGoster(); }
       else {
         $("aniPaneli").classList.add("gizli");
@@ -2434,9 +3117,24 @@
     async function dugumeIlerle(hedefId) {
       try {
         await motor.oyuncuKonumGuncelle(odaKod, oyuncuId, hedefId);
-        bildirimGoster(`Yeni konuma ilerlendi: ${dugumAdiBul(oda, hedefId)}`, "basari");
+        const hedefAd = dugumAdiBul(oda, hedefId);
+        bildirimGoster(`Yeni konuma ilerlendi: ${hedefAd}`, "basari");
         await gezerGuncelle();
+        await olayAdiminiCalistir(hedefId, hedefAd);
       } catch (e) { bildirimGoster(e.message, "hata"); }
+    }
+
+    function kaosGostergesiniGuncelle(oyuncuDurum) {
+      const kutu = $("kaosGostergesi");
+      if (!kutu) return;
+      const kaos = oyuncuDurum && typeof oyuncuDurum.kaos === "number" ? oyuncuDurum.kaos : 0;
+      const kademe = kaosKademesi(kaos);
+      kutu.classList.remove("gizli");
+      kutu.dataset.kademe = kademe.id;
+      $("kaosKademeAd").textContent = kademe.ad;
+      $("kaosDeger").textContent = `Kaos: ${kademe.deger >= 0 ? "+" : ""}${kademe.deger}`;
+      $("kaosAciklama").textContent = kademe.aciklama;
+      $("kaosIbre").style.left = `${((kademe.deger + 100) / 200) * 100}%`;
     }
 
     function envanterCiz(oyuncu) {
@@ -2476,10 +3174,12 @@
         motor.uygunOlaylariBul(odaKod, oyuncuId),
         motor.uygunOlaylariBul(odaKod, oyuncuId, { lehineCevir: true })
       ]);
-      const tum = (sablon && Array.isArray(sablon.olaylar) && sablon.olaylar.length) ? sablon.olaylar : ((oda.evren && oda.evren.olaylar) || []);
+      const hamOlaylar = (sablon && Array.isArray(sablon.olaylar) && sablon.olaylar.length) ? sablon.olaylar : ((oda.evren && oda.evren.olaylar) || []);
+      // Yeni nesil (rastgele/dinamik) olaylar modal ile çalışır; bu panelde gösterilmez.
+      const tum = hamOlaylar.filter((o) => o && o.tip !== "rastgele" && o.tip !== "dinamik");
       const gosterilecek = [];
       const gor = new Set();
-      const ekle = (o) => { const k = o.id || o.ad || JSON.stringify(o); if (!gor.has(k)) { gor.add(k); gosterilecek.push(o); } };
+      const ekle = (o) => { if (!o || o.tip === "rastgele" || o.tip === "dinamik") return; const k = o.id || o.ad || JSON.stringify(o); if (!gor.has(k)) { gor.add(k); gosterilecek.push(o); } };
       dogrudan.forEach(ekle); lehine.forEach(ekle);
       tum.filter((o) => !o.dugumId || o.dugumId === oyuncu.dugumId).forEach(ekle);
       if (!gosterilecek.length) { const b = document.createElement("div"); b.className = "envanter-bos"; b.textContent = "Bu noktada olay yok."; kutu.appendChild(b); return; }
@@ -2597,6 +3297,7 @@
     async function gezerCiz(guncelOda) {
       if (!guncelOda) return;
       odaKatilKutusunuGuncelle();
+      misafirDurumuGuncelle();
       const oyuncular = Object.values(guncelOda.oyuncular || {});
       const sekKutu = $("oyuncuSekmeleri");
       sekKutu.innerHTML = "";
@@ -2610,10 +3311,19 @@
       const oyuncu = guncelOda.oyuncular && guncelOda.oyuncular[oyuncuId];
       if (!oyuncu) {
         $("durumBilgi").textContent = "Bu odada henüz kendi karakterin yok. Yukarıdan kendi gezgininle katıl.";
+        $("kaosGostergesi").classList.add("gizli");
+        $("btnKartiKaydet").classList.add("gizli");
         return;
       }
 
       const evren = evrenDurumunuHazirla(guncelOda.evren || {});
+      const durum = oyuncuDurumNormalizeEt(oyuncu, evren);
+      kaosGostergesiniGuncelle(durum);
+      $("btnKartiKaydet").classList.remove("gizli");
+      if (durum.evrenGezerKarti && kartFormOyuncuId !== oyuncu.id) {
+        kartFormOyuncuId = oyuncu.id;
+        kartFormDoldur(durum.evrenGezerKarti);
+      }
       const dugumler = evren.dugumler || (sablon && sablon.dugumler) || [];
       const durumlar = evren.dugumDurumlari || {};
       const pb = evren.paraBirimi || "egca";
@@ -2630,12 +3340,14 @@
       const enerjiAd = evrenMetniGetir(evren, "enerjiAdi");
       const lehineAd = evrenMetniGetir(evren, "lehineCevirAdi");
 
-      $("durumBilgi").textContent = `Aktif Gezgin: ${oyuncu.ad} · Konum: ${dugumAdiBul(guncelOda, oyuncu.dugumId)} · ${pb}: ${(oyuncu.statlar && oyuncu.statlar[pb]) ?? 0}`;
+      const kademe = kaosKademesi(durum.kaos);
+      const pbParca = pb === "egca" ? "" : ` · ${pb}: ${(durum.statlar && durum.statlar[pb]) ?? 0}`;
+      $("durumBilgi").textContent = `Aktif Gezgin: ${oyuncu.ad} · Konum: ${dugumAdiBul(guncelOda, oyuncu.dugumId)}${pbParca} · Egca: ${durum.egca} · Bilgi: ${durum.bilgi} · Kaos: ${kademe.deger >= 0 ? "+" : ""}${kademe.deger} (${kademe.kisa})`;
 
       // Statlar & Bayraklar
       const statKutu = $("statBilgi"); statKutu.innerHTML = "";
       const etkinSt = etkinStatlarHesapla(oyuncu);
-      for (const [k, v] of Object.entries(oyuncu.statlar || {})) {
+      for (const [k, v] of Object.entries(durum.statlar || {})) {
         const h = document.createElement("span"); h.className = "stat-hap" + (k === "beyazTasEnerjisi" || k === pb ? " enerji" : "");
         const etiket = k === "beyazTasEnerjisi" ? enerjiAd : k;
         const fark = (typeof etkinSt[k] === "number" && typeof v === "number") ? (etkinSt[k] - v) : 0;
@@ -2875,9 +3587,7 @@
       const dId = $("gmDugumSec").value;
       if (!dId || !oda) return;
       try {
-        const guncel = await motor.odaGetir(odaKod);
-        dugumAc(guncel.evren, dId);
-        await depo.odaKaydet(odaKod, guncel);
+        await depo.gmIslem(odaKod, "sisAc", { dugumId: dId });
         bildirimGoster(`Sis perdesi açıldı: ${dId}`, "basari");
         await gezerGuncelle();
       } catch (e) { bildirimGoster(e.message, "hata"); }
@@ -2887,10 +3597,7 @@
       const metin = $("gmDuyuruMetin").value.trim();
       if (!metin || !odaKod) return;
       try {
-        const guncel = await motor.odaGetir(odaKod);
-        guncel.evren.anlaticiNotlari = Array.isArray(guncel.evren.anlaticiNotlari) ? guncel.evren.anlaticiNotlari : [];
-        guncel.evren.anlaticiNotlari.push({ metin, zaman: new Date().toISOString() });
-        await depo.odaKaydet(odaKod, guncel);
+        await depo.gmIslem(odaKod, "duyuru", { metin });
         $("gmDuyuruMetin").value = "";
         bildirimGoster(`Anlatıcı: ${metin}`, "uyari");
         await gezerGuncelle();
@@ -2933,30 +3640,24 @@
       const ad = $("gmVarlikAd").value.trim();
       if (!dId || !ad) return;
       try {
-        const guncel = await motor.odaGetir(odaKod);
-        evrenDurumunuHazirla(guncel.evren);
         const yeniId = `${tur}_${Date.now().toString(36).slice(-4)}`;
-        if (tur === "npc") {
-          guncel.evren.npcler.push({
-            id: yeniId, ad, unvan: "Sürpriz Konuk", dugumId: dId, baslangicGuven: 0,
-            diyaloglar: [{ id: "d1", metin: "Selamlaş ve sor", cevap: `${ad} sessizce seni süzüyor.`, guvenDegisim: 1, tekSeferlik: true }],
-            takaslar: []
-          });
-          guncel.evren.npcDurumlari[yeniId] = { dugumId: dId, haritaId: null, guven: 0, aktif: true, kullanilanDiyaloglar: [] };
-        } else {
-          guncel.evren.dusmanlar.push({
-            id: yeniId, ad, tur: "Sürpriz Düşman", dugumId: dId,
-            yaklasimlar: {
-              yuzles: { statEsik: { guc: 3 }, basariMesaj: `${ad} alt edildi!` },
-              siz: { statEsik: { odak: 3 }, basariMesaj: `${ad} atlatıldı!` }
-            },
-            basarisizlik: { statDegisim: { can: -2 }, mesaj: `${ad} seni yaraladı (-2 Can)!` }
-          });
-          guncel.evren.dusmanDurumlari[yeniId] = { dugumId: dId, haritaId: null, durum: "aktif" };
-        }
-        await depo.odaKaydet(odaKod, guncel);
+        const varlik = tur === "npc"
+          ? {
+              id: yeniId, ad, unvan: "Sürpriz Konuk", dugumId: dId, baslangicGuven: 0,
+              diyaloglar: [{ id: "d1", metin: "Selamlaş ve sor", cevap: `${ad} sessizce seni süzüyor.`, guvenDegisim: 1, tekSeferlik: true }],
+              takaslar: []
+            }
+          : {
+              id: yeniId, ad, tur: "Sürpriz Düşman", dugumId: dId,
+              yaklasimlar: {
+                yuzles: { statEsik: { guc: 3 }, basariMesaj: `${ad} alt edildi!` },
+                siz: { statEsik: { odak: 3 }, basariMesaj: `${ad} atlatıldı!` }
+              },
+              basarisizlik: { statDegisim: { can: -2 }, mesaj: `${ad} seni yaraladı (-2 Can)!` }
+            };
+        await depo.gmIslem(odaKod, "varlikEkle", { dugumId: dId, varlikTuru: tur, varlik });
         $("gmVarlikAd").value = "";
-        bildirimGoster(`Sahneye indi (${dugumAdiBul(guncel, dId)}): ${ad}`, "uyari");
+        bildirimGoster(`Sahneye indi (${dugumAdiBul(oda, dId)}): ${ad}`, "uyari");
         await gezerGuncelle();
       } catch (e) { bildirimGoster(e.message, "hata"); }
     });
@@ -3158,6 +3859,9 @@
         if (oda && oda.oyuncular && oda.oyuncular[durum.anonId]) {
           oyuncuId = durum.anonId;
           await gezerCiz(oda);
+        } else if (oda) {
+          odaKatilKutusunuGuncelle();
+          await gezerCiz(oda);
         }
       } catch (e) { anonMesajYaz(e.message, "hata"); }
     });
@@ -3246,9 +3950,18 @@
     $("btnAnonSifreDegistir").addEventListener("click", async () => {
       try {
         anonMesajYaz("Şifre güncelleniyor...");
-        await anonSifreDegistir($("anonMevcutSifre").value, $("anonYeniSifre").value);
+        const onceki = anonDurumGetir();
+        const yeni = await anonSifreDegistir($("anonMevcutSifre").value, $("anonYeniSifre").value);
         $("anonMevcutSifre").value = "";
         $("anonYeniSifre").value = "";
+        // Supabase yedeğindeki bilet özetini yeni bilete taşı ve veri şifresini yeni biletle yeniden paketle.
+        try {
+          if (onceki && onceki.anonId && onceki.bilet && yeni && yeni.bilet) {
+            const veriSifresi = await kaliciVeriSifresiOku(onceki.anonId);
+            if (veriSifresi) await supabaseVeriSifresiKaydet(onceki.anonId, onceki.bilet, veriSifresi, { korumaBileti: yeni.bilet });
+            await supabaseCuzdanVeIzinGuncelle(onceki.anonId, onceki.bilet, { yeniBilet: yeni.bilet });
+          }
+        } catch { /* Supabase yedeği yoksa veya ulaşılamıyorsa şifre değişikliği yine tamamlanır */ }
         anonRozetiGuncelle();
         anonMesajYaz("Şifre güncellendi; eski oturum biletleri geçersiz kılındı.", "basari");
         bildirimGoster("Anon kimlik şifresi güncellendi.", "basari", false);
@@ -3305,19 +4018,25 @@
     $("btnOdayaKatil").addEventListener("click", async () => {
       if (!odaKod || !oda) return;
       const anon = anonDurumGetir();
+      const bulutMu = anon.mod === "bulut" && !!anon.anonId && !!anon.kullaniciAdi;
       const girilenAd = $("inpKatilGezginAd").value.trim();
-      const oyuncuPayload = (anon.mod === "bulut" && anon.anonId && anon.kullaniciAdi)
+      const oyuncuPayload = bulutMu
         ? { id: anon.anonId, ad: anon.kullaniciAdi }
         : { ad: girilenAd };
       if (!oyuncuPayload.ad) {
-        bildirimGoster("Odaya katılmak için bir gezgin adı yaz.", "uyari", false);
+        bildirimGoster(bulutMu ? "Odaya katılmak için bir gezgin adı gerekli." : "Odaya misafir olarak katılmak için bir gezgin adı yaz.", "uyari", false);
         return;
       }
       try {
         const yeniOyuncu = await motor.oyuncuEkle(odaKod, oyuncuPayload);
         oyuncuId = (yeniOyuncu && yeniOyuncu.id) || oyuncuPayload.id || null;
         if (oyuncuId) yerelOdaOyuncuKaydet(odaKod, oyuncuId);
-        bildirimGoster(`Odaya katıldın: ${oyuncuPayload.ad}`, "basari");
+        if (!bulutMu && yeniOyuncu && yeniOyuncu.misafirBilet && oyuncuId) {
+          misafirOturumKaydet(odaKod, yeniOyuncu.misafirBilet, oyuncuId);
+          bildirimGoster(`Misafir olarak katıldın: ${yeniOyuncu.ad || girilenAd} (Anon Kimlik yok)`, "basari", false);
+        } else {
+          bildirimGoster(`Odaya katıldın: ${oyuncuPayload.ad}`, "basari");
+        }
         await gezerGuncelle();
       } catch (e) {
         bildirimGoster("Odaya katılınamadı: " + e.message, "hata");
@@ -3329,6 +4048,9 @@
       // Cihazdaki yerel anon durumunu ve izinleri oku (sunucuya istek atmaz)
       anonRozetiGuncelle();
       anonIzinleriCiz();
+      kartModulunuBaslat();
+      olayListesiniCiz();
+      olaySecenekListesiniCiz();
 
       // Varsayılan boş düzenlenebilir harita
       const bas = bosHaritaOlustur({ id: "dunya_1", ad: "Yeni Dünya", seviye: "dunya" });

@@ -430,13 +430,13 @@ export async function anonIslemIsle(islem, payload = {}, bilet = null, kvDepo) {
 
 /**
  * Turso HTTP v2/pipeline üzerinden macera_depo tablosuna erişen adaptör.
- * Gerekli Worker ortam değişkenleri: TURSO_URL, TURSO_AUTH_TOKEN.
+ * Gerekli Worker ortam değişkenleri: TURSO_URL ve TURSO_AUTH_TOKEN (veya TURSO_WRITE_TOKEN).
  */
 export function tursoMaceraDepoOlustur(env) {
   const baseUrl = String(env.TURSO_URL || "").replace(/\/+$/, "");
-  const token = String(env.TURSO_AUTH_TOKEN || "");
+  const token = String(env.TURSO_AUTH_TOKEN || env.TURSO_WRITE_TOKEN || "");
   if (!baseUrl || !token) {
-    throw new Error("TURSO_URL ve TURSO_AUTH_TOKEN ortam değişkenleri gerekli.");
+    throw new Error("TURSO_URL ve TURSO_AUTH_TOKEN (veya TURSO_WRITE_TOKEN) ortam değişkenleri gerekli.");
   }
 
   async function sqlCalistir(sql, args = []) {

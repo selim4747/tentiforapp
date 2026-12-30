@@ -3,6 +3,8 @@
 // Bugünkü uygulama: YerelDepo (localStorage).
 // İleride TursoDepo aynı sözleşmeyi uygulayarak tek satır kural değişikliği ile devreye girer.
 
+import { oyuncuDurumNormalizeEt } from "./macera-durum.js";
+
 const ODA_KOD_ALFABESI = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const VARSAYILAN_ON_EK = "tentifor.macera";
 const KULLANILMIS_KOD_SON_EK = "kullanilmisOdaKodlari";
@@ -232,7 +234,8 @@ export class YerelDepo extends MaceraDeposu {
     }
 
     const id = oyuncu.id || rastgeleId();
-    return {
+    return oyuncuDurumNormalizeEt({
+      ...oyuncu,
       id,
       ad: oyuncu.ad || "Oyuncu",
       dugumId: oyuncu.dugumId || (sablon ? sablon.baslangicDugumuId : null) || null,
@@ -244,7 +247,7 @@ export class YerelDepo extends MaceraDeposu {
       haritaKilidi: !!oyuncu.haritaKilidi,
       beyazTasEsyalari: Array.isArray(oyuncu.beyazTasEsyalari) ? jsonKopyala(oyuncu.beyazTasEsyalari) : [],
       fisiltiKanaliId: oyuncu.fisiltiKanaliId || null
-    };
+    }, sablon || {});
   }
 
   evrenKopyasiOlustur(sablon) {
@@ -393,6 +396,7 @@ export class YerelDepo extends MaceraDeposu {
       delete temiz.statlar;
     }
     Object.assign(oyuncu, temiz);
+    Object.assign(oyuncu, oyuncuDurumNormalizeEt(oyuncu, oda.evren || {}));
 
     await this._odaYaz(odaKod, oda);
     return jsonKopyala(oyuncu);
@@ -408,6 +412,7 @@ export class YerelDepo extends MaceraDeposu {
     if (!oyuncu) throw new MaceraHata(`Oyuncu bulunamadı: ${oyuncuId}`);
     oyuncu.statlar = oyuncu.statlar || {};
     oyuncu.statlar[statAdi] = deger;
+    Object.assign(oyuncu, oyuncuDurumNormalizeEt(oyuncu, oda.evren || {}));
     await this._odaYaz(odaKod, oda);
     return jsonKopyala(oyuncu);
   }
@@ -419,6 +424,7 @@ export class YerelDepo extends MaceraDeposu {
     oyuncu.statlar = oyuncu.statlar || {};
     const mevcut = typeof oyuncu.statlar[statAdi] === "number" ? oyuncu.statlar[statAdi] : 0;
     oyuncu.statlar[statAdi] = mevcut + miktar;
+    Object.assign(oyuncu, oyuncuDurumNormalizeEt(oyuncu, oda.evren || {}));
     await this._odaYaz(odaKod, oda);
     return jsonKopyala(oyuncu);
   }
@@ -635,95 +641,53 @@ export class YerelDepo extends MaceraDeposu {
 
 }
 
-// Turso (uzak) adaptörü: MaceraDeposu sözleşmesinin tamamını uygular.
+// Uzak adaptör: tüm okuma ve yazmalar /api/macera Worker'ından geçer.
+// Sayfada veritabanı anahtarı tutulmaz; Worker bilet doğrular ve sahiplik kontrolü yapar.
 export class TursoDepo extends MaceraDeposu {
   constructor(secenekler = {}) {
     super();
     this.onEk = secenekler.onEk || VARSAYILAN_ON_EK;
-    this.tursoUrl = String(secenekler.tursoUrl || "").replace(/\/+$/, "");
-    this.readToken = secenekler.readToken || "";
     this.workerWriteUrl = secenekler.workerWriteUrl || "";
     this.biletGetir = typeof secenekler.biletGetir === "function" ? secenekler.biletGetir : async () => null;
-    if (!this.tursoUrl) throw new MaceraHata("tursoUrl gerekli.");
+    if (!this.workerWriteUrl) throw new MaceraHata("workerWriteUrl gerekli.");
   }
   anahtar(...parcalar) { return [this.onEk, ...parcalar].filter(Boolean).join("."); }
-  _pipelineUrl() { return `${this.tursoUrl}/v2/pipeline`; }
-  async _readSql(sql, args = []) {
-    const govde = { requests: [{ type: "execute", stmt: { sql, args: (args || []).map((d) => ({ type: "text", value: String(d) })) } }, { type: "close" }] };
-    const yanit = await fetch(this._pipelineUrl(), { method: "POST", headers: { Authorization: `Bearer ${this.readToken}`, "Content-Type": "application/json" }, body: JSON.stringify(govde) });
-    if (!yanit.ok) throw new MaceraHata(`Turso okuma hatası: ${yanit.status}`);
-    return yanit.json();
-  }
-  _satirDegeri(satir) {
-    if (Array.isArray(satir)) {
-      const ilk = satir[0];
-      if (ilk && typeof ilk === "object" && Object.prototype.hasOwnProperty.call(ilk, "value")) return ilk.value;
-      return ilk;
-    }
-    if (satir && typeof satir === "object") {
-      if (Object.prototype.hasOwnProperty.call(satir, "value")) return satir.value;
-      const anahtarlar = Object.keys(satir);
-      if (anahtarlar.length) return satir[anahtarlar[0]];
-    }
-    return satir;
-  }
-  async _oku(anahtar) {
-    const veri = await this._readSql("SELECT deger FROM macera_depo WHERE anahtar = ?", [anahtar]);
-    const satirlar = veri?.results?.[0]?.response?.result?.rows;
-    if (!Array.isArray(satirlar) || satirlar.length === 0) return null;
-    const ham = this._satirDegeri(satirlar[0]);
-    if (ham === null || ham === undefined) return null;
-    try { return JSON.parse(ham); } catch { return ham; }
-  }
   async _yaz(islem, payload = {}) {
     if (!this.workerWriteUrl) throw new MaceraHata("workerWriteUrl gerekli.");
     const bilet = await this.biletGetir();
     const yanit = await fetch(this.workerWriteUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bilet, islem, payload }) });
     const sonuc = await yanit.json().catch(() => ({}));
-    if (!yanit.ok) throw new MaceraHata(sonuc.hata || `Worker yazma hatası: ${yanit.status}`);
+    if (!yanit.ok) throw new MaceraHata(sonuc.hata || `Worker hatası: ${yanit.status}`);
     if (sonuc && Object.prototype.hasOwnProperty.call(sonuc, "veri")) return sonuc.veri;
     return sonuc;
   }
 
-  async kullanilmisKodlar() { const liste = await this._oku(this.anahtar(KULLANILMIS_KOD_SON_EK)); return new Set(Array.isArray(liste) ? liste : []); }
+  async kullanilmisKodlar() {
+    const liste = await this._yaz("odaKodlari", {});
+    return new Set(Array.isArray(liste) ? liste : []);
+  }
   async kodKullanildiMi(kod) { return (await this.kullanilmisKodlar()).has(kod); }
   async odaKoduUret() {
-    let deneme = 0;
-    while (deneme < 10000) {
-      let kod = "";
-      for (let i = 0; i < 6; i += 1) kod += ODA_KOD_ALFABESI[Math.floor(Math.random() * ODA_KOD_ALFABESI.length)];
-      if (!(await this.kodKullanildiMi(kod))) return kod;
-      deneme += 1;
-    }
-    throw new MaceraHata("Benzersiz oda kodu üretilemedi.");
+    let kod = "";
+    for (let i = 0; i < 6; i += 1) kod += ODA_KOD_ALFABESI[Math.floor(Math.random() * ODA_KOD_ALFABESI.length)];
+    return kod;
   }
 
   async sablonOlustur(sablon) { return this._yaz("sablonOlustur", { sablon }); }
-  async sablonGetir(id) { if (!id) return null; return jsonKopyala(await this._oku(this.anahtar("sablon", id))); }
+  async sablonGetir(id) { if (!id) return null; const s = await this._yaz("sablonOku", { id }); return s ? jsonKopyala(s) : null; }
   async sablonKaydet(id, sablon) { return this._yaz("sablonKaydet", { id, sablon }); }
   async sablonListesi() {
-    const index = (await this._oku(this.anahtar("sablonIndex"))) || [];
-    const liste = [];
-    for (const id of index) {
-      const s = await this._oku(this.anahtar("sablon", id));
-      if (s) liste.push({ id: s.id, ad: s.ad || null, aciklama: s.aciklama || null, olusturmaZamani: s.olusturmaZamani || null, guncellemeZamani: s.guncellemeZamani || null });
-    }
-    return liste;
+    const liste = await this._yaz("sablonListesi", {});
+    return Array.isArray(liste) ? liste : [];
   }
   async sablonSil(id) { return this._yaz("sablonSil", { id }); }
 
   async odaOlustur(sablon, secenekler = {}) { return this._yaz("odaOlustur", { sablon, secenekler }); }
-  async odaGetir(kod) { if (!kod) return null; const oda = await this._oku(this.anahtar("oda", kod)); return oda ? jsonKopyala(oda) : null; }
+  async odaGetir(kod) { if (!kod) return null; const oda = await this._yaz("odaOku", { kod }); return oda ? jsonKopyala(oda) : null; }
   async odaKaydet(kod, oda) { return this._yaz("odaKaydet", { kod, oda }); }
   async odaListesi(modFiltre = null) {
-    const liste = [];
-    for (const kod of await this.kullanilmisKodlar()) {
-      const oda = await this._oku(this.anahtar("oda", kod));
-      if (!oda) continue;
-      if (modFiltre && oda.mod !== modFiltre) continue;
-      liste.push({ kod: oda.kod, mod: oda.mod, sablonId: oda.sablonId, sablonAdi: oda.sablonAdi, olusturmaZamani: oda.olusturmaZamani, muhurlemeZamani: oda.muhurlemeZamani, oyuncuSayisi: Object.keys(oda.oyuncular || {}).length });
-    }
-    return liste;
+    const liste = await this._yaz("odaListesi", { modFiltre });
+    return Array.isArray(liste) ? liste : [];
   }
   async odaMuhurle(kod, uyumPuanlari = null) { return this._yaz("odaMuhurle", { kod, uyumPuanlari }); }
 
@@ -774,6 +738,7 @@ export class TursoDepo extends MaceraDeposu {
     const statlar = (oyuncu && oyuncu.statlar) || {};
     return (statlar.can || 0) + ((statlar.odak || 0) * 5) - ((statlar.yanki || 0) * 5);
   }
+  async gmIslem(kod, islem, veri = {}) { return this._yaz("gmIslem", { kod, islem, veri }); }
 }
 
 export default YerelDepo;

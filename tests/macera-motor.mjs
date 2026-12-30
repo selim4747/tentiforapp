@@ -8,6 +8,18 @@ import { MaceraMotoru } from '../js/macera/macera-motor.js';
 import { HAZIR_SENARYOLAR, senaryoBul, dugumMetniUret } from '../js/macera/macera-senaryolar.js';
 import { haritayiMaceraVerisineCevir } from '../js/macera/macera-harita-baglanti.js';
 import { dusmanKonumuHesapla } from '../js/macera/macera-dunya.js';
+import { evrenGezerKartiNormalizeEt, tasRengiBul, gezginYerTutuculariCoz, TAS_RENKLERI } from '../js/macera/macera-karti.js';
+import { oyuncuDurumVarsayilanlari, oyuncuDurumNormalizeEt, kaosKademesi } from '../js/macera/macera-durum.js';
+import {
+  OlayMotoru,
+  TOMYE_ORNEK_OLAYLARI,
+  OLAY_AYARLARI_VARSAYILAN,
+  olayTetiklenirMi,
+  secenekKosulu,
+  secenekEtkileriUygula,
+  olayAyarNormalizeEt,
+  olaySemaUygunMu
+} from '../js/macera/macera-olay-motoru.js';
 import {
   bosHaritaOlustur,
   haritaPaketiniKlonla,
@@ -44,7 +56,9 @@ import {
   anonBulutIzinleriGuncelle,
   anonTaslakHazirlaVeSifrele,
   taslaklariZiple,
-  cikisOncesiZipUyarisiGerekliMi
+  cikisOncesiZipUyarisiGerekliMi,
+  supabaseVeriSifresiKaydet,
+  supabaseVeriSifresiCek
 } from '../js/core/anon-kasa.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -76,8 +90,15 @@ if (fs.existsSync(path.join(ROOT, 'dist/macera/index.html'))) {
 for (const goreli of kontrolDosyalari) {
   const tamYol = path.join(ROOT, goreli);
   const html = fs.readFileSync(tamYol, 'utf8');
-  assert.ok(html.includes('https://tentiformacera-theblackstone.aws-eu-central-1.turso.io'), `${goreli}: tursoUrl eksik`);
+  assert.ok(!html.includes('tursoUrl'), `${goreli}: tursoUrl kalmamalı (okuma Worker üzerinden)`);
+  assert.ok(!html.includes('readToken'), `${goreli}: readToken kalmamalı`);
+  assert.ok(!html.includes('turso.io'), `${goreli}: sayfada Turso adresi/anahtarı gömülü olmamalı`);
   assert.ok(html.includes('workerWriteUrl: window.location.origin + "/api/macera"'), `${goreli}: workerWriteUrl eksik`);
+  assert.ok(html.includes('btnStudyo'), `${goreli}: Stüdyo dönüş düğmesi eksik`);
+  assert.ok(html.includes('supabaseCuzdanVeIzinGuncelle'), `${goreli}: şifre değişince Supabase bileti güncellenmeli`);
+  assert.ok(html.includes('id="kartOnizleme"') && html.includes('id="btnKartiIndir"'), `${goreli}: EvrenGezer Kartı modülü eksik`);
+  assert.ok(html.includes('id="kaosGostergesi"') && html.includes('id="olayKatman"'), `${goreli}: kaos göstergesi / olay modalı eksik`);
+  assert.ok(html.includes('data-ysekme="olaylar"') && html.includes('id="ySekme-olaylar"'), `${goreli}: Olaylar & Kaos sekmesi eksik`);
   assert.ok(!/\balert\s*\(/.test(html), `${goreli}: alert() kullanılmamalı`);
   assert.ok(!/\bonclick\s*=/i.test(html), `${goreli}: inline onclick CSP ihlali`);
   assert.ok(!/\beval\s*\(/.test(html), `${goreli}: eval() CSP ihlali`);
@@ -555,6 +576,8 @@ assert.ok(sonKoyOda.evren.anlaticiNotlari.some((n) => n.metin.includes('dayak ye
   assert.ok(!maceraHtml.includes('misafir-bilet'), 'macera/index.html içinde "misafir-bilet" sabiti kalmamalı');
   assert.ok(maceraHtml.includes('anonDurumGetir'), 'macera/index.html Anon Kimlik modülüne bağlı olmalı');
   assert.ok(maceraHtml.includes('odaKatilKutusu'), 'macera/index.html içinde Bu Odaya Katıl kutusu olmalı');
+  assert.ok(maceraHtml.includes('misafirOturumKaydet'), 'macera/index.html misafir katılım oturumunu saklamalı');
+  assert.ok(maceraHtml.includes('gezginKimlikNotu'), 'macera/index.html misafir durumunu arayüzde göstermeli');
 }
 
 // 10. Anon Kasa: Para/Ödül/Madalya Koruması, İsteğe Bağlı İzinler, AES-GCM Şifreleme, Supabase Yormayan GitHub Evren Açma ve ZIP Yedek
@@ -674,6 +697,200 @@ assert.ok(sonKoyOda.evren.anlaticiNotlari.some((n) => n.metin.includes('dayak ye
   assert.equal(zipSonuc.zipBayt[1], 0x4b); // 'K'
   assert.equal(zipSonuc.zipBayt[2], 0x03);
   assert.equal(zipSonuc.zipBayt[3], 0x04);
+
+  // 10e. Supabase yedeği: veri şifresi biletle şifrelenip saklanır, doğru biletle açılır, yanlış biletle açılmaz
+  let kayitliPaket = null;
+  const kaydetFetch = async (url, init) => {
+    assert.ok(String(url).includes('/rest/v1/rpc/anonim_veri_sifresi_kaydet'));
+    kayitliPaket = JSON.parse(init.body).p_veri_sifresi;
+    return { ok: true, status: 200, async json() { return { ok: true }; } };
+  };
+  await supabaseVeriSifresiKaydet(anonId, bilet, veriSifresi, { fetchFn: kaydetFetch });
+  assert.ok(typeof kayitliPaket === 'string' && kayitliPaket.startsWith('enc:v1:'), 'Yedek şifreli paket olmalı');
+  assert.ok(!kayitliPaket.includes(veriSifresi), 'Düz metin veri şifresi Supabase’e gitmemeli');
+  assert.ok(kayitliPaket.length <= 256, 'Şifreli paket Supabase sütun sınırına sığmalı');
+
+  const getirFetch = async () => ({ ok: true, status: 200, async json() { return { ok: true, anon_id: anonId, veri_sifresi: kayitliPaket }; } });
+  const cekilen = await supabaseVeriSifresiCek(anonId, bilet, { fetchFn: getirFetch });
+  assert.equal(cekilen.veri_sifresi, veriSifresi, 'Doğru biletle yedek şifre açılmalı');
+  await assert.rejects(() => supabaseVeriSifresiCek(anonId, 'yanlis_bilet_123', { fetchFn: getirFetch }));
+
+  // Eski düz metin yedekler geriye dönük okunabilmeli
+  const eskiFetch = async () => ({ ok: true, status: 200, async json() { return { ok: true, anon_id: anonId, veri_sifresi: veriSifresi }; } });
+  const eskiCekilen = await supabaseVeriSifresiCek(anonId, bilet, { fetchFn: eskiFetch });
+  assert.equal(eskiCekilen.veri_sifresi, veriSifresi);
 }
 
-console.log('✓ tests/macera-motor.mjs geçti (35 metot, CSP/Turso, 3 senaryo, komşu kısıtı, site haritası, harita editörü, özel para birimi, sis perdesi, NPC, devriye düşman, görev, süreli kurallar, Olay Motoru v2, özel metinler, eşya kazanım mesajı, PvP etkileşim, Sıfır İzlemeli Anon Kimlik ve Anon Kasa/Şifreli Taslak/ZIP).');
+// 11. Faz 1: EvrenGezer Kartı, 3 kademeli kaos göstergesi ve dinamik/rastgele olay motoru
+{
+  // 11a. Oyuncu durum varsayılanları
+  const varsayilan = oyuncuDurumVarsayilanlari();
+  assert.equal(varsayilan.can, 100);
+  assert.equal(varsayilan.maksCan, 100);
+  assert.equal(varsayilan.egca, 0);
+  assert.equal(varsayilan.bilgi, 0);
+  assert.equal(varsayilan.kaos, 0);
+  assert.deepEqual(varsayilan.envanter, []);
+  assert.deepEqual(varsayilan.bayraklar, []);
+  assert.deepEqual(varsayilan.beyazTas, { aktif: false, enerji: 100, maksEnerji: 100, reenkarnasyonModu: false });
+  assert.equal(varsayilan.evrenGezerKarti, null);
+
+  const eskiKayit = oyuncuDurumNormalizeEt({ ad: 'Kael', statlar: { can: 8, egca: 25, bilgi: 2 }, maxCan: 10 }, { baslangicStatlari: { can: 8, egca: 25, bilgi: 2 } });
+  assert.equal(eskiKayit.can, 8);
+  assert.equal(eskiKayit.maksCan, 10);
+  assert.equal(eskiKayit.egca, 25);
+  assert.equal(eskiKayit.bilgi, 2);
+  assert.equal(eskiKayit.kaos, 0);
+  assert.equal(eskiKayit.statlar.can, 8);
+  assert.equal(eskiKayit.statlar.egca, 25);
+
+  // 11b. 3 kademeli kaos göstergesi sınırları
+  assert.equal(kaosKademesi(-100).id, 'iyi');
+  assert.equal(kaosKademesi(-20).id, 'iyi');
+  assert.equal(kaosKademesi(-19).id, 'dengeli');
+  assert.equal(kaosKademesi(0).id, 'dengeli');
+  assert.equal(kaosKademesi(19).id, 'dengeli');
+  assert.equal(kaosKademesi(20).id, 'kasoscu');
+  assert.equal(kaosKademesi(150).deger, 100);
+
+  // 11c. EvrenGezer Kartı normalizasyonu ve renk paleti
+  assert.ok(TAS_RENKLERI.length >= 6);
+  for (const id of ['beyaz', 'kirmizi', 'siyah', 'mavi', 'zumrut', 'altin']) {
+    assert.equal(tasRengiBul(id).id, id);
+  }
+  assert.equal(tasRengiBul('olmayan-renk').id, 'beyaz');
+  const kart = evrenGezerKartiNormalizeEt({ isim: '  Kael  ', lakap: 'Gölge', tasRengi: 'zumrut', tasIcindekiUcSey: ['a', 'b', 'c', 'fazla'], imzaSozu: 'Her evren bir kapıdır.' });
+  assert.equal(kart.isim, 'Kael');
+  assert.equal(kart.tasRengi, 'zumrut');
+  assert.equal(kart.tasIcindekiUcSey.length, 3);
+  assert.equal(gezginYerTutuculariCoz('{isim} / {lakap}', kart), 'Kael / Gölge');
+  assert.equal(gezginYerTutuculariCoz('{isim} / {lakap}', null), 'Gezgin / Gezgin');
+
+  // 11d. Örnek olay seti: 3 rastgele + 1 iyi + 1 dengeli + 1 kaosçu dinamik
+  assert.equal(TOMYE_ORNEK_OLAYLARI.length, 6);
+  const rastgeler = TOMYE_ORNEK_OLAYLARI.filter((o) => o.tip === 'rastgele');
+  const dinamikler = TOMYE_ORNEK_OLAYLARI.filter((o) => o.tip === 'dinamik');
+  assert.equal(rastgeler.length, 3);
+  assert.equal(dinamikler.length, 3);
+  const iyiOlay = dinamikler.find((o) => o.tetikleyici.maks_kaos === -20);
+  const dengeliOlay = dinamikler.find((o) => o.tetikleyici.min_kaos === -19 && o.tetikleyici.maks_kaos === 19);
+  const kasoscuOlay = dinamikler.find((o) => o.tetikleyici.min_kaos === 20);
+  assert.ok(iyiOlay && dengeliOlay && kasoscuOlay, 'Üç dinamik kademe örneği bulunmalı');
+  const oyuncuKaos = (kaos) => oyuncuDurumNormalizeEt({ id: 'o1', ad: 'Test', kaos });
+  assert.equal(olayTetiklenirMi(iyiOlay, oyuncuKaos(-20), ''), true);
+  assert.equal(olayTetiklenirMi(iyiOlay, oyuncuKaos(-19), ''), false);
+  assert.equal(olayTetiklenirMi(dengeliOlay, oyuncuKaos(-19), ''), true);
+  assert.equal(olayTetiklenirMi(dengeliOlay, oyuncuKaos(19), ''), true);
+  assert.equal(olayTetiklenirMi(dengeliOlay, oyuncuKaos(20), ''), false);
+  assert.equal(olayTetiklenirMi(kasoscuOlay, oyuncuKaos(20), ''), true);
+  assert.equal(olayTetiklenirMi(kasoscuOlay, oyuncuKaos(19), ''), false);
+
+  // 11e. Kilitli seçenek gerekçeleri
+  const iyiBaris = iyiOlay.secenekler.find((s) => s.kosul && s.kosul.maks_kaos === -20);
+  const iyiDengeli = iyiOlay.secenekler.find((s) => s.kosul && s.kosul.min_kaos === -19);
+  const iyiKasoscu = iyiOlay.secenekler.find((s) => s.kosul && s.kosul.min_kaos === 20);
+  assert.equal(secenekKosulu(iyiKasoscu, oyuncuKaos(-30)).kilitNedeni, '[Gereken Kaos: +20]');
+  assert.ok(secenekKosulu(iyiDengeli, oyuncuKaos(-30)).kilitNedeni.includes('[Dengeli Gezginler İçin: -19 ile +19 arası]'));
+  const dengeliBaris = dengeliOlay.secenekler.find((s) => s.kosul && s.kosul.maks_kaos === -20);
+  assert.equal(secenekKosulu(dengeliBaris, oyuncuKaos(0)).kilitNedeni, '[Barışçıl Gezginler İçin: <= -20]');
+  assert.equal(secenekKosulu(iyiBaris, oyuncuKaos(-20)).uygun, true);
+  const pahali = { kosul: { min_egca: 10 } };
+  assert.ok(secenekKosulu(pahali, oyuncuDurumNormalizeEt({ egca: 3 })).kilitNedeni.includes('[Gereken Egca: 10]'));
+
+  // 11f. Etki uygulama (kaos sınırı, can, egca, bilgi, eşya, bayrak)
+  const etkiSonuc = secenekEtkileriUygula(oyuncuDurumNormalizeEt({ id: 'o2', ad: 'Test', kaos: 95, egca: 5, bilgi: 1, statlar: { can: 10 }, maksCan: 20 }), {
+    kaos: 10, can: -5, maksCan: 5, egca: 12, bilgi: 3, esya_ekle: 'Dahrıga Taş Kırığı', bayrak_ekle: 'test_bayragi'
+  });
+  assert.equal(etkiSonuc.oyuncu.kaos, 100);
+  assert.equal(etkiSonuc.oyuncu.can, 5);
+  assert.equal(etkiSonuc.oyuncu.maksCan, 25);
+  assert.equal(etkiSonuc.oyuncu.egca, 17);
+  assert.equal(etkiSonuc.oyuncu.bilgi, 4);
+  assert.equal(etkiSonuc.oyuncu.envanter[0].ad, 'Dahrıga Taş Kırığı');
+  assert.equal(etkiSonuc.oyuncu.beyazTasEsyalari[0].ad, 'Dahrıga Taş Kırığı');
+  assert.ok(etkiSonuc.oyuncu.bayraklar.includes('test_bayragi'));
+  assert.equal(etkiSonuc.oyuncu.statlar.can, 5);
+
+  // 11g. OlayMotoru uçtan uca: dinamik seçim, tek seferlik bayrak, kaosçu tetikleme
+  assert.equal(olayAyarNormalizeEt({}).adim_basi_rastgele_sans, OLAY_AYARLARI_VARSAYILAN.adim_basi_rastgele_sans);
+  const bellek = new Map();
+  const depolama = {
+    getItem: (k) => (bellek.has(k) ? bellek.get(k) : null),
+    setItem: (k, v) => bellek.set(k, String(v)),
+    removeItem: (k) => bellek.delete(k)
+  };
+  const yerel = new YerelDepo({ depolama });
+  const olayMotor = new MaceraMotoru(yerel);
+  const sablonOlay = await olayMotor.sablonOlustur({
+    ad: 'Olay Testi',
+    dugumler: [{ id: 'd1', ad: 'Başlangıç' }, { id: 'd2', ad: 'Blero' }],
+    baslangicDugumuId: 'd1',
+    baslangicStatlari: { can: 20, guc: 1, bilgi: 1, beyazTasEnerjisi: 0, egca: 10 },
+    maksimumCan: 20,
+    olaylar: JSON.parse(JSON.stringify(TOMYE_ORNEK_OLAYLARI)),
+    olay_ayarlari: { adim_basi_rastgele_sans: 0, arka_arkaya_olay_engeli: 2 }
+  });
+  const olayOda = await olayMotor.odaKur(sablonOlay.id, { oyuncular: [] });
+  const olayOyuncu = await olayMotor.oyuncuEkle(olayOda.kod, { ad: 'Kael', statlar: { can: 20, egca: 10, bilgi: 1, guc: 1, beyazTasEnerjisi: 0 } });
+  // Yeni nesil olaylar eski v2 olay paneli/motoru tarafından listelenmemeli (seçenek id'si olmadığı için sonsuz döngü riski)
+  assert.deepEqual(await olayMotor.uygunOlaylariBul(olayOda.kod, olayOyuncu.id), [], 'Yeni nesil olaylar eski olay panelinde görünmemeli');
+  const eskiUygulama = await olayMotor.olayUygula(olayOda.kod, olayOyuncu.id, TOMYE_ORNEK_OLAYLARI[0], {});
+  assert.equal(eskiUygulama.uygulandi, false, 'Yeni nesil olay eski olayUygula ile uygulanamamalı');
+  const motoru = new OlayMotoru(olayMotor, { rastgele: () => 0.99 });
+  const ilk = await motoru.adimKontrol('Başlangıç', olayOda.kod, olayOyuncu.id);
+  assert.equal(ilk.tetiklendi, true);
+  assert.equal(ilk.tip, 'dinamik');
+  assert.equal(ilk.olayId, 'tomye_dengeli_pazar');
+  assert.ok(ilk.metin.includes('Gezgin'), 'Kartı olmayan oyuncuda {isim} yer tutucusu "Gezgin" olmalı');
+  assert.ok(!ilk.metin.includes('{isim}'), 'Yer tutucu çözülmeli');
+  const ilkSecim = await motoru.secenekUygula(olayOda.kod, olayOyuncu.id, ilk.olayId, 0);
+  assert.equal(ilkSecim.uygulandi, true);
+  const sonra1 = await olayMotor.oyuncuGetir(olayOda.kod, olayOyuncu.id);
+  assert.equal(sonra1.egca, 5);
+  assert.equal(sonra1.bilgi, 6);
+  assert.ok(sonra1.bayraklar.includes('olay_tomye_dengeli_pazar'));
+  const ikinci = await motoru.adimKontrol('Başlangıç', olayOda.kod, olayOyuncu.id);
+  assert.equal(ikinci.tetiklendi, false, 'Tek seferlik dengeli olay tekrar açılmamalı');
+  await olayMotor.depo.oyuncuGuncelle(olayOda.kod, olayOyuncu.id, { kaos: 20 });
+  const ucuncu = await motoru.adimKontrol('Başlangıç', olayOda.kod, olayOyuncu.id);
+  assert.equal(ucuncu.tetiklendi, true);
+  assert.equal(ucuncu.olayId, 'tomye_kasoscu_pusu');
+  assert.ok(ucuncu.secenekler.some((s) => s.kilitli && s.kilitNedeni.includes('[Barışçıl Gezginler İçin: <= -20]')), 'Kaosçu olayda barışçıl seçenek kilitli olmalı');
+  const kasoscuSecim = await motoru.secenekUygula(olayOda.kod, olayOyuncu.id, ucuncu.olayId, 0);
+  assert.equal(kasoscuSecim.uygulandi, true);
+  const sonra2 = await olayMotor.oyuncuGetir(olayOda.kod, olayOyuncu.id);
+  assert.equal(sonra2.can, 15);
+  assert.equal(sonra2.egca, 40);
+  assert.equal(sonra2.envanter[0].ad, 'Dahrıga Taş Kırığı');
+  assert.ok(sonra2.kaos >= 20);
+
+  // 11f. Eski v2 olayı (tip alanı yok) yeni motora karışmamalı; yeni rastgele olay açılmalı
+  const eskiOlay = {
+    id: 'v2_eski',
+    ad: 'Eski Sandık',
+    dugumId: 'd1',
+    tekSeferlik: 'oda',
+    secenekler: [{ id: 'zorla', metin: 'Zorla Kır', statEsik: { guc: 5 }, paraDegisim: 50 }]
+  };
+  assert.equal(olaySemaUygunMu(eskiOlay), false);
+  assert.equal(olaySemaUygunMu(TOMYE_ORNEK_OLAYLARI[0]), true);
+  const yeniRastgele = TOMYE_ORNEK_OLAYLARI.find((o) => o.tip === 'rastgele' && !o.bolge_etiketi);
+  const karisikSablon = await olayMotor.sablonOlustur({
+    ad: 'Eski Olay Uyumu',
+    dugumler: [{ id: 'd1', ad: 'Başlangıç' }, { id: 'd2', ad: 'Blero' }],
+    baslangicDugumuId: 'd1',
+    baslangicStatlari: { can: 10, guc: 1, bilgi: 1, beyazTasEnerjisi: 0, egca: 0 },
+    maksimumCan: 10,
+    olaylar: [JSON.parse(JSON.stringify(eskiOlay)), JSON.parse(JSON.stringify(yeniRastgele))],
+    olay_ayarlari: { adim_basi_rastgele_sans: 1, arka_arkaya_olay_engeli: 0 }
+  });
+  const karisikOda = await olayMotor.odaKur(karisikSablon.id, { oyuncular: [] });
+  const karisikOyuncu = await olayMotor.oyuncuEkle(karisikOda.kod, { ad: 'Yeni', statlar: { can: 10, egca: 0, bilgi: 0, guc: 1, beyazTasEnerjisi: 0 } });
+  const karisikSonuc = await new OlayMotoru(olayMotor, { rastgele: () => 0.1 }).adimKontrol('Başlangıç', karisikOda.kod, karisikOyuncu.id);
+  assert.equal(karisikSonuc.tetiklendi, true);
+  assert.equal(karisikSonuc.tip, 'rastgele');
+  assert.equal(karisikSonuc.olayId, yeniRastgele.id, 'Eski v2 olayı rastgele olay olarak seçilmemeli');
+  assert.ok(karisikSonuc.secenekler.every((s) => typeof s.kilitNedeni === 'string'));
+}
+
+console.log('✓ tests/macera-motor.mjs geçti (35 metot, CSP/Turso, 3 senaryo, komşu kısıtı, site haritası, harita editörü, özel para birimi, sis perdesi, NPC, devriye düşman, görev, süreli kurallar, Olay Motoru v2, özel metinler, eşya kazanım mesajı, PvP etkileşim, Sıfır İzlemeli Anon Kimlik ve Anon Kasa/Şifreli Taslak/ZIP, Faz 1 EvrenGezer Kartı/Kaos/Olay Motoru).');

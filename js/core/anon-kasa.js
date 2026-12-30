@@ -263,6 +263,54 @@ export async function anonIcerikCoz(paket, veriSifresi) {
 
 // ---- 3. Supabase anonim_kullanici_veri_sifre RPC İstemcisi ----
 
+// Sunucuda saklanan veri şifresi, oturum biletinden türetilen anahtarla AES-GCM ile paketlenir.
+// Eski düz metin kayıtlar okuma sırasında olduğu gibi kabul edilir.
+const SIFRELI_PAKET_ONEK = "enc:v1:";
+
+async function biletAnahtariYukle(bilet) {
+  const ozet = await globalThis.crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode("tentifor-veri-sifresi-v1:" + String(bilet || ""))
+  );
+  return globalThis.crypto.subtle.importKey(
+    "raw",
+    new Uint8Array(ozet),
+    { name: "AES-GCM" },
+    false,
+    ["encrypt", "decrypt"]
+  );
+}
+
+/** Veri şifresini biletle şifreleyip kısa bir metin paketine çevirir (Supabase TEXT sütunu için). */
+export async function veriSifresiPaketle(veriSifresi, bilet) {
+  if (!veriSifresi) throw new Error("Paketlenecek veri şifresi gerekli.");
+  if (!bilet) throw new Error("Veri şifresini korumak için oturum bileti gerekli.");
+  const anahtar = await biletAnahtariYukle(bilet);
+  const iv = new Uint8Array(12);
+  globalThis.crypto.getRandomValues(iv);
+  const sifreli = await globalThis.crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    anahtar,
+    new TextEncoder().encode(String(veriSifresi))
+  );
+  return `${SIFRELI_PAKET_ONEK}${baytToBase64(iv)}.${baytToBase64(new Uint8Array(sifreli))}`;
+}
+
+/** Paketlenmiş veri şifresini açar; eski düz metin kayıtları olduğu gibi döndürür. */
+export async function veriSifresiCoz(paket, bilet) {
+  const metin = String(paket || "");
+  if (!metin.startsWith(SIFRELI_PAKET_ONEK)) return metin;
+  if (!bilet) throw new Error("Veri şifresini açmak için oturum bileti gerekli.");
+  const govde = metin.slice(SIFRELI_PAKET_ONEK.length);
+  const ayrac = govde.indexOf(".");
+  if (ayrac <= 0) throw new Error("Geçersiz şifreli veri şifresi paketi.");
+  const anahtar = await biletAnahtariYukle(bilet);
+  const iv = base64ToBayt(govde.slice(0, ayrac));
+  const sifreliBayt = base64ToBayt(govde.slice(ayrac + 1));
+  const duz = await globalThis.crypto.subtle.decrypt({ name: "AES-GCM", iv }, anahtar, sifreliBayt);
+  return new TextDecoder("utf-8").decode(duz);
+}
+
 async function supabaseRpcCagir(rpcAdi, args, secenekler = {}) {
   const baseUrl = String(secenekler.supabaseUrl || SUPABASE_URL_VARSAYILAN).replace(/\/+$/, "");
   const apiKey = String(secenekler.supabaseKey || SUPABASE_PUBLISHABLE_KEY_VARSAYILAN);
@@ -284,12 +332,14 @@ async function supabaseRpcCagir(rpcAdi, args, secenekler = {}) {
 
 export async function supabaseVeriSifresiKaydet(anonId, bilet, veriSifresi, secenekler = {}) {
   const biletHash = await sha256Hex(bilet);
+  const korumaBileti = secenekler.korumaBileti || bilet;
+  const korunan = await veriSifresiPaketle(veriSifresi, korumaBileti);
   return supabaseRpcCagir(
     "anonim_veri_sifresi_kaydet",
     {
       p_anon_id: anonId,
       p_bilet_hash: biletHash,
-      p_veri_sifresi: veriSifresi,
+      p_veri_sifresi: korunan,
       p_cuzdan: secenekler.cuzdan || null,
       p_bulut_izinleri: secenekler.bulutIzinleri || null
     },
@@ -299,7 +349,7 @@ export async function supabaseVeriSifresiKaydet(anonId, bilet, veriSifresi, sece
 
 export async function supabaseVeriSifresiCek(anonId, bilet, secenekler = {}) {
   const biletHash = await sha256Hex(bilet);
-  return supabaseRpcCagir(
+  const sonuc = await supabaseRpcCagir(
     "anonim_veri_sifresi_getir",
     {
       p_anon_id: anonId,
@@ -307,6 +357,8 @@ export async function supabaseVeriSifresiCek(anonId, bilet, secenekler = {}) {
     },
     secenekler
   );
+  if (!sonuc || !sonuc.ok || !sonuc.veri_sifresi) return sonuc;
+  return { ...sonuc, veri_sifresi: await veriSifresiCoz(sonuc.veri_sifresi, bilet) };
 }
 
 export async function supabaseCuzdanVeIzinGuncelle(anonId, bilet, guncelleme = {}, secenekler = {}) {

@@ -25,6 +25,7 @@ import {
 } from "./macera-dunya.js";
 
 const CEKIRDEK_STATLAR = ["can", "guc", "bilgi", "beyazTasEnerjisi"];
+const yeniNesilOlayMi = (olay) => !!(olay && (olay.tip === "rastgele" || olay.tip === "dinamik"));
 
 export class MaceraMotoru {
   constructor(depo) {
@@ -77,6 +78,9 @@ export class MaceraMotoru {
       dusmanlar: Array.isArray(secenekler.dusmanlar) ? secenekler.dusmanlar : [],
       kurallar: Array.isArray(secenekler.kurallar) ? secenekler.kurallar : [],
       olaylar: Array.isArray(secenekler.olaylar) ? secenekler.olaylar : [],
+      olay_ayarlari: (secenekler.olay_ayarlari && typeof secenekler.olay_ayarlari === "object")
+        ? { ...secenekler.olay_ayarlari }
+        : { adim_basi_rastgele_sans: 0.20, arka_arkaya_olay_engeli: 2 },
       olusturmaZamani: new Date().toISOString()
     };
     const id = await this.depo.sablonOlustur(sablon);
@@ -334,6 +338,8 @@ export class MaceraMotoru {
   }
 
   async olayTetiklenebilirMi(odaKod, oyuncuId, olay, secenekler = {}) {
+    // Yeni nesil (tip: "rastgele" | "dinamik") olaylar OlayMotoru ile ayrı yönetilir.
+    if (yeniNesilOlayMi(olay)) return false;
     const lehineCevir = !!(secenekler && secenekler.lehineCevir);
     const simdiMs = typeof secenekler.simdiMs === "number" ? secenekler.simdiMs : Date.now();
     const oda = await this.depo.odaGetir(odaKod);
@@ -348,6 +354,8 @@ export class MaceraMotoru {
     if (!secenekler.secenekId && Array.isArray(olay.secenekler) && olay.secenekler.length > 0) {
       if (olay.dugumId && oyuncu.dugumId !== olay.dugumId) return false;
       for (const s of olay.secenekler) {
+        // Seçenek kimliği yoksa özyineleme aynı seçeneksiz çağrıya döner; bu yüzden atla.
+        if (!s || !s.id) continue;
         if (await this.olayTetiklenebilirMi(odaKod, oyuncuId, olay, { ...secenekler, secenekId: s.id })) {
           return true;
         }
@@ -367,6 +375,9 @@ export class MaceraMotoru {
   }
 
   async olayUygula(odaKod, oyuncuId, olay, secenekler = {}) {
+    if (yeniNesilOlayMi(olay)) {
+      return { uygulandi: false, sebep: "Bu olay OlayMotoru ile uygulanır." };
+    }
     const lehineCevir = !!(secenekler && secenekler.lehineCevir);
     const simdiMs = typeof secenekler.simdiMs === "number" ? secenekler.simdiMs : Date.now();
     const oda = await this.depo.odaGetir(odaKod);
@@ -461,6 +472,7 @@ export class MaceraMotoru {
     const olaylar = Array.isArray(sablon && sablon.olaylar) ? sablon.olaylar : (Array.isArray(oda.evren && oda.evren.olaylar) ? oda.evren.olaylar : []);
     const sonuc = [];
     for (const olay of olaylar) {
+      if (yeniNesilOlayMi(olay)) continue;
       if (await this.olayTetiklenebilirMi(odaKod, oyuncuId, olay, secenekler)) sonuc.push(olay);
     }
     return sonuc;
