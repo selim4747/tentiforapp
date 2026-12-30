@@ -1337,10 +1337,15 @@ textarea:focus,
   width: 100%;
 }
 
+#evrenSayfa {
+  overflow-anchor: none;
+}
+
 #evrenSayfa .evh-kutu {
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
+  overflow-anchor: none;
 }
 
 #evrenSayfa .evh-svg {
@@ -1349,6 +1354,8 @@ textarea:focus,
   max-width: 100%;
   min-width: 0;
   height: auto;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 @media (max-width: 820px) {

@@ -184,6 +184,9 @@ if (mapSourceStart < 0 || mapSourceEnd <= mapSourceStart || mapBundleStart < 0 |
 routeBundle = routeBundle.slice(0, mapBundleStart)
   + mapSource.slice(mapSourceStart, mapSourceEnd)
   + routeBundle.slice(mapBundleEnd);
+const oldMapFocus = 'r&&(r.focus(),r.select())';
+const newMapFocus = 'r&&(r.focus({preventScroll:!0}),r.select())';
+if (routeBundle.includes(oldMapFocus)) routeBundle = routeBundle.replace(oldMapFocus, newMapFocus);
 fs.writeFileSync(routeBundlePath, routeBundle, 'utf8');
 const universeSource = fs.readFileSync(path.join(ROOT_DIR, 'js/engine/44-evrenler.js'), 'utf8');
 const universeBundlePath = path.join(ROOT_DIR, 'js/paket-2.js');
@@ -198,7 +201,7 @@ for (const sig of ['function altMenuCiz()', 'function mobilMenuCiz()', 'function
     if (universeBundle.slice(bR.start, bR.end) !== sFn) universeBundle = universeBundle.slice(0, bR.start) + sFn + universeBundle.slice(bR.end);
   }
 }
-for (const signature of ['function evrenSayfaKur(e,n)', 'function evrenAdresiAc()']) {
+for (const signature of ['function evrenSayfaKur(e,n)', 'function evrenAdresiAc()', 'function evrenSayfaTemelCiz()']) {
   const sourceRange = functionRange(universeSource, signature, `Universe source ${signature}`);
   const bundleRange = functionRange(universeBundle, signature, `Universe bundle ${signature}`);
   const sourceFunction = universeSource.slice(sourceRange.start, sourceRange.end);
@@ -206,6 +209,9 @@ for (const signature of ['function evrenSayfaKur(e,n)', 'function evrenAdresiAc(
     universeBundle = universeBundle.slice(0, bundleRange.start) + sourceFunction + universeBundle.slice(bundleRange.end);
   }
 }
+const oldUniverseMapFocus = 'a&&(a.focus(),a.select())';
+const newUniverseMapFocus = 'a&&(a.focus({preventScroll:!0}),a.select())';
+if (universeBundle.includes(oldUniverseMapFocus)) universeBundle = universeBundle.replace(oldUniverseMapFocus, newUniverseMapFocus);
 const oldUniverseBoot = 'if(evrenDugmesiKur(),rota().indexOf("#/ev/")===0)';
 const newUniverseBoot = 'if(evrenDugmesiKur(),rota()==="#/evren/e126"||rota().indexOf("#/ev/")===0)';
 if (universeBundle.includes(oldUniverseBoot)) universeBundle = universeBundle.replace(oldUniverseBoot, newUniverseBoot);
@@ -358,6 +364,11 @@ const oldMapPinScroll = 'EVS.secili=EVS.secili===e.getAttribute("data-evh-yer")?
 const newMapPinScroll = 'EVS.secili=EVS.secili===e.getAttribute("data-evh-yer")?null:e.getAttribute("data-evh-yer"),evrenSayfaCiz()';
 if (updateBundle.includes(oldMapPinScroll)) {
   updateBundle = updateBundle.replace(oldMapPinScroll, newMapPinScroll);
+}
+const oldMapLineFocus = 'l&&l.focus();return}';
+const newMapLineFocus = 'l&&l.focus({preventScroll:!0});return}';
+if (updateBundle.includes(oldMapLineFocus)) {
+  updateBundle = updateBundle.replace(oldMapLineFocus, newMapLineFocus);
 }
 const quickStartSource = fs.readFileSync(path.join(ROOT_DIR, 'js/studio/53-evren-kurulum.js'), 'utf8');
 const quickStartSignature = 'function evkKartHtml(a,n)';
