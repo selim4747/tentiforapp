@@ -737,18 +737,14 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
     const div = document.createElement('div');
     div.id = 'v46EkAyarlar';
     div.style.marginTop = '18px';
-    const bildirimDurumu = localStorage.getItem('tentiforapp_ayar_guncelleme_bildirim') !== '0';
     div.innerHTML = `
       <details class="kutu-y ayar25" open style="margin-bottom:14px;">
-        <summary><b>🔔 Güncelleme & İçerik Bildirimleri (6.6.3)</b></summary>
+        <summary><b>🔔 Özel Bildirimler (6.6.3)</b></summary>
         <div class="ayar25-satir" style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--renk-kenar, #eee);">
           <div>
-            <b>Yeni Sürüm ve İçerik Uyarıları</b>
-            <div class="oyun-not">Yeni evren veya sürüm yayınlandığında sistem bildirimi gönder</div>
+            <b>Yalnızca Özel Bildirimler Aktif</b>
+            <div class="oyun-not">Rutin sürüm güncellemelerinde Chrome bildirimi gönderilmez; bildirimler yalnızca yeni bölüm, yönetici duyurusu ve kişisel olaylar için gelir.</div>
           </div>
-          <button type="button" class="dugme ${bildirimDurumu ? 'dugme-sade' : ''} y-kucuk" id="v46BildirimToggle">
-            ${bildirimDurumu ? 'Bildirimler: Açık (Kapat)' : 'Bildirimler: Kapalı (Aç)'}
-          </button>
         </div>
         <div class="ayar25-satir" style="display:flex; justify-content:space-between; align-items:center; padding:8px 0;">
           <div>
@@ -761,19 +757,6 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
     `;
     ayarAlani.appendChild(div);
     moderasyonKartiGuncelle(div);
-    const toggleBtn = div.querySelector('#v46BildirimToggle');
-    if (toggleBtn) {
-      toggleBtn.onclick = function () {
-        const suan = localStorage.getItem('tentiforapp_ayar_guncelleme_bildirim') !== '0';
-        const yeni = !suan;
-        localStorage.setItem('tentiforapp_ayar_guncelleme_bildirim', yeni ? '1' : '0');
-        toggleBtn.textContent = yeni ? 'Bildirimler: Açık (Kapat)' : 'Bildirimler: Kapalı (Aç)';
-        toggleBtn.className = 'dugme ' + (yeni ? 'dugme-sade' : '') + ' y-kucuk';
-        if (typeof window.eckaBildir === 'function') {
-          window.eckaBildir(yeni ? 'Güncelleme bildirimleri açıldı.' : 'Güncelleme bildirimleri kapatıldı.');
-        }
-      };
-    }
     const testBtn = div.querySelector('#v46TestBildirimBtn');
     if (testBtn) {
       testBtn.onclick = async function () {

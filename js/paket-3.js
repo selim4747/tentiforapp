@@ -231,27 +231,10 @@ async function guncellemeUygula() {
   }
 }
 
-function guncellemeBildirimiGonder(baslik, metin) {
-  try {
-    const izin = localStorage.getItem("tentiforapp_ayar_guncelleme_bildirim");
-    if (izin === "0") return;
-  } catch {}
-  if (typeof kabukEklenti === "function" && typeof kabukMu === "function" && kabukMu()) {
-    const localNotif = kabukEklenti("LocalNotifications");
-    if (localNotif) {
-      try {
-        localNotif.schedule({ notifications: [{ id: 991122, title: baslik, body: metin, extra: { adres: "#/sen" } }] });
-        return;
-      } catch {}
-    }
-  }
-  if ("Notification" in window && Notification.permission === "granted") {
-    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
-      navigator.serviceWorker.ready
-        .then(function (kayit) { return kayit.showNotification(baslik, { body: metin, icon: "ikon/ikon-192.png", tag: "tentiforapp-guncelleme" }); })
-        .catch(function () {});
-    }
-  }
+function guncellemeBildirimiGonder() {
+  /* Sistem / Chrome bildirimleri yalnızca özel olaylar (yeni bölüm, yönetici duyurusu,
+     takip edilen evren ve kişisel bildirimler) için gönderilir; rutin sürüm/paket
+     güncellemelerinde tarayıcı bildirimi açılmaz, yalnızca sayfa içi çubuk gösterilir. */
 }
 
 function guncellemeCubugu() {
@@ -270,7 +253,6 @@ function guncellemeCubugu() {
                 '<button class="dugme" data-guncelle>Yenile</button>' +
                 '<button class="pencere-kapat" data-guncelle-kapat aria-label="Sonra">✕</button>';
   document.body.appendChild(e);
-  guncellemeBildirimiGonder(mesaj, aciklama);
   /* Yeni worker yalnızca kullanıcı Yenile düğmesine bastığında aktive edilir.
      Böylece açık sekmeler eski HTML ile yeni cache arasında kalmaz. */
 }
