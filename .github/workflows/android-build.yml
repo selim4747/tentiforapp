@@ -14,13 +14,18 @@ on:
         required: false
         type: boolean
         default: true
+      publish_web_apk:
+        description: 'Üretilen APK ve apk.json dosyasını chore/sync-web-apk dalına yaz (web indirme bölümü için)'
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: android-build-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android-debug:
@@ -161,3 +166,42 @@ jobs:
           path: uygulama/kabuk/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish APK and metadata to chore/sync-web-apk branch
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_web_apk == true
+        run: |
+          apk="${{ env.TF_ANDROID_SIGNING_READY == 'true' && 'uygulama/kabuk/android/app/build/outputs/apk/release/app-release.apk' || 'uygulama/kabuk/android/app/build/outputs/apk/debug/app-debug.apk' }}"
+          signing="${{ env.TF_ANDROID_SIGNING_READY == 'true' && 'release' || 'debug' }}"
+          mkdir -p uygulama/indir
+          cp "$apk" uygulama/indir/tentiforapp.apk
+          node - "$signing" <<'NODE'
+          const crypto = require('node:crypto');
+          const fs = require('node:fs');
+          const signingType = process.argv[2] || 'debug';
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const gradle = fs.readFileSync('uygulama/kabuk/android/app/build.gradle', 'utf8');
+          const versionCode = Number(gradle.match(/versionCode\s+(\d+)/)?.[1]);
+          const apkBytes = fs.readFileSync('uygulama/indir/tentiforapp.apk');
+          const sizeBytes = apkBytes.length;
+          const sha256 = crypto.createHash('sha256').update(apkBytes).digest('hex');
+          const meta = {
+            packageName: 'dev.pages.tentiforapp',
+            version: pkg.version,
+            versionCode,
+            sizeBytes,
+            sha256,
+            signingType,
+            kod: versionCode,
+            surum: pkg.version,
+            boyut: sizeBytes
+          };
+          fs.writeFileSync('uygulama/indir/apk.json', JSON.stringify(meta, null, 2) + '\n', 'utf8');
+          console.log('apk.json güncellendi:', meta);
+          NODE
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B chore/sync-web-apk
+          git add uygulama/indir/tentiforapp.apk uygulama/indir/apk.json
+          git commit -m "chore(apk): web indirme APK ve apk.json guncelle"
+          git push --force-with-lease origin chore/sync-web-apk || git push --force origin chore/sync-web-apk
+
