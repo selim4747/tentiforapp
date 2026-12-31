@@ -24,8 +24,9 @@ import {
   oyuncuEtkilesimUygula as _oyuncuEtkilesimUygula
 } from "./macera-dunya.js";
 
+import { olaySemaUygunMu } from "./macera-olay-motoru.js";
 const CEKIRDEK_STATLAR = ["can", "guc", "bilgi", "beyazTasEnerjisi"];
-const yeniNesilOlayMi = (olay) => !!(olay && (olay.tip === "rastgele" || olay.tip === "dinamik"));
+const yeniNesilOlayMi = (olay) => olaySemaUygunMu(olay);
 
 export class MaceraMotoru {
   constructor(depo) {
