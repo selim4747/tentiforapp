@@ -10,6 +10,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
+// Uygulamaya özel katman (yalnız masaüstü/APK paketlerine girer; web çıktısına girmez).
+const isUygulamaKoduPath = (relPath) => {
+  const norm = String(relPath || '').replaceAll('\\', '/');
+  return norm === 'js/uygulama' || norm.startsWith('js/uygulama/');
+};
+
 
 console.log('🚀 TentiFor paketleme başlatılıyor...');
 
@@ -522,6 +528,8 @@ fs.writeFileSync(paket1Path, paket1, 'utf8');
 
 const paket2Path = path.join(ROOT_DIR, 'js/paket-2.js');
 let paket2 = fs.readFileSync(paket2Path, 'utf8');
+const hesapSourceNow = fs.readFileSync(path.join(ROOT_DIR, 'js/core/28-hesap.js'), 'utf8');
+paket2 = syncNamedFunction(paket2, hesapSourceNow, 'function hesapDonusAdresi(e)', 'hesapDonusAdresi');
 const evrenSourceNow = fs.readFileSync(path.join(ROOT_DIR, 'js/engine/44-evrenler.js'), 'utf8');
 paket2 = syncNamedFunction(paket2, evrenSourceNow, 'function evrendeMi(e,n)', 'evrendeMi');
 paket2 = syncNamedFunction(paket2, evrenSourceNow, 'function evrenSayfaVerisi()', 'evrenSayfaVerisi');
@@ -719,6 +727,7 @@ const hashGirdileri = [
   'paylasim.png', 'favicon.ico', 'css', 'js', 'ikon', 'yazitipi', 'evrenler'
 ];
 function hashGirdisi(relative) {
+  if (isUygulamaKoduPath(relative)) return;
   const full = path.join(ROOT_DIR, relative);
   if (!fs.existsSync(full)) return;
   const stat = fs.statSync(full);
@@ -846,6 +855,7 @@ if (fs.existsSync(path.dirname(wwwDir))) {
 
   const isApkExcludedPath = (relPath) => {
     const norm = relPath.replaceAll('\\', '/');
+    if (isUygulamaKoduPath(norm)) return true;
     if (norm === 'ikon/og' || norm.startsWith('ikon/og/')) return true;
     return isHiddenUniverseAssetPath(relPath);
   };
@@ -958,7 +968,7 @@ for (const oge of distDosyalarVeDizinler) {
   if (fs.existsSync(kaynak)) {
     const stats = fs.statSync(kaynak);
     if (stats.isDirectory()) {
-      fs.cpSync(kaynak, hedef, { recursive: true, filter: (src) => !isHiddenUniverseAssetPath(path.relative(ROOT_DIR, src)) });
+      fs.cpSync(kaynak, hedef, { recursive: true, filter: (src) => !isHiddenUniverseAssetPath(path.relative(ROOT_DIR, src)) && !isUygulamaKoduPath(path.relative(ROOT_DIR, src)) });
     } else {
       copyPublicAsset(kaynak, hedef, oge);
     }
@@ -1171,6 +1181,50 @@ for (const file of htmlTargets) {
   html = deduplicateCriticalFonts(html).replace(/[ \t]+$/gm, '');
   if (html !== fs.readFileSync(file, 'utf8')) fs.writeFileSync(file, html, 'utf8');
 }
+// 7. Masaüstü (Tauri) web çıktısı: dist kopyası + yalnız uygulamaya özel katman.
+// Web çıktısı (dist) uygulama kodunu taşımaz; masaüstü paketi js/uygulama katmanını alır.
+const masaustuDir = path.join(ROOT_DIR, 'uygulama', 'masaustu');
+const masaustuWebDir = path.join(masaustuDir, 'web');
+const uygulamaKodDir = path.join(ROOT_DIR, 'js', 'uygulama');
+if (fs.existsSync(path.join(masaustuDir, 'src-tauri'))) {
+  fs.rmSync(masaustuWebDir, { recursive: true, force: true });
+  fs.mkdirSync(masaustuWebDir, { recursive: true });
+  fs.cpSync(distDir, masaustuWebDir, { recursive: true });
+  if (fs.existsSync(uygulamaKodDir)) {
+    fs.cpSync(uygulamaKodDir, path.join(masaustuWebDir, 'js', 'uygulama'), { recursive: true });
+  }
+  const surumJson = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'surum.json'), 'utf8'));
+  const masaustuSurum = String(surumJson.surum || canonicalVersion);
+  const tauriConfPath = path.join(masaustuDir, 'src-tauri', 'tauri.conf.json');
+  if (fs.existsSync(tauriConfPath)) {
+    const conf = JSON.parse(fs.readFileSync(tauriConfPath, 'utf8'));
+    if (conf.version !== masaustuSurum || conf.productName !== 'TentiFor') {
+      conf.productName = 'TentiFor';
+      conf.version = masaustuSurum;
+      fs.writeFileSync(tauriConfPath, `${JSON.stringify(conf, null, 2)}\n`, 'utf8');
+    }
+  }
+  const cargoPath = path.join(masaustuDir, 'src-tauri', 'Cargo.toml');
+  if (fs.existsSync(cargoPath)) {
+    const cargoBefore = fs.readFileSync(cargoPath, 'utf8');
+    const cargoAfter = cargoBefore.replace(/^(\[package\][\s\S]*?^version\s*=\s*")[^"]*(")/m, `$1${masaustuSurum}$2`);
+    if (cargoAfter !== cargoBefore) fs.writeFileSync(cargoPath, cargoAfter, 'utf8');
+  }
+  const appScriptTags = [
+    `<script defer src="js/uygulama/surum-etiketi.js?v=${karma}"></script>`,
+    `<script defer src="js/uygulama/masaustu-kopru.js?v=${karma}"></script>`
+  ].join('\n');
+  for (const file of collectHtmlFiles(masaustuWebDir)) {
+    let html = fs.readFileSync(file, 'utf8');
+    if (html.includes('js/uygulama/')) continue;
+    if (!html.includes('js/paket-4.js') && !file.endsWith(path.join('macera', 'index.html'))) continue;
+    if (!html.includes('</body>')) continue;
+    html = html.replace('</body>', `${appScriptTags}\n</body>`);
+    fs.writeFileSync(file, html, 'utf8');
+  }
+  console.log(`✓ Masaüstü web çıktısı hazırlandı (uygulama katmanı dahil, sürüm ${masaustuSurum})`);
+}
+
 console.log(`✓ ${routeCount} public SEO sayfası ve yalnızca açık rotaları içeren sitemap üretildi`);
 console.log('✓ dist üretim dizini senkronize edildi (Cloudflare Pages uyumlu)');
 

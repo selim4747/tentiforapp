@@ -1,0 +1,11 @@
+{
+  "name": "tentifor-masaustu",
+  "version": "6.6.4",
+  "private": true,
+  "scripts": {
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.1.0"
+  }
+}

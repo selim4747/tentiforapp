@@ -16,6 +16,9 @@ export class AnonKimlikHata extends Error {
 }
 
 function varsayilanWorkerUrl() {
+  if (typeof globalThis.TentiforOrtam !== "undefined" && globalThis.TentiforOrtam.platform() === "masaustu") {
+    return "https://tentifor.com/api/macera";
+  }
   if (globalThis.location && globalThis.location.origin && globalThis.location.origin !== "null") {
     return `${globalThis.location.origin}/api/macera`;
   }

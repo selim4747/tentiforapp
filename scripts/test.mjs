@@ -90,7 +90,8 @@ const tests = [
   'tests/atolye-cok-seviyeli-harita-playwright.mjs',
   'tests/harita-secim-pinch-playwright.mjs',
   'tests/macera-motor.mjs',
-  'tests/macera-worker-guvenlik.mjs'
+  'tests/macera-worker-guvenlik.mjs',
+  'tests/ortam-algilama.mjs'
 ];
 
 const server = spawn(process.execPath, ['server.js'], { stdio: ['ignore', 'pipe', 'pipe'] });

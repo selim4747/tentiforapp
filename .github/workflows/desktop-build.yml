@@ -1,0 +1,74 @@
+name: Windows desktop build
+
+on:
+  push:
+    branches: [main, 'feat/**']
+    paths:
+      - 'uygulama/masaustu/**'
+      - 'js/uygulama/**'
+      - 'js/core/**'
+      - 'index.html'
+      - 'scripts/paketle.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/desktop-build.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'uygulama/masaustu/**'
+      - 'js/uygulama/**'
+      - 'js/core/**'
+      - 'index.html'
+      - 'scripts/paketle.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/desktop-build.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-installer:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install web dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build web and desktop assets
+        run: npm run build
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: 'uygulama/masaustu/src-tauri -> target'
+
+      - name: Install Tauri CLI
+        working-directory: uygulama/masaustu
+        run: npm install --no-package-lock --no-audit --no-fund
+
+      - name: Build Windows installer
+        working-directory: uygulama/masaustu
+        run: npm run build
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: tentifor-windows-setup
+          path: uygulama/masaustu/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 14
