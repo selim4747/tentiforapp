@@ -442,7 +442,8 @@ const POST_PAKET_SCRIPTS = [
   "js/core/130-bildirim-tercih-ve-okunabilirlik.js",
   "js/core/131-kanon-harita-ve-atolye.js",
   "js/core/132-dil-destegi.js",
-  "js/arayuz/ux-audit-215.js"
+  "js/arayuz/ux-audit-215.js",
+  "js/core/yilbasi-2027.js"
 ];
 const bundleScriptsPath = path.join(ROOT_DIR, 'js/paket-5.js');
 const indexPathForScripts = path.join(ROOT_DIR, 'index.html');
