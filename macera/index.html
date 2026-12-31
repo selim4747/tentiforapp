@@ -62,8 +62,13 @@
       border-bottom: 1px solid var(--sinir); padding: 12px 16px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .marka { font-family: "Bodoni Moda", Georgia, serif; font-size: 20px; font-weight: 600; color: var(--y); text-decoration: none; }
+    .marka { font-family: "Bodoni Moda", Georgia, serif; font-size: 20px; font-weight: 600; color: var(--y); text-decoration: none; white-space: nowrap; flex: 0 0 auto; }
     .nav-linkler { display: flex; gap: 12px; font-size: 13px; }
+    @media (max-width: 520px) {
+      header { padding: 10px 12px; gap: 8px; }
+      .marka { font-size: 18px; }
+      .nav-linkler { gap: 10px; }
+    }
     .nav-linkler a { color: var(--y2); text-decoration: none; }
     .nav-linkler a:hover { color: var(--v); }
 
@@ -99,6 +104,7 @@
     button {
       cursor: pointer; border: 1px solid var(--sinir); background: var(--z); color: var(--y);
       padding: 8px 13px; border-radius: 9px; font: 600 13.5px/1.2 "Karla", sans-serif;
+      min-height: 44px;
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
     button:hover:not(:disabled) { border-color: var(--v); }
@@ -162,7 +168,7 @@
     .macera-svg-harita { width: 100%; height: auto; display: block; max-height: 400px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
     .macera-svg-harita:active { cursor: grabbing; }
     .svg-harita-kontroller { position: absolute; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 10px; background: color-mix(in srgb, var(--kart) 90%, transparent); border: 1px solid var(--sinir); backdrop-filter: blur(8px); box-shadow: 0 4px 14px rgba(0,0,0,0.12); z-index: 4; }
-    .svg-kontrol-btn { width: 32px; height: 32px; border: 1px solid var(--sinir); border-radius: 7px; background: var(--z); color: var(--y); font-family: var(--mono); font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+    .svg-kontrol-btn { width: 44px; height: 44px; border: 1px solid var(--sinir); border-radius: 7px; background: var(--z); color: var(--y); font-family: var(--mono); font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
     .svg-kontrol-btn:hover { border-color: var(--v); color: var(--v); }
     .svg-kontrol-yuzde { font-family: var(--mono); font-size: 11px; color: var(--y2); padding: 0 5px; min-width: 36px; text-align: center; }
     .svg-harita-cekmece { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 5; margin: 0; max-height: calc(100% - 16px); overflow: auto; padding: 10px 12px; border-radius: 10px; background: var(--kart); border: 1px solid var(--sinir); box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
@@ -173,7 +179,7 @@
     .svg-cekmece-durum--sakin { color: var(--sakin); border-color: var(--sakin); }
     .svg-cekmece-durum--kaos { color: var(--kaos); border-color: var(--kaos); }
     .svg-cekmece-durum--dusman { color: var(--tehlike); border-color: var(--tehlike); }
-    .svg-cekmece-kapat { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--sinir); background: transparent; color: var(--y2); cursor: pointer; flex: 0 0 auto; }
+    .svg-cekmece-kapat { width: 44px; height: 44px; border-radius: 7px; border: 1px solid var(--sinir); background: transparent; color: var(--y2); cursor: pointer; flex: 0 0 auto; }
     .svg-cekmece-aciklama { margin: 6px 0 0; font-size: 13px; color: var(--y2); line-height: 1.45; }
     .svg-cekmece-alt { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
     .svg-cekmece-meta { font-size: 12px; color: var(--y2); font-family: var(--mono); }
@@ -303,7 +309,7 @@
     .gizli { display: none !important; }
 
     /* Anon Kimlik Rozeti & Çekmecesi */
-    .ust-sag { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .ust-sag { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
     .anon-rozet-btn {
       display: inline-flex; align-items: center; gap: 7px;
       padding: 6px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
@@ -354,7 +360,7 @@
     .kart-duzen { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; margin-top: 12px; align-items: start; }
     @media (max-width: 760px) { .kart-duzen { grid-template-columns: 1fr; } }
     .kart-renk-paleti { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 10px; }
-    .kart-renk-nokta { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--sinir); padding: 0; }
+    .kart-renk-nokta { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--sinir); padding: 0; }
     .kart-renk-nokta.secili { border-color: var(--y); box-shadow: 0 0 0 2px var(--kart), 0 0 0 4px var(--v); }
     .evrengezer-kart {
       --tas-ana: #F2F6FF; --tas-parlak: #BFD8FF; --tas-koyu: #7E9CC4;
