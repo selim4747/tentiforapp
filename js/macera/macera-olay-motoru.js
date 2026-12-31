@@ -485,6 +485,7 @@ export class OlayMotoru {
     // 1) Dinamik olaylar (tetikleyici aralık ve bayrak koşulları)
     const dinamik = olaylar.find((o) => olayTetiklenirMi(o, durum, aktifBolgeEtiketi));
     if (dinamik) {
+      await this._oyuncuKaydet(odaKod, oyuncuId, { ...durum, olayAdimSayaci: 0 }, oda);
       return this._sonucKarti(dinamik, durum, "dinamik");
     }
 
@@ -497,7 +498,10 @@ export class OlayMotoru {
         && !(o.tek_seferlik && olayKullanildiMi(o, durum))
         && bolgeEslesiyorMu(o, aktifBolgeEtiketi));
       const secim = agirlikliSec(adaylar, this.rastgele);
-      if (secim) return this._sonucKarti(secim, durum, "rastgele");
+      if (secim) {
+        await this._oyuncuKaydet(odaKod, oyuncuId, { ...durum, olayAdimSayaci: 0 }, oda);
+        return this._sonucKarti(secim, durum, "rastgele");
+      }
     }
 
     // Tetiklenmedi: adım sayacını ilerlet (kalıcı olay sayacı)
