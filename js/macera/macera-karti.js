@@ -82,19 +82,50 @@ function satirlaraBol(ctx, metin, maksGenislik) {
   let mevcut = "";
   for (const kelime of kelimeler) {
     const deneme = mevcut ? `${mevcut} ${kelime}` : kelime;
-    if (ctx.measureText(deneme).width > maksGenislik && mevcut) {
-      satirlar.push(mevcut);
-      mevcut = kelime;
-    } else {
+    if (ctx.measureText(deneme).width <= maksGenislik) {
       mevcut = deneme;
+      continue;
     }
+    if (mevcut) {
+      satirlar.push(mevcut);
+      mevcut = "";
+    }
+    // Tek başına sığmayan uzun kelimeyi karakterlerden böl.
+    let parca = "";
+    for (const harf of kelime) {
+      if (parca && ctx.measureText(parca + harf).width > maksGenislik) {
+        satirlar.push(parca);
+        parca = harf;
+      } else {
+        parca += harf;
+      }
+    }
+    mevcut = parca;
   }
   if (mevcut) satirlar.push(mevcut);
   return satirlar;
 }
 
+function kirpSatirlar(satirlar, maksSatir) {
+  if (satirlar.length <= maksSatir) return satirlar;
+  const kirpik = satirlar.slice(0, maksSatir);
+  kirpik[kirpik.length - 1] = `${kirpik[kirpik.length - 1]}…`;
+  return kirpik;
+}
+
+function siganFontBoyutu(ctx, metin, maksGenislik, baslangic, enAz, fontYapici) {
+  let boyut = baslangic;
+  while (boyut > enAz) {
+    ctx.font = fontYapici(boyut);
+    if (ctx.measureText(metin).width <= maksGenislik) break;
+    boyut -= 1;
+  }
+  ctx.font = fontYapici(boyut);
+  return boyut;
+}
+
 function sarmaliYaz(ctx, metin, x, y, maksGenislik, satirYuksekligi, maksSatir = 4) {
-  const satirlar = satirlaraBol(ctx, metin, maksGenislik).slice(0, maksSatir);
+  const satirlar = kirpSatirlar(satirlaraBol(ctx, metin, maksGenislik), maksSatir);
   satirlar.forEach((satir, i) => ctx.fillText(satir, x, y + i * satirYuksekligi));
   return y + satirlar.length * satirYuksekligi;
 }
@@ -205,15 +236,26 @@ export function kartTuvaliOlustur(kartGirdi) {
   ctx.lineTo(tasX + 72, tasY);
   ctx.stroke();
 
-  // Lakap ve isim
+  // Lakap ve isim (içerik uzunsa yazı boyutu küçülür, taşma olmaz)
+  const lakapMetni = (kart.lakap || "EVREN GEZGİNİ").toLocaleUpperCase("tr-TR");
+  siganFontBoyutu(ctx, lakapMetni, G - 200, 26, 18, (b) => `600 ${b}px ${sans}`);
   ctx.fillStyle = renk.parlak;
-  ctx.font = `600 26px ${sans}`;
-  ctx.fillText((kart.lakap || "EVREN GEZGİNİ").toLocaleUpperCase("tr-TR"), G / 2, 510);
+  ctx.fillText(lakapMetni, G / 2, 452);
+
   ctx.fillStyle = "#FFFFFF";
-  ctx.font = `600 78px ${serif}`;
-  const isimSatirlari = satirlaraBol(ctx, kart.isim || "İsimsiz Gezgin", G - 220).slice(0, 2);
-  isimSatirlari.forEach((satir, i) => ctx.fillText(satir, G / 2, 600 + i * 86));
-  let imleY = 600 + isimSatirlari.length * 86 + 8;
+  let isimBoyut = 78;
+  let isimSatirlari = [];
+  for (; isimBoyut >= 46; isimBoyut -= 4) {
+    ctx.font = `600 ${isimBoyut}px ${serif}`;
+    isimSatirlari = satirlaraBol(ctx, kart.isim || "İsimsiz Gezgin", G - 220);
+    if (isimSatirlari.length <= 2) break;
+  }
+  if (isimBoyut < 46) isimBoyut = 46;
+  ctx.font = `600 ${isimBoyut}px ${serif}`;
+  isimSatirlari = kirpSatirlar(satirlaraBol(ctx, kart.isim || "İsimsiz Gezgin", G - 220), 2);
+  const isimSatirY = Math.round(isimBoyut * 1.1);
+  isimSatirlari.forEach((satir, i) => ctx.fillText(satir, G / 2, 518 + i * isimSatirY));
+  let imleY = 518 + (isimSatirlari.length - 1) * isimSatirY + 34;
 
   // Ayraç
   ctx.strokeStyle = `${renk.ana}88`;
@@ -222,65 +264,92 @@ export function kartTuvaliOlustur(kartGirdi) {
   ctx.moveTo(G / 2 - 180, imleY);
   ctx.lineTo(G / 2 + 180, imleY);
   ctx.stroke();
-  imleY += 64;
+  imleY += 38;
 
   // Bilgi blokları
   const blok = (etiket, deger) => {
     ctx.fillStyle = "rgba(255,255,255,0.5)";
-    ctx.font = `600 20px ${sans}`;
+    ctx.font = `600 19px ${sans}`;
     ctx.fillText(etiket.toLocaleUpperCase("tr-TR"), G / 2, imleY);
     ctx.fillStyle = "#F4F8FC";
-    ctx.font = `500 32px ${sans}`;
-    imleY = sarmaliYaz(ctx, deger || "—", G / 2, imleY + 40, G - 220, 40, 2) + 34;
+    ctx.font = `500 30px ${sans}`;
+    imleY = sarmaliYaz(ctx, deger || "—", G / 2, imleY + 36, G - 220, 36, 2) + 18;
   };
   blok("Favori Evren", kart.favoriEvren);
   blok("En Sevdiği Şey", kart.enSevdigiSey);
 
   // Taşın içindeki üç şey
   ctx.fillStyle = renk.parlak;
-  ctx.font = `600 20px ${sans}`;
+  ctx.font = `600 19px ${sans}`;
   ctx.fillText("BEYAZ TAŞININ İÇİNDEKİ ÜÇ ŞEY", G / 2, imleY);
-  imleY += 46;
-  const ucKart = ctx.createLinearGradient(140, imleY, G - 140, imleY + 260);
+  const ucKutuY = imleY + 18;
+  const ucKutuH = 228;
+  imleY = ucKutuY + ucKutuH + 18;
+  const ucKart = ctx.createLinearGradient(140, ucKutuY, G - 140, ucKutuY + ucKutuH);
   ucKart.addColorStop(0, "rgba(255,255,255,0.09)");
   ucKart.addColorStop(1, "rgba(255,255,255,0.03)");
   ctx.fillStyle = ucKart;
-  yuvarlakDikdortgen(ctx, 150, imleY, G - 300, 250, 24);
+  yuvarlakDikdortgen(ctx, 150, ucKutuY, G - 300, ucKutuH, 24);
   ctx.fill();
   ctx.strokeStyle = `${renk.ana}55`;
   ctx.lineWidth = 2;
   ctx.stroke();
-  const tasSatirY = imleY + 58;
+  let ucSatirY = ucKutuY + 40;
   for (let i = 0; i < 3; i += 1) {
-    const y = tasSatirY + i * 70;
+    const metin = kart.tasIcindekiUcSey[i] || "—";
+    let ucBoyut = 25;
+    let ucSatirlar = [];
+    for (; ucBoyut >= 20; ucBoyut -= 1) {
+      ctx.font = `500 ${ucBoyut}px ${sans}`;
+      ucSatirlar = satirlaraBol(ctx, metin, 580);
+      if (ucSatirlar.length <= 2) break;
+    }
+    if (ucBoyut < 20) ucBoyut = 20;
+    ctx.font = `500 ${ucBoyut}px ${sans}`;
+    ucSatirlar = kirpSatirlar(satirlaraBol(ctx, metin, 580), 2);
     ctx.fillStyle = renk.parlak;
-    ctx.font = `700 28px ${mono}`;
+    ctx.font = `700 26px ${mono}`;
     ctx.textAlign = "left";
-    ctx.fillText(`${i + 1}.`, 190, y);
+    ctx.fillText(`${i + 1}.`, 186, ucSatirY);
     ctx.fillStyle = "#F4F8FC";
-    ctx.font = `500 27px ${sans}`;
-    ctx.fillText(kisaMetin(kart.tasIcindekiUcSey[i], 52) || "—", 244, y);
+    ctx.font = `500 ${ucBoyut}px ${sans}`;
+    ucSatirlar.forEach((satir, si) => ctx.fillText(satir, 238, ucSatirY + si * 29));
+    ucSatirY += ucSatirlar.length * 29 + 8;
     ctx.textAlign = "center";
   }
-  imleY += 310;
 
-  // İmza sözü
+  // İmza sözü (en fazla 3 satır; sığmazsa yazı küçülür)
   if (kart.imzaSozu) {
+    const imzaMetni = `“${kart.imzaSozu}”`;
+    let imzaBoyut = 33;
+    let imzaSatirlari = [];
+    let imzaSatirY = 40;
+    for (; imzaBoyut >= 22; imzaBoyut -= 1) {
+      ctx.font = `italic 500 ${imzaBoyut}px ${serif}`;
+      imzaSatirlari = satirlaraBol(ctx, imzaMetni, G - 240);
+      imzaSatirY = Math.round(imzaBoyut * 1.2);
+      if (imzaSatirlari.length <= 3 && imzaSatirlari.length * imzaSatirY <= 92) break;
+    }
+    if (imzaBoyut < 22) imzaBoyut = 22;
+    ctx.font = `italic 500 ${imzaBoyut}px ${serif}`;
+    imzaSatirlari = kirpSatirlar(satirlaraBol(ctx, imzaMetni, G - 240), 3);
+    imzaSatirY = Math.round(imzaBoyut * 1.2);
     ctx.fillStyle = renk.parlak;
     ctx.font = `600 54px ${serif}`;
-    ctx.fillText("“", G / 2, imleY + 34);
+    ctx.fillText("“", G / 2, imleY + 26);
     ctx.fillStyle = "#FFFFFF";
-    ctx.font = `italic 500 33px ${serif}`;
-    imleY = sarmaliYaz(ctx, `“${kart.imzaSozu}”`, G / 2, imleY + 86, G - 240, 44, 3);
+    ctx.font = `italic 500 ${imzaBoyut}px ${serif}`;
+    const imzaBaslangic = imleY + 34;
+    imzaSatirlari.forEach((satir, i) => ctx.fillText(satir, G / 2, imzaBaslangic + i * imzaSatirY));
   }
 
   // Alt bilgi
   ctx.textAlign = "center";
   ctx.fillStyle = "rgba(255,255,255,0.42)";
   ctx.font = `500 19px ${mono}`;
-  ctx.fillText("EVRENGEZER KARTI · KOZMETİK VE İSTEĞE BAĞLI", G / 2, Y - 96);
+  ctx.fillText("EVRENGEZER KARTI · KOZMETİK VE İSTEĞE BAĞLI", G / 2, Y - 90);
   ctx.fillStyle = `${renk.parlak}bb`;
-  ctx.fillText("tentifor.com/macera", G / 2, Y - 66);
+  ctx.fillText("tentifor.com/macera", G / 2, Y - 62);
 
   return tuval;
 }

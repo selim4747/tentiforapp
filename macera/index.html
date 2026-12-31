@@ -354,13 +354,13 @@
     .kart-duzen { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; margin-top: 12px; align-items: start; }
     @media (max-width: 760px) { .kart-duzen { grid-template-columns: 1fr; } }
     .kart-renk-paleti { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 10px; }
-    .kart-renk-nokta { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--sinir); padding: 0; }
+    .kart-renk-nokta { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--sinir); padding: 0; }
     .kart-renk-nokta.secili { border-color: var(--y); box-shadow: 0 0 0 2px var(--kart), 0 0 0 4px var(--v); }
     .evrengezer-kart {
       --tas-ana: #F2F6FF; --tas-parlak: #BFD8FF; --tas-koyu: #7E9CC4;
       width: 100%; max-width: 380px; margin: 0 auto; aspect-ratio: 5 / 7;
       display: flex; flex-direction: column; align-items: center; text-align: center;
-      padding: 18px 18px 14px; border-radius: 20px; overflow: hidden; position: relative;
+      padding: 18px 18px 14px; border-radius: 20px; overflow: visible; position: relative;
       color: #F4F8FC; border: 3px solid var(--tas-ana);
       background: linear-gradient(160deg, #0B1220 0%, #101B2E 55%, #080D16 100%);
       background:
@@ -370,6 +370,7 @@
       box-shadow: 0 0 26px color-mix(in srgb, var(--tas-ana) 38%, transparent), 0 12px 30px rgba(0, 0, 0, 0.35);
       font-family: "Karla", system-ui, sans-serif;
     }
+    .evrengezer-kart > * { flex-shrink: 0; }
     .evrengezer-kart::after { content: ""; position: absolute; inset: 6px; border: 1px solid color-mix(in srgb, var(--tas-ana) 45%, transparent); border-radius: 14px; pointer-events: none; }
     .eg-kart-ust { font-family: "DM Mono", monospace; font-size: 10px; letter-spacing: 0.16em; color: var(--tas-parlak); }
     .eg-kart-alt-ust { font-size: 9px; color: rgba(255,255,255,0.58); letter-spacing: 0.08em; margin-top: 2px; }
