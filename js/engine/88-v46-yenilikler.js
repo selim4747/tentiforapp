@@ -37,7 +37,7 @@
     div.style.marginTop = '18px';
     div.innerHTML = `
       <details class="kutu-y ayar25" open style="margin-bottom:14px;">
-        <summary><b>🔔 Özel Bildirimler (6.6.3)</b></summary>
+        <summary><b>🔔 Özel Bildirimler (6.6.4)</b></summary>
         <div class="ayar25-satir" style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--renk-kenar, #eee);">
           <div>
             <b>Yalnızca Özel Bildirimler Aktif</b>
@@ -71,7 +71,7 @@
             }
             try {
               const kayit = await navigator.serviceWorker.ready;
-              await kayit.showNotification("TentiFor 6.6.3", {
+              await kayit.showNotification("TentiFor 6.6.4", {
                 body: "Bildirim sistemi çalışıyor.",
                 icon: "ikon/ikon-192.png",
                 tag: "tentiforapp-test-bildirim"
