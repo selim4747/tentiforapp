@@ -3,7 +3,7 @@
   'use strict';
   if (document.getElementById('tfSurumEtiketi')) return;
   var platform = window.TentiforOrtam && typeof window.TentiforOrtam.platform === 'function' ? window.TentiforOrtam.platform() : 'uygulama';
-  var ad = platform === 'masaustu' ? 'Masaüstü' : platform === 'apk' ? 'APK' : 'Uygulama';
+  var ad = platform === 'masaustu' ? 'Windows' : platform === 'apk' ? 'APK' : 'Uygulama';
   var metin = '';
   var etiket = document.createElement('div');
   etiket.id = 'tfSurumEtiketi';

@@ -81,8 +81,13 @@ assert.match(worker, /'https:\/\/tauri\.localhost'/);
 
 // Web çıktısı uygulama katmanını taşımaz.
 assert.equal(fs.existsSync(path.join(root, 'dist', 'js', 'uygulama')), false, 'web dist içinde js/uygulama olmamalı');
-assert.equal(fs.existsSync(path.join(root, 'uygulama/kabuk/www/js/uygulama')), false, 'APK www içinde kullanılmayan uygulama katmanı olmamalı');
 assert.doesNotMatch(read('dist/index.html'), /js\/uygulama\//, 'web ana sayfası uygulama koduna referans vermemeli');
+
+// APK çıktısı uygulama katmanını ve sürüm etiketini taşır.
+assert.ok(fs.existsSync(path.join(root, 'uygulama/kabuk/www/js/uygulama/surum-etiketi.js')), 'APK www uygulama katmanını içermeli');
+assert.match(read('uygulama/kabuk/www/index.html'), /js\/uygulama\/surum-etiketi\.js/);
+assert.match(read('uygulama/kabuk/www/macera/index.html'), /js\/uygulama\/surum-etiketi\.js/);
+assert.match(read('js/uygulama/surum-etiketi.js'), /'Windows'/, 'masaüstü etiketi kullanıcıya Windows demeli');
 assert.doesNotMatch(read('sw.js'), /js\/uygulama\//, 'web service worker uygulama kodunu önbelleğe almamalı');
 assert.doesNotMatch(read('dist/sw.js'), /js\/uygulama\//);
 

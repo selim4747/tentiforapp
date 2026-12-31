@@ -855,7 +855,6 @@ if (fs.existsSync(path.dirname(wwwDir))) {
 
   const isApkExcludedPath = (relPath) => {
     const norm = relPath.replaceAll('\\', '/');
-    if (isUygulamaKoduPath(norm)) return true;
     if (norm === 'ikon/og' || norm.startsWith('ikon/og/')) return true;
     return isHiddenUniverseAssetPath(relPath);
   };
@@ -873,7 +872,17 @@ if (fs.existsSync(path.dirname(wwwDir))) {
     }
   }
   fs.copyFileSync(path.join(wwwDir, "index.html"), hataSayfasi);
-  console.log('✓ uygulama/kabuk/www yerel APK varlıkları güncellendi (macera dahil, ikon/og hariç)');
+  // APK çıktısı da uygulamaya özel katmanı taşır; web kökü ve dist bundan etkilenmez.
+  const apkEtiketTag = `<script defer src="js/uygulama/surum-etiketi.js?v=${karma}"></script>`;
+  for (const rel of ['index.html', path.join('macera', 'index.html')]) {
+    const file = path.join(wwwDir, rel);
+    if (!fs.existsSync(file)) continue;
+    let html = fs.readFileSync(file, 'utf8');
+    if (html.includes('js/uygulama/') || !html.includes('</body>')) continue;
+    html = html.replace('</body>', `${apkEtiketTag}\n</body>`);
+    fs.writeFileSync(file, html, 'utf8');
+  }
+  console.log('✓ uygulama/kabuk/www yerel APK varlıkları güncellendi (macera ve uygulama katmanı dahil, ikon/og hariç)');
 }
 
 // 5.1 Android Gradle versionCode/versionName ve kabuk/package.json sürümünü senkronize et
