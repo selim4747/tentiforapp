@@ -24,7 +24,8 @@ function originAllowed(origin, request, env) {
     new URL(request.url).origin,
     env.SITE_ORIGIN || 'https://tentifor.com',
     'https://tentifor.com', 'https://www.tentifor.com',
-    'capacitor://localhost', 'https://localhost', 'http://localhost'
+    'capacitor://localhost', 'https://localhost', 'http://localhost',
+    'http://tauri.localhost', 'https://tauri.localhost', 'tauri://localhost'
   ]);
   return allowed.has(origin);
 }

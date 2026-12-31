@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "TentiFor masaüstü ana penceresi için en az izinler",
+  "windows": ["ana"],
+  "permissions": ["core:default"]
+}

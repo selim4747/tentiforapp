@@ -14,3 +14,7 @@ deno.lock
 
 # Capacitor web varlıkları `npm run build` ile kökten üretilir; elle düzenlenmez.
 uygulama/kabuk/www/
+# Masaüstü (Tauri) web çıktısı ve derleme klasörleri `npm run build` ile üretilir.
+uygulama/masaustu/web/
+uygulama/masaustu/src-tauri/target/
+uygulama/masaustu/src-tauri/gen/

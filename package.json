@@ -23,7 +23,8 @@
     "test:universe-encyclopedia": "node tests/6.6.3-universe-encyclopedia.mjs",
     "test:wiki-plus": "node tests/6.6.8-wiki-plus.mjs",
     "test:universe-encyclopedia-browser": "node tests/universe-encyclopedia-playwright.mjs",
-    "test:ux-polish-browser": "node tests/ux-polish-216-playwright.mjs"
+    "test:ux-polish-browser": "node tests/ux-polish-216-playwright.mjs",
+    "masaustu:build": "npm run build && npm --prefix uygulama/masaustu run build"
   },
   "keywords": [
     "tentifor",

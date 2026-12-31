@@ -108,6 +108,10 @@ function evrenEkTemizle(a,e){if(a.para&&typeof a.para=="object"){const c=Number(
 const GUNCELLEME_ARALIK = 9e5, GUNCELLEME_ARKA_PLAN = 12e4;
 let guncellemeYeni = null, guncellemeSonBakis = 0, guncellemeGizlendi = 0;
 
+function guncellemeKapaliMi() {
+  return typeof TentiforOrtam !== "undefined" && TentiforOrtam.platform() === "masaustu";
+}
+
 function sayfaPaketi() {
   const e = document.querySelector('meta[name="tentifor-paket"]');
   return e ? e.getAttribute("content") : "";
@@ -173,7 +177,7 @@ function guncellemeDurumGoster(metin) {
 }
 
 async function guncellemeUygula() {
-  if (guncellemeUygulaniyor) return;
+  if (guncellemeKapaliMi() || guncellemeUygulaniyor) return;
   if (guncellemeBekletir()) {
     guncellemeDurumGoster("Kaydedilmemiş düzenleme açık; kaydedip yeniden deneyin. Mevcut sürüm çalışmaya devam ediyor.");
     return;
@@ -258,6 +262,7 @@ function guncellemeCubugu() {
 }
 
 async function guncellemeBak(e) {
+  if (guncellemeKapaliMi()) return;
   const t = sayfaPaketi();
   if (!navigator.onLine || (Date.now() - guncellemeSonBakis < 3e4 && !e)) return;
   guncellemeSonBakis = Date.now();
@@ -292,6 +297,7 @@ let guncellemeDokunuldu = !1;
 });
 
 async function guncellemeAcilisBak() {
+  if (guncellemeKapaliMi()) return;
   const e = sayfaPaketi();
   if (!e || !navigator.onLine) return guncellemeBak(!1);
   guncellemeSonBakis = Date.now();
@@ -303,6 +309,7 @@ async function guncellemeAcilisBak() {
 }
 
 window.addEventListener("load", function () {
+  if (guncellemeKapaliMi()) return;
   setTimeout(guncellemeAcilisBak, 1500);
   setInterval(function () { document.visibilityState === "visible" && guncellemeBak(!1); }, 9e5);
   try {
