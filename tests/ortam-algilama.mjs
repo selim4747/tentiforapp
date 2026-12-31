@@ -87,7 +87,12 @@ assert.doesNotMatch(read('dist/index.html'), /js\/uygulama\//, 'web ana sayfası
 assert.ok(fs.existsSync(path.join(root, 'uygulama/kabuk/www/js/uygulama/surum-etiketi.js')), 'APK www uygulama katmanını içermeli');
 assert.match(read('uygulama/kabuk/www/index.html'), /js\/uygulama\/surum-etiketi\.js/);
 assert.match(read('uygulama/kabuk/www/macera/index.html'), /js\/uygulama\/surum-etiketi\.js/);
+assert.ok(fs.existsSync(path.join(root, 'uygulama/kabuk/www/js/uygulama/harita-tam-ekran.js')), 'APK www tam ekran harita editörünü içermeli');
+assert.match(read('uygulama/kabuk/www/macera/index.html'), /js\/uygulama\/harita-tam-ekran\.js/, 'APK macera sayfası tam ekran harita editörünü yüklemeli');
+assert.doesNotMatch(read('uygulama/kabuk/www/index.html'), /harita-tam-ekran\.js/, 'harita editörü yalnız macera sayfasında yüklenmeli');
 assert.match(read('js/uygulama/surum-etiketi.js'), /'Windows'/, 'masaüstü etiketi kullanıcıya Windows demeli');
+assert.equal(fs.existsSync(path.join(root, 'dist', 'js', 'uygulama', 'harita-tam-ekran.js')), false, 'web dist tam ekran harita editörünü içermemeli');
+assert.doesNotMatch(read('dist/macera/index.html'), /js\/uygulama\/harita-tam-ekran\.js/, 'web macera sayfası tam ekran harita editörüne referans vermemeli');
 assert.doesNotMatch(read('sw.js'), /js\/uygulama\//, 'web service worker uygulama kodunu önbelleğe almamalı');
 assert.doesNotMatch(read('dist/sw.js'), /js\/uygulama\//);
 
@@ -98,6 +103,8 @@ assert.ok(fs.existsSync(path.join(masaustuWeb, 'js/uygulama/surum-etiketi.js')),
 assert.ok(fs.existsSync(path.join(masaustuWeb, 'js/uygulama/masaustu-kopru.js')));
 assert.match(fs.readFileSync(path.join(masaustuWeb, 'index.html'), 'utf8'), /js\/uygulama\/surum-etiketi\.js/);
 assert.match(fs.readFileSync(path.join(masaustuWeb, 'index.html'), 'utf8'), /js\/uygulama\/masaustu-kopru\.js/);
+assert.ok(fs.existsSync(path.join(masaustuWeb, 'js/uygulama/harita-tam-ekran.js')), 'masaüstü çıktısı tam ekran harita editörünü içermeli');
+assert.match(fs.readFileSync(path.join(masaustuWeb, 'macera/index.html'), 'utf8'), /js\/uygulama\/harita-tam-ekran\.js/, 'masaüstü macera sayfası tam ekran harita editörünü yüklemeli');
 
 const tauriConf = JSON.parse(read('uygulama/masaustu/src-tauri/tauri.conf.json'));
 assert.equal(tauriConf.productName, 'TentiFor');

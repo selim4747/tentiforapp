@@ -427,9 +427,14 @@
   }
 
   function ciz() {
-    if (!kokEl) return;
-    kokEl.hidden = !anaSayfaMi();
-    if (kokEl.hidden) return;
+    var ana = anaSayfaMi();
+    if (!ana) {
+      if (kokEl && kokEl.parentNode) kokEl.parentNode.removeChild(kokEl);
+      return;
+    }
+    if (!kokEl) { kur(); return; }
+    kokEl.hidden = false;
+    if (!kokEl.parentNode) yerlestir();
     kokEl.innerHTML =
       '<div class="tfyb-ust">' +
         '<span class="tfyb-bas">❄ 2027 · Yılbaşı Kartları</span>' +
@@ -443,6 +448,17 @@
       '<div class="tfyb-izgara">' + kartlarHtml(kullaniciBilgisi()) + '</div>';
   }
 
+  function yerlestir() {
+    if (!kokEl || kokEl.parentNode) return;
+    var hedef = document.querySelector(".hero") || document.querySelector("main#tepe") || document.querySelector("main");
+    if (!hedef) return;
+    if (hedef.classList && hedef.classList.contains("hero")) {
+      hedef.insertAdjacentElement("afterend", kokEl);
+    } else {
+      hedef.prepend(kokEl);
+    }
+  }
+
   function kur() {
     if (document.getElementById("tfYilbasi2027")) return;
     stilEkle();
@@ -451,13 +467,8 @@
     kokEl.className = "tfyb";
     kokEl.setAttribute("aria-label", "2027 Yılbaşı Kutlaması");
 
-    var hedef = document.querySelector(".hero") || document.querySelector("main#tepe") || document.querySelector("main");
-    if (!hedef) return;
-    if (hedef.classList && hedef.classList.contains("hero")) {
-      hedef.insertAdjacentElement("afterend", kokEl);
-    } else {
-      hedef.prepend(kokEl);
-    }
+    yerlestir();
+    if (!kokEl.parentNode) return;
 
     kokEl.addEventListener("click", function (e) {
       var stilBtn = e.target.closest("[data-tfyb]");

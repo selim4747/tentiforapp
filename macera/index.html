@@ -1343,7 +1343,7 @@
 
   <div class="toast-yigin" id="toastYigin" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="../js/core/ortam.js?v=b626fe48ae52"></script>
+  <script src="../js/core/ortam.js?v=03377d91c93f"></script>
   <script type="module">
     import { MaceraMotoru } from "./../js/macera/macera-motor.js";
     import { TursoDepo } from "./../js/macera/macera-depo.js";
@@ -4050,6 +4050,16 @@
         bildirimGoster("Odaya katılınamadı: " + e.message, "hata");
       }
     });
+
+    // Uygulamaya özel tam ekran harita katmanı (APK/Windows) bu köprüyü kullanır; web çıktısında yüklenmez.
+    window.TentiforMaceraHaritaKopru = {
+      taslak,
+      haritaAl: () => aktifEditorHarita(),
+      seciliYerAyarla: (id) => { if (id) seciliYerId = id; },
+      yenile: () => editoruYenile(),
+      bildir: (mesaj, tur) => bildirimGoster(mesaj, tur || "bilgi", false),
+      platform: () => (window.TentiforOrtam && typeof window.TentiforOrtam.platform === "function" ? window.TentiforOrtam.platform() : "web")
+    };
 
     // ---- Başlatma ----
     (async () => {

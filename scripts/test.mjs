@@ -91,6 +91,7 @@ const tests = [
   'tests/harita-secim-pinch-playwright.mjs',
   'tests/macera-motor.mjs',
   'tests/macera-worker-guvenlik.mjs',
+  'tests/harita-editoru.mjs',
   'tests/ortam-algilama.mjs'
 ];
 

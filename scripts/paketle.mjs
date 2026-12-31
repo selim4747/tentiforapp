@@ -442,7 +442,8 @@ const POST_PAKET_SCRIPTS = [
   "js/core/130-bildirim-tercih-ve-okunabilirlik.js",
   "js/core/131-kanon-harita-ve-atolye.js",
   "js/core/132-dil-destegi.js",
-  "js/arayuz/ux-audit-215.js"
+  "js/arayuz/ux-audit-215.js",
+  "js/core/yilbasi-2027.js"
 ];
 const bundleScriptsPath = path.join(ROOT_DIR, 'js/paket-5.js');
 const indexPathForScripts = path.join(ROOT_DIR, 'index.html');
@@ -874,12 +875,14 @@ if (fs.existsSync(path.dirname(wwwDir))) {
   fs.copyFileSync(path.join(wwwDir, "index.html"), hataSayfasi);
   // APK çıktısı da uygulamaya özel katmanı taşır; web kökü ve dist bundan etkilenmez.
   const apkEtiketTag = `<script defer src="js/uygulama/surum-etiketi.js?v=${karma}"></script>`;
+  const apkTamEkranTag = `<script type="module" src="js/uygulama/harita-tam-ekran.js?v=${karma}"></script>`;
   for (const rel of ['index.html', path.join('macera', 'index.html')]) {
     const file = path.join(wwwDir, rel);
     if (!fs.existsSync(file)) continue;
     let html = fs.readFileSync(file, 'utf8');
     if (html.includes('js/uygulama/') || !html.includes('</body>')) continue;
-    html = html.replace('</body>', `${apkEtiketTag}\n</body>`);
+    const ek = rel === 'index.html' ? apkEtiketTag : `${apkEtiketTag}\n${apkTamEkranTag}`;
+    html = html.replace('</body>', `${ek}\n</body>`);
     fs.writeFileSync(file, html, 'utf8');
   }
   console.log('✓ uygulama/kabuk/www yerel APK varlıkları güncellendi (macera ve uygulama katmanı dahil, ikon/og hariç)');
@@ -1226,9 +1229,11 @@ if (fs.existsSync(path.join(masaustuDir, 'src-tauri'))) {
   for (const file of collectHtmlFiles(masaustuWebDir)) {
     let html = fs.readFileSync(file, 'utf8');
     if (html.includes('js/uygulama/')) continue;
-    if (!html.includes('js/paket-4.js') && !file.endsWith(path.join('macera', 'index.html'))) continue;
+    const maceraSayfasi = file.endsWith(path.join('macera', 'index.html'));
+    if (!html.includes('js/paket-4.js') && !maceraSayfasi) continue;
     if (!html.includes('</body>')) continue;
-    html = html.replace('</body>', `${appScriptTags}\n</body>`);
+    const tamEkranTag = maceraSayfasi ? `\n<script type="module" src="js/uygulama/harita-tam-ekran.js?v=${karma}"></script>` : '';
+    html = html.replace('</body>', `${appScriptTags}${tamEkranTag}\n</body>`);
     fs.writeFileSync(file, html, 'utf8');
   }
   console.log(`✓ Masaüstü web çıktısı hazırlandı (uygulama katmanı dahil, sürüm ${masaustuSurum})`);
