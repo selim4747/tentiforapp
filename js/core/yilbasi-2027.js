@@ -35,8 +35,11 @@
 
   function anaSayfaMi() {
     if (document.documentElement.classList.contains("evren-acik")) return false;
+    var p = (location.pathname.split("/")[1] || "").toLowerCase();
+    var yolAna = !p || p === "arsiv" || p === "basla" || p === "index.html";
     var h = (location.hash || "").trim();
-    return !h || h === "#" || h === "#/" || h === "#/arsiv" || h === "#tepe";
+    var hashAna = !h || h === "#" || h === "#/" || h === "/arsiv/" || h === "#tepe";
+    return yolAna && hashAna;
   }
 
   function stilEkle() {
@@ -106,7 +109,7 @@
               '<div class="tfyb-chip"><i>✓ARŞİV</i>2026 anıları güvenle mühürlendi</div>',
               '<div class="tfyb-chip"><i>★DİLEK</i>Bol keşifli, üretken bir 2027</div>',
             '</div>',
-            '<div class="tfyb-mk" style="text-align:center">TENTİFORAPP · 01.01.2027</div>',
+            '<div class="tfyb-mk" style="text-align:center">TENTİFOR · 01.01.2027</div>',
           '</div>',
         '</article>',
         '<article class="tfyb-k tfyb-surum">',
@@ -117,7 +120,7 @@
               '<div class="tfyb-chip"><i>ROZET</i>2027 ilk gün girişi</div>',
               '<div class="tfyb-chip"><i>DURUM</i>Yeni yılın kutlu olsun!</div>',
             '</div>',
-            '<a class="tfyb-btn sade" href="' + (u.girisli ? '#/hesap' : '#/arsiv') + '">' + (u.girisli ? 'Profiline Git →' : 'Arşive Gir →') + '</a>',
+            '<a class="tfyb-btn sade" href="' + (u.girisli ? '/hesap/' : '/arsiv/') + '">' + (u.girisli ? 'Profiline Git →' : 'Arşive Gir →') + '</a>',
           '</div>',
         '</article>'
       ].join("");
@@ -148,7 +151,7 @@
           '<li class="aktif"><span>2027 · 01 OCAK</span><b>Yeni Dönem Başladı</b><small>Herkese mutlu, üretken bir yıl.</small></li>',
           '<li><span>2027 · İLERİ</span><b>Sıradaki Keşif</b><small>Yeni haritalar ve maceralar.</small></li>',
         '</ol>',
-        '<div class="tfyb-mk">TENTİFORAPP · ZAMAN HATTI</div>',
+        '<div class="tfyb-mk">TENTİFOR · ZAMAN HATTI</div>',
       '</article>',
       '<article class="tfyb-k">',
         '<div><span class="tfyb-et">' + ad + ' · 2027 HATTI</span><h3 class="tfyb-bs">2027’ye Geçiş</h3></div>',
@@ -157,7 +160,7 @@
           '<li class="aktif"><span>BUGÜN · 01.01.2027</span><b>Mutlu Yıllar, ' + ad + '</b><small>Yeni yılın kutlu olsun!</small></li>',
           '<li><span>SIRADAKİ ADIM</span><b>Yeni Bölümünü Yaz</b><small>' + kadi + '</small></li>',
         '</ol>',
-        '<a class="tfyb-btn sade" href="#/arsiv">Yolculuğa Devam →</a>',
+        '<a class="tfyb-btn sade" href="/arsiv/">Yolculuğa Devam →</a>',
       '</article>'
     ].join("");
   }
