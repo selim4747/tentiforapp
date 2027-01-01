@@ -266,6 +266,7 @@ try {
 
   // 6) Ziyaretçi / Fan görünümünde alt haritalara iniş ve Kanon E24 haritası (2000×1000)
   await page.evaluate(() => { window.location.hash = '#/ev/onizle/test-coklu-evren'; });
+  await page.click('#evrenSayfa [data-evs-grup="harita"]');
   await page.waitForSelector('#evrenSayfa .evh-svg:not(.duzenle)');
   await page.click('#evrenSayfa [data-evh-alt-liste] [data-evh-alt-git]');
   assert.equal(await page.locator('#evrenSayfa .evh-svg').getAttribute('data-seviye'), 'sehir');
