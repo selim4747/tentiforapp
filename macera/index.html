@@ -1343,7 +1343,7 @@
 
   <div class="toast-yigin" id="toastYigin" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="../js/core/ortam.js?v=c1fc2534b11d"></script>
+  <script src="../js/core/ortam.js?v=b05164e313f1"></script>
   <script type="module">
     import { MaceraMotoru } from "./../js/macera/macera-motor.js";
     import { TursoDepo } from "./../js/macera/macera-depo.js";
@@ -3061,9 +3061,9 @@
       if (aktifOda && !odadaMi) {
         const inp = $("inpKatilGezginAd");
         if (anon.mod === "bulut" && anon.kullaniciAdi) {
-          inp.value = anon.kullaniciAdi;
-          inp.readOnly = true;
-          $("odaKatilAciklama").textContent = `Anon kimliğin (${anon.kullaniciAdi}) ile bu odaya kendi karakterin olarak katılabilirsin.`;
+          if (!inp.value.trim()) inp.value = anon.kullaniciAdi;
+          inp.readOnly = false;
+          $("odaKatilAciklama").textContent = `Anon kimliğin (${anon.kullaniciAdi}) ile bu odaya katılabilirsin; istersen farklı bir gezgin adı seç.`;
           $("btnKatilAnonAc").classList.add("gizli");
         } else {
           inp.readOnly = false;
@@ -4032,7 +4032,7 @@
       const bulutMu = anon.mod === "bulut" && !!anon.anonId && !!anon.kullaniciAdi;
       const girilenAd = $("inpKatilGezginAd").value.trim();
       const oyuncuPayload = bulutMu
-        ? { id: anon.anonId, ad: anon.kullaniciAdi }
+        ? { id: anon.anonId, ad: girilenAd || anon.kullaniciAdi }
         : { ad: girilenAd };
       if (!oyuncuPayload.ad) {
         bildirimGoster(bulutMu ? "Odaya katılmak için bir gezgin adı gerekli." : "Odaya misafir olarak katılmak için bir gezgin adı yaz.", "uyari", false);

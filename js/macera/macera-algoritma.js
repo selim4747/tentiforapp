@@ -33,7 +33,7 @@ export function komsulariGetir(evren, dugumId) {
   const dugum = dugumler.find((d) => dugumIdAl(d) === dugumId);
   if (!dugum || typeof dugum === "string") return [];
   if (Array.isArray(dugum.baglantilar) && dugum.baglantilar.length > 0) {
-    return dugum.baglantilar.filter(Boolean);
+    return dugum.baglantilar.map((b) => (typeof b === "string" ? b : (b && b.id) || null)).filter(Boolean);
   }
   // Bağlantı listesi yoksa sıralı komşuluk (dairesel) varsayımı
   const idx = dugumler.findIndex((d) => dugumIdAl(d) === dugumId);
@@ -132,7 +132,7 @@ export function npcDurumGuncelle(npcDurum, yeniDurum) {
 export function npcTepkiSkoru(npc, durum, oyuncu, kaosKademesi = "dengeli") {
   const guven = (durum && typeof durum.guven === "number") ? durum.guven : 0;
   const can = (oyuncu && oyuncu.statlar && typeof oyuncu.statlar.can === "number") ? oyuncu.statlar.can : 0;
-  const maxCan = (oyuncu && typeof oyuncu.maxCan === "number") ? oyuncu.maxCan : 10;
+  const maxCan = (oyuncu && typeof oyuncu.maxCan === "number" && oyuncu.maxCan > 0) ? oyuncu.maxCan : 10;
   const saglikOrani = maxCan > 0 ? can / maxCan : 1;
   let skor = guven;
   if (kaosKademesi === "iyi") skor += 5;
@@ -142,8 +142,11 @@ export function npcTepkiSkoru(npc, durum, oyuncu, kaosKademesi = "dengeli") {
 }
 
 export function npcKararVer(oda, npc, oyuncu, secenekler = {}) {
-  const evren = evrenDurumunuHazirla(oda && oda.evren);
-  const durum = (evren.npcDurumlari || {})[npc && npc.id] || {};
+  if (!npc || typeof npc !== "object") {
+    return { aksiyon: "idle", sebep: "NPC tanımsız.", skor: 0 };
+  }
+  const evren = evrenDurumunuHazirla(oda && oda.evren ? oda.evren : (oda && typeof oda === "object" && oda.dugumler ? oda : null));
+  const durum = (evren.npcDurumlari || {})[npc.id] || {};
   const kaos = (oyuncu && typeof oyuncu.kaos === "number") ? oyuncu.kaos : 0;
   let kaosKademe = "dengeli";
   if (kaos <= -20) kaosKademe = "iyi";
@@ -151,12 +154,13 @@ export function npcKararVer(oda, npc, oyuncu, secenekler = {}) {
 
   const skor = npcTepkiSkoru(npc, durum, oyuncu, kaosKademe);
   const durumId = durum.durum || NPC_DURUMLARI.IDLE;
+  const oyuncuDugumId = oyuncu && oyuncu.dugumId ? oyuncu.dugumId : null;
 
   // Karar ağacı
   if (durum.aktif === false) {
     return { aksiyon: "hidden", sebep: "NPC etkileşime kapalı.", skor };
   }
-  if (durum.dugumId !== (oyuncu && oyuncu.dugumId)) {
+  if (durum.dugumId !== oyuncuDugumId) {
     return { aksiyon: "patrol", sebep: "Oyuncu aynı düğümde değil; devriye.", skor };
   }
   if (kaosKademe === "kasoscu" && skor < -5) {
@@ -185,13 +189,16 @@ export function npcAiKarar(oda, npc, oyuncu, secenekler) {
 // ---- 5. Devriye / Patrol Algoritması ----
 
 export function npcPatrolRotaHesapla(evren, baslangicId, durakSayisi = 4) {
+  if (!baslangicId) return [];
   const tum = tumKisaYollar(evren, baslangicId);
   const hedefler = Object.keys(tum)
     .map((id) => ({ id, mesafe: tum[id].length - 1 }))
-    .sort((a, b) => a.mesafe - b.mesafe)
-    .slice(0, durakSayisi)
+    .sort((a, b) => a.mesafe - b.mesafe || String(a.id).localeCompare(String(b.id)))
+    .slice(0, Math.max(0, Number(durakSayisi) || 0))
     .map((x) => x.id);
-  return [baslangicId, ...hedefler];
+  const rota = [baslangicId, ...hedefler];
+  // Tekrar eden durakları kaldır
+  return rota.filter((id, i) => rota.indexOf(id) === i);
 }
 
 export function devriyeRotaHesapla(evren, baslangicId, durakSayisi) {
@@ -200,6 +207,7 @@ export function devriyeRotaHesapla(evren, baslangicId, durakSayisi) {
 
 export function npcHareketEt(evren, npcDurum, hedefId) {
   if (!npcDurum || typeof npcDurum !== "object") return npcDurum;
+  if (!npcDurum.dugumId && !hedefId) return { ...npcDurum };
   const mevcut = npcDurum.dugumId;
   const yol = kisaYolBul(evren, mevcut, hedefId);
   if (!yol || yol.length < 2) return { ...npcDurum, dugumId: hedefId || mevcut };
@@ -209,7 +217,8 @@ export function npcHareketEt(evren, npcDurum, hedefId) {
 // ---- 6. NPC Etkileşim Önceliği / Sıralama ----
 
 export function npcOncelikSirala(oda, oyuncu) {
-  const evren = evrenDurumunuHazirla(oda && oda.evren);
+  if (!oda || typeof oda !== "object") return [];
+  const evren = evrenDurumunuHazirla(oda.evren || oda);
   const dugumId = oyuncu && oyuncu.dugumId;
   const npcler = (evren.npcler || [])
     .map((npc) => {
@@ -227,7 +236,8 @@ export function npcOncelikSirala(oda, oyuncu) {
 // ---- 7. NPC Tepki / Mesaj Algoritması ----
 
 export function npcTepkiHesapla(npc, durum, oyuncu) {
-  const karar = npcKararVer({ evren: (npc && npc._evren) || {} }, npc, oyuncu);
+  const evren = (npc && npc._evren && typeof npc._evren === "object") ? npc._evren : {};
+  const karar = npcKararVer({ evren }, npc, oyuncu);
   const guven = (durum && typeof durum.guven === "number") ? durum.guven : 0;
   let mesaj = "";
   if (karar.aksiyon === "hostile") mesaj = `${npc.ad || "NPC"} sana düşmanca bakıyor.`;

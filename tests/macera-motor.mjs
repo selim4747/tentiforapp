@@ -115,7 +115,7 @@ for (const goreli of kontrolDosyalari) {
 }
 
 // 3. 3 kanon Tentiforverse senaryosu uçtan uca doğrulanmalı
-assert.equal(HAZIR_SENARYOLAR.length, 3, '3 hazır kanon senaryo olmalı');
+assert.equal(HAZIR_SENARYOLAR.length, 4, '4 hazır kanon senaryo olmalı');
 const depo = new YerelDepo({ depolama: bellekDepolamaOlustur() });
 const motor = new MaceraMotoru(depo);
 

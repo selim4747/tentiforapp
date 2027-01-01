@@ -337,6 +337,142 @@ export const HAZIR_SENARYOLAR = [
         mesaj: "Taş Rezonansı doruğa ulaştı! Boyut çatlağı kapandı ve zaman çizgisi kurtarıldı."
       }
     ]
+  },
+  {
+    id: "golge-kutuphanesi-yankilarin-sirri",
+    ad: "Gölge Kütüphanesi: Yankıların Sırrı",
+    aciklama: "Rüya ve yankı temalı gelişmiş macera. Gezginler Gölge Kütüphanesi'nin katmanlarında kayıp sayfaları, mühürlü kasaları ve yankıları çözerek zamanın altındaki gerçeği ortaya çıkarır.",
+    etiket: "Yankı · Odak · Rüya Katmanları · Mühür",
+    baslangicDugumuId: "giris_kubbesi",
+    oyuncular: ["Lirael", "Korum", "Sess"],
+    maksimumCan: 11,
+    baslangicStatlari: {
+      can: 9,
+      guc: 2,
+      bilgi: 3,
+      beyazTasEnerjisi: 3,
+      odak: 2,
+      yanki: 1,
+      ceviklik: 3
+    },
+    acikOpsiyonelStatlar: ["odak", "yanki", "ceviklik"],
+    dugumler: [
+      {
+        id: "giris_kubbesi",
+        ad: "Giriş Kubbesi",
+        aciklama: "Rüya sisinin ilk karşıladığı, yankıların duvarlarda yürüdüğü cam kubbe.",
+        baslangicDurumu: "sakin",
+        baglantilar: ["yanki_koridor", "hayalet_okuma_odasi"]
+      },
+      {
+        id: "yanki_koridor",
+        ad: "Yankı Koridoru",
+        aciklama: "Her adımda sesin kendine döndüğü, kaosla kaplı dar geçit.",
+        baslangicDurumu: "kaos",
+        baglantilar: ["giris_kubbesi", "muhur_kapisi", "rizgar_alti"]
+      },
+      {
+        id: "hayalet_okuma_odasi",
+        ad: "Hayalet Okuma Odası",
+        aciklama: "Görünmez sayfaların havada asılı durduğu sessiz okuma salonu.",
+        baslangicDurumu: "sakin",
+        baglantilar: ["giris_kubbesi", "muhur_kapisi"]
+      },
+      {
+        id: "muhur_kapisi",
+        ad: "Yankı Mührü Kapısı",
+        aciklama: "Yalnızca yüksek Odak ve Bilgi ile açılan, düşmanca korunan geçit.",
+        baslangicDurumu: "dusman",
+        baglantilar: ["yanki_koridor", "hayalet_okuma_odasi", "gizli_kasa"]
+      },
+      {
+        id: "rizgar_alti",
+        ad: "Rızgar Altı Geçidi",
+        aciklama: "Tozlu raf aralarından gizli kasaya uzanan dar yol.",
+        baslangicDurumu: "sakin",
+        baglantilar: ["yanki_koridor", "gizli_kasa"]
+      },
+      {
+        id: "gizli_kasa",
+        ad: "Gölge Kütüphanesi'nin Gizli Kasası",
+        aciklama: "Yankıların kökenini ve kayıp sayfaları saklayan son oda.",
+        baslangicDurumu: "dusman",
+        baglantilar: ["muhur_kapisi", "rizgar_alti"]
+      }
+    ],
+    olaylar: [
+      {
+        id: "yanki_dinle",
+        ad: "Kubbedeki Yankıyı Dinle",
+        dugumId: "giris_kubbesi",
+        statEsik: { odak: 1 },
+        statDegisim: { bilgi: 1, yanki: 1, odak: 1 },
+        esyaEkle: {
+          id: "yanki_aynasi",
+          ad: "Yankı Aynası",
+          rezonans: 2,
+          aciklama: "Yankıların kaynağını yansıtan, sesi maddeye çeviren cam ayna."
+        },
+        etiketEkle: ["yanki_duyuldu"],
+        mesaj: "Kubbedeki yankılar çözüldü! Yankı Aynası envanterine eklendi (+1 Bilgi, +1 Yankı, +1 Odak)."
+      },
+      {
+        id: "hayalet_sayfa_topla",
+        ad: "Hayalet Sayfayı Yakala",
+        dugumId: "hayalet_okuma_odasi",
+        statEsik: { bilgi: 2 },
+        statDegisim: { bilgi: 2, odak: 1 },
+        esyaEkle: {
+          id: "kayip_sayfa",
+          ad: "Kayıp Sayfa",
+          rezonans: 2,
+          aciklama: "Gölge Kütüphanesi'nden kopmuş, yankılarla yazılı sayfa."
+        },
+        etiketEkle: ["sayfa_toplandi"],
+        mesaj: "Hayalet sayfa yakalandı! Kayıp Sayfa envanterine eklendi (+2 Bilgi, +1 Odak)."
+      },
+      {
+        id: "koridor_sakinlestir",
+        ad: "Yankı Koridorunu Sakinleştir",
+        dugumId: "yanki_koridor",
+        statEsik: { odak: 2 },
+        statDegisim: { odak: 1, yanki: -1 },
+        dugumMutasyon: {
+          dugumId: "yanki_koridor",
+          durum: "sakin",
+          iz: "Yankılar dengelendi; koridor sakinleşti."
+        },
+        mesaj: "Yankı koridoru sakinleşti! Yankı dengelendi (+1 Odak)."
+      },
+      {
+        id: "muhur_kir",
+        ad: "Yankı Mührünü Kır",
+        dugumId: "muhur_kapisi",
+        statEsik: { bilgi: 4, odak: 3 },
+        rezonansMin: 2,
+        statDegisim: { odak: 2, yanki: -1 },
+        dugumMutasyon: {
+          dugumId: "muhur_kapisi",
+          durum: "sakin",
+          iz: "Mühür kırıldı; geçit açıldı."
+        },
+        mesaj: "Yankı Mührü kırıldı! Geçit açıldı (+2 Odak)."
+      },
+      {
+        id: "gizli_kasa_ac",
+        ad: "Gizli Kasayı Aç ve Yankıyı Mühürle",
+        dugumId: "gizli_kasa",
+        statEsik: { bilgi: 5, odak: 4 },
+        rezonansMin: 3,
+        statDegisim: { odak: 3, yanki: -2 },
+        dugumMutasyon: {
+          dugumId: "gizli_kasa",
+          durum: "sakin",
+          iz: "Gizli kasa açıldı; yankılar mühürlendi."
+        },
+        mesaj: "Gizli kasa açıldı! Yankılar mühürlendi ve zaman çizgisi onarıldı."
+      }
+    ]
   }
 ];
 
