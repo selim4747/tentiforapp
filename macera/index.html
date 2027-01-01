@@ -498,6 +498,57 @@
       </div>
     </details>
 
+    <!-- ==================== EVREN KATALOĞU ==================== -->
+    <details id="evrenKataloguBolumu" class="kart-bolumu" open>
+      <summary>Evren Kataloğu · Hazır Evrenler, Yayınla, Geliştir, Harita İçe Aktar</summary>
+      <p style="font-size:13px; color:var(--y2); margin:0 0 10px;">Hazır evrenleri seçip oyna; kendi taslağını yayınla, geliştir veya başka bir evrenin haritasını kullan. Tüm işlemler taslağını değiştirmez, yeni bir evren kaydı oluşturur.</p>
+      <div class="mekanik-butonlar" style="margin-bottom:10px;">
+        <button id="btnKatYenile" class="kucuk" type="button">Listeyi Yenile</button>
+      </div>
+
+      <div class="grid-2" style="gap:12px;">
+        <div class="kart-bolumu" style="padding:10px;">
+          <h4 style="margin:0 0 6px;">1) Hazır Evren Seç</h4>
+          <label>Evren <select id="katHazirEvrenSec" aria-label="Hazır evren seç"></select></label>
+          <p id="katHazirAciklama" style="font-size:12.5px; color:var(--y2); margin:6px 0;"></p>
+          <p id="katHazirEtiket" style="font-size:12px; color:var(--altin); margin:0 0 6px;"></p>
+          <div class="mekanik-butonlar" style="margin-top:6px;">
+            <button id="btnKatHazirEditoreYukle" class="kucuk ana" type="button">Editöre Yükle</button>
+            <button id="btnKatHazirOdaKur" class="kucuk" type="button">Bu Evrenle Oda Kur</button>
+          </div>
+        </div>
+        <div class="kart-bolumu" style="padding:10px;">
+          <h4 style="margin:0 0 6px;">2) Yayınla (Seçilebilir Evren)</h4>
+          <p style="font-size:12.5px; color:var(--y2); margin:0 0 6px;">Mevcut taslağı seçilebilir bir evren olarak yayınla.</p>
+          <div class="mekanik-butonlar">
+            <button id="btnKatYayinla" class="ana" type="button">Mevcut Taslağı Yayınla</button>
+          </div>
+          <div id="katYayinSonuc" class="mini-liste" style="margin-top:6px;"></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap:12px; margin-top:12px;">
+        <div class="kart-bolumu" style="padding:10px;">
+          <h4 style="margin:0 0 6px;">3) Geliştir (Evreni Güncelle)</h4>
+          <label>Kaynak Evren <select id="katGelistirKaynak" aria-label="Geliştirilecek evren seç"></select></label>
+          <p style="font-size:12.5px; color:var(--y2); margin:6px 0;">Mevcut taslağı seçili evrenin gelişmiş hali olarak kaydeder.</p>
+          <div class="mekanik-butonlar">
+            <button id="btnKatGelistir" class="ana" type="button">Mevcut Taslakla Geliştir</button>
+          </div>
+          <div id="katGelistirSonuc" class="mini-liste" style="margin-top:6px;"></div>
+        </div>
+        <div class="kart-bolumu" style="padding:10px;">
+          <h4 style="margin:0 0 6px;">4) Harita İçe Aktar</h4>
+          <label>Hedef Evren <select id="katHaritaHedef" aria-label="Hedef evren seç"></select></label>
+          <label>Kaynak Evren <select id="katHaritaKaynak" aria-label="Kaynak evren seç"></select></label>
+          <div class="mekanik-butonlar" style="margin-top:6px;">
+            <button id="btnKatHaritaKullan" class="ana" type="button">Haritayı Kullan</button>
+          </div>
+          <div id="katHaritaSonuc" class="mini-liste" style="margin-top:6px;"></div>
+        </div>
+      </div>
+    </details>
+
     <!-- ==================== EVRENYAZAR (5 TEMİZ SEKME, SIFIR JSON ZORUNLULUĞU) ==================== -->
     <section id="yazarPaneli">
       <div class="oturum-ust">
@@ -1343,7 +1394,7 @@
 
   <div class="toast-yigin" id="toastYigin" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="../js/core/ortam.js?v=da5341026e89"></script>
+  <script src="../js/core/ortam.js?v=b05164e313f1"></script>
   <script type="module">
     import { MaceraMotoru } from "./../js/macera/macera-motor.js";
     import { TursoDepo } from "./../js/macera/macera-depo.js";
@@ -1406,6 +1457,7 @@
       dugumAc,
       aktifHedefDugumleriBul,
       dugumdekiNpcler,
+      npcKararVer,
       aktifDusmanlariListele,
       dugumdekiDusmanlar,
       kosulSaglandiMi,
@@ -3060,9 +3112,9 @@
       if (aktifOda && !odadaMi) {
         const inp = $("inpKatilGezginAd");
         if (anon.mod === "bulut" && anon.kullaniciAdi) {
-          inp.value = anon.kullaniciAdi;
-          inp.readOnly = true;
-          $("odaKatilAciklama").textContent = `Anon kimliğin (${anon.kullaniciAdi}) ile bu odaya kendi karakterin olarak katılabilirsin.`;
+          if (!inp.value.trim()) inp.value = anon.kullaniciAdi;
+          inp.readOnly = false;
+          $("odaKatilAciklama").textContent = `Anon kimliğin (${anon.kullaniciAdi}) ile bu odaya katılabilirsin; istersen farklı bir gezgin adı seç.`;
           $("btnKatilAnonAc").classList.add("gizli");
         } else {
           inp.readOnly = false;
@@ -3449,7 +3501,9 @@
         const u = document.createElement("div"); u.className = "mekanik-ust";
         const ad = document.createElement("strong"); ad.textContent = npc.unvan ? `${npc.ad} · ${npc.unvan}` : npc.ad;
         const gv = document.createElement("span"); gv.className = "mekanik-meta"; gv.textContent = `Güven: ${npc.durum.guven ?? 0}`;
-        u.appendChild(ad); u.appendChild(gv); k.appendChild(u);
+        const karar = npcKararVer(guncelOda, npc, oyuncu);
+        const ka = document.createElement("span"); ka.className = "mekanik-meta"; ka.textContent = ` · ${karar.aksiyon}`; ka.style.color = "var(--deniz)";
+        u.appendChild(ad); u.appendChild(gv); u.appendChild(ka); k.appendChild(u);
         const bw = document.createElement("div"); bw.className = "mekanik-butonlar";
         for (const sec of npc.diyaloglar || []) {
           const kul = sec.tekSeferlik && npc.durum.kullanilanDiyaloglar.includes(sec.id);
@@ -4029,7 +4083,7 @@
       const bulutMu = anon.mod === "bulut" && !!anon.anonId && !!anon.kullaniciAdi;
       const girilenAd = $("inpKatilGezginAd").value.trim();
       const oyuncuPayload = bulutMu
-        ? { id: anon.anonId, ad: anon.kullaniciAdi }
+        ? { id: anon.anonId, ad: girilenAd || anon.kullaniciAdi }
         : { ad: girilenAd };
       if (!oyuncuPayload.ad) {
         bildirimGoster(bulutMu ? "Odaya katılmak için bir gezgin adı gerekli." : "Odaya misafir olarak katılmak için bir gezgin adı yaz.", "uyari", false);
@@ -4087,6 +4141,134 @@
         k.addEventListener("click", () => { taslakVerisiYukle(senaryoBul(s.id)); bildirimGoster(`Editöre yüklendi: ${s.ad}`, "basari", false); });
         kartKutu.appendChild(k);
       }
+
+      // ---- Evren Kataloğu seçicilerini doldur ----
+      async function katalogSecenekleriniYenile() {
+        try {
+          const hazir = await motor.hazirEvrenListesi();
+          const selHazir = $("katHazirEvrenSec");
+          selHazir.innerHTML = "";
+          for (const e of (hazir || [])) {
+            const opt = document.createElement("option");
+            opt.value = e.id;
+            opt.textContent = `${e.ad || e.id}${e.etiket ? " · " + e.etiket : ""}`;
+            selHazir.appendChild(opt);
+          }
+          const gosterHazir = (id) => {
+            const secili = (hazir || []).find((x) => x.id === id);
+            $("katHazirAciklama").textContent = secili ? (secili.aciklama || "") : "";
+            $("katHazirEtiket").textContent = secili && secili.etiket ? `Etiket: ${secili.etiket}` : "";
+          };
+          const ilkHazir = (hazir && hazir[0]) || null;
+          if (ilkHazir) gosterHazir(ilkHazir.id);
+          else $("katHazirAciklama").textContent = "Hazır evren bulunamadı.";
+          selHazir.addEventListener("change", () => gosterHazir(selHazir.value));
+
+          let secenekler = [];
+          try {
+            const secilebilir = await motor.secilebilirEvrenleriGetir();
+            secenekler = (secilebilir || []).map((e) => ({ id: e.id, ad: e.ad || e.id }));
+          } catch (e) {
+            // Worker erişimi yoksa (ör. yerel önizleme) seçilebilir evren listesi boş kalır.
+          }
+          const doldur = (id) => {
+            const el = $(id);
+            if (!el) return;
+            el.innerHTML = "";
+            if (!secenekler.length) {
+              const opt = document.createElement("option");
+              opt.value = "";
+              opt.textContent = "— seçilebilir evren yok —";
+              el.appendChild(opt);
+              return;
+            }
+            for (const e of secenekler) {
+              const opt = document.createElement("option");
+              opt.value = e.id;
+              opt.textContent = e.ad;
+              el.appendChild(opt);
+            }
+          };
+          doldur("katGelistirKaynak");
+          doldur("katHaritaHedef");
+          doldur("katHaritaKaynak");
+        } catch (e) {
+          bildirimGoster("Katalog seçicileri yüklenemedi: " + e.message, "uyari", false);
+        }
+      }
+      await katalogSecenekleriniYenile();
+
+      // ---- Evren Kataloğu butonları ----
+      $("btnKatYenile").addEventListener("click", async () => {
+        await katalogSecenekleriniYenile();
+        bildirimGoster("Liste yenilendi.", "bilgi", false);
+      });
+      $("btnKatHazirEditoreYukle").addEventListener("click", () => {
+        const id = $("katHazirEvrenSec").value;
+        const s = senaryoBul(id);
+        if (!s) { bildirimGoster("Hazır evren bulunamadı.", "hata"); return; }
+        taslakVerisiYukle(s);
+        bildirimGoster(`Editöre yüklendi: ${s.ad}`, "basari", false);
+      });
+      $("btnKatHazirOdaKur").addEventListener("click", async () => {
+        const id = $("katHazirEvrenSec").value;
+        const s = await motor.hazirEvrenSec(id);
+        if (!s) { bildirimGoster("Hazır evren bulunamadı.", "hata"); return; }
+        try {
+          const sablon = await motor.sablonOlustur(s);
+          const oyuncuListesi = (s.oyuncular && s.oyuncular.length ? s.oyuncular : ["Gezgin 1"]).map((ad) => ({ ad }));
+          const yeniOda = await motor.odaKur(sablon.id, { oyuncular: oyuncuListesi });
+          odaKod = yeniOda.kod;
+          oyuncuId = Object.keys(yeniOda.oyuncular)[0];
+          yerelOdaOyuncuKaydet(yeniOda.kod, oyuncuId);
+          window.history.replaceState(null, "", "?kod=" + yeniOda.kod);
+          bildirimGoster(`Oda kuruldu: ${yeniOda.kod}`, "basari");
+          await odaYukle(yeniOda.kod);
+        } catch (e) {
+          bildirimGoster("Oda kurulamadı: " + e.message, "hata");
+        }
+      });
+      $("btnKatYayinla").addEventListener("click", async () => {
+        try {
+          const veri = taslakVerisiTopla();
+          if (!veri.dugumler.length) throw new Error("Haritada en az 1 nokta olmalı.");
+          const sablon = await motor.evrenYayinla(veri);
+          $("katYayinSonuc").textContent = `Yayınlandı: ${sablon.ad} (${sablon.id})`;
+          bildirimGoster(`Evren yayınlandı: ${sablon.ad}`, "basari");
+          await katalogSecenekleriniYenile();
+        } catch (e) {
+          $("katYayinSonuc").textContent = "Hata: " + e.message;
+          bildirimGoster("Yayınlanamadı: " + e.message, "hata");
+        }
+      });
+      $("btnKatGelistir").addEventListener("click", async () => {
+        const kaynakId = $("katGelistirKaynak").value;
+        if (!kaynakId) { bildirimGoster("Kaynak evren seç.", "uyari"); return; }
+        try {
+          const veri = taslakVerisiTopla();
+          const yeni = await motor.evrenGelistir(kaynakId, veri);
+          $("katGelistirSonuc").textContent = `Geliştirildi: ${yeni.ad} (${yeni.id})`;
+          bildirimGoster(`Evren geliştirildi: ${yeni.ad}`, "basari");
+          await katalogSecenekleriniYenile();
+        } catch (e) {
+          $("katGelistirSonuc").textContent = "Hata: " + e.message;
+          bildirimGoster("Geliştirilemedi: " + e.message, "hata");
+        }
+      });
+      $("btnKatHaritaKullan").addEventListener("click", async () => {
+        const hedefId = $("katHaritaHedef").value;
+        const kaynakId = $("katHaritaKaynak").value;
+        if (!hedefId || !kaynakId) { bildirimGoster("Hedef ve kaynak seç.", "uyari"); return; }
+        try {
+          const yeni = await motor.evrenHaritaKullan(hedefId, kaynakId, null);
+          $("katHaritaSonuc").textContent = `Harita kullanıldı: ${yeni.ad} (${yeni.id})`;
+          bildirimGoster(`Harita içe aktarıldı: ${yeni.ad}`, "basari");
+          await katalogSecenekleriniYenile();
+        } catch (e) {
+          $("katHaritaSonuc").textContent = "Hata: " + e.message;
+          bildirimGoster("Harita kullanılamadı: " + e.message, "hata");
+        }
+      });
 
       // Site haritalarını yükle
       siteHaritaKatalogu = await siteHaritalariniYukle("");

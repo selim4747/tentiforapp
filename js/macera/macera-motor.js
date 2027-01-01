@@ -82,6 +82,12 @@ export class MaceraMotoru {
       olay_ayarlari: (secenekler.olay_ayarlari && typeof secenekler.olay_ayarlari === "object")
         ? { ...secenekler.olay_ayarlari }
         : { adim_basi_rastgele_sans: 0.20, arka_arkaya_olay_engeli: 2 },
+      secilebilir: secenekler.secilebilir !== undefined ? !!secenekler.secilebilir : (secenekler.kaynak === "kullanici" ? true : false),
+      gelistirilebilir: secenekler.gelistirilebilir !== undefined ? !!secenekler.gelistirilebilir : (secenekler.kaynak === "kullanici" ? true : false),
+      kaynak: secenekler.kaynak || (secenekler.secilebilir ? "kullanici" : "hazir"),
+      haritaKaynagi: secenekler.haritaKaynagi || null,
+      gelistirmeGecmisi: Array.isArray(secenekler.gelistirmeGecmisi) ? secenekler.gelistirmeGecmisi : [],
+      yayinTarihi: secenekler.yayinTarihi || null,
       olusturmaZamani: new Date().toISOString()
     };
     const id = await this.depo.sablonOlustur(sablon);
@@ -96,8 +102,23 @@ export class MaceraMotoru {
   // ---- Oda (oturum) yönetimi ----
 
   async odaKur(sablonId, secenekler = {}) {
-    const sablon = await this.depo.sablonGetir(sablonId);
+    let sablon = await this.depo.sablonGetir(sablonId);
     if (!sablon) throw new MaceraHata(`Şablon bulunamadı: ${sablonId}`);
+    // Başka bir evrenin haritasını kullan
+    if (secenekler.haritaKaynagi) {
+      let kaynak = null;
+      try { kaynak = await this.depo.sablonGetir(secenekler.haritaKaynagi); } catch (e) { kaynak = null; }
+      if (!kaynak && typeof secenekler.haritaKaynagi === "object") kaynak = secenekler.haritaKaynagi;
+      if (kaynak) {
+        const { haritaKullan } = await import("./macera-evren-katalogu.js");
+        sablon = haritaKullan(sablon, kaynak, secenekler.haritaId || null);
+      }
+    }
+    // Tek oyunluk değişiklikler (oda kopyasına uygulanır, şablon bozulmaz)
+    if (secenekler.degisiklikler && typeof secenekler.degisiklikler === "object") {
+      const { tekOyunlukDegisiklikUygula } = await import("./macera-evren-katalogu.js");
+      sablon = tekOyunlukDegisiklikUygula(sablon, secenekler.degisiklikler);
+    }
     // Şablon izolasyonu: oda kendi evren kopyasına sahip.
     const oda = await this.depo.odaOlustur(sablon, {
       kod: secenekler.kod,
@@ -602,6 +623,110 @@ export class MaceraMotoru {
       .map(([oyuncuId, puan]) => ({ oyuncuId, ad: (oda.oyuncular && oda.oyuncular[oyuncuId] && oda.oyuncular[oyuncuId].ad) || oyuncuId, puan }))
       .sort((a, b) => b.puan - a.puan);
   }
+
+  // ---- NPC & Algoritma Sistemi ----
+
+  async npcAlgoritmaKarar(odaKod, oyuncuId, npcId, secenekler = {}) {
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda) throw new MaceraHata(`Oda bulunamadı: ${odaKod}`);
+    const oyuncu = oda.oyuncular && oda.oyuncular[oyuncuId];
+    if (!oyuncu) throw new MaceraHata(`Oyuncu bulunamadı: ${oyuncuId}`);
+    const evren = oda.evren;
+    const npc = (evren.npcler || []).find((n) => n.id === npcId);
+    if (!npc) throw new MaceraHata(`NPC bulunamadı: ${npcId}`);
+    const { npcKararVer, npcOncelikSirala, kisaYolBul, npcHareketEt } = await import("./macera-algoritma.js");
+    const karar = npcKararVer(oda, npc, oyuncu, secenekler);
+    return { npcId, oyuncuId, ...karar };
+  }
+
+  async npcKisaYol(odaKod, kaynakId, hedefId) {
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda) throw new MaceraHata(`Oda bulunamadı: ${odaKod}`);
+    const { kisaYolBul } = await import("./macera-algoritma.js");
+    return kisaYolBul(oda.evren, kaynakId, hedefId);
+  }
+
+  async npcOncelikSirala(odaKod, oyuncuId) {
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda) throw new MaceraHata(`Oda bulunamadı: ${odaKod}`);
+    const oyuncu = oda.oyuncular && oda.oyuncular[oyuncuId];
+    if (!oyuncu) throw new MaceraHata(`Oyuncu bulunamadı: ${oyuncuId}`);
+    const { npcOncelikSirala } = await import("./macera-algoritma.js");
+    return npcOncelikSirala(oda, oyuncu);
+  }
+
+  async npcHareketEt(odaKod, npcId, hedefId) {
+    const oda = await this.depo.odaGetir(odaKod);
+    if (!oda) throw new MaceraHata(`Oda bulunamadı: ${odaKod}`);
+    const evren = evrenDurumunuHazirla ? null : null;
+    const { npcHareketEt } = await import("./macera-algoritma.js");
+    const durum = (oda.evren.npcDurumlari || {})[npcId];
+    if (!durum) throw new MaceraHata(`NPC durumu bulunamadı: ${npcId}`);
+    const yeni = npcHareketEt(oda.evren, durum, hedefId);
+    oda.evren.npcDurumlari[npcId] = yeni;
+    await this.depo.odaKaydet(odaKod, oda);
+    return yeni;
+  }
+
+
+  // ---- Evren Kataloğu: hazır/seçilebilir/yayınlanabilir/geliştirilebilir evrenler ----
+
+  async hazirEvrenListesi() {
+    const { hazirEvrenleriGetir } = await import("./macera-evren-katalogu.js");
+    return hazirEvrenleriGetir();
+  }
+
+  async hazirEvrenSec(id) {
+    const { hazirEvrenSec } = await import("./macera-evren-katalogu.js");
+    return hazirEvrenSec(id);
+  }
+
+  async secilebilirEvrenleriGetir() {
+    const liste = await this.depo.sablonListesi();
+    const hazir = await this.hazirEvrenListesi();
+    const yayinlanan = [];
+    for (const item of (Array.isArray(liste) ? liste : [])) {
+      const id = item && (item.id || item);
+      if (!id) continue;
+      let sablon = null;
+      try { sablon = await this.depo.sablonGetir(id); } catch (e) { sablon = null; }
+      if (sablon && (sablon.secilebilir === true || sablon.kaynak === "kullanici")) {
+        yayinlanan.push(sablon);
+      }
+    }
+    return [...hazir, ...yayinlanan];
+  }
+
+  async evrenYayinla(secenekler = {}) {
+    const { evrenYayinla } = await import("./macera-evren-katalogu.js");
+    const yayin = evrenYayinla(secenekler, { id: secenekler.id, ad: secenekler.ad, aciklama: secenekler.aciklama });
+    const sablon = await this.sablonOlustur({ ...secenekler, ...yayin, kaynak: "kullanici", secilebilir: true, gelistirilebilir: true });
+    return sablon;
+  }
+
+  async evrenGelistir(sablonId, degisiklikler = {}) {
+    const sablon = await this.depo.sablonGetir(sablonId);
+    if (!sablon) throw new MaceraHata(`Şablon bulunamadı: ${sablonId}`);
+    const { evrenGelistir } = await import("./macera-evren-katalogu.js");
+    const yeni = evrenGelistir(sablon, degisiklikler);
+    // Yeni bir şablon olarak kaydet (geliştirme geçmişi korunur)
+    const yeniSablon = await this.sablonOlustur({ ...yeni, kaynak: sablon.kaynak || "kullanici", secilebilir: sablon.secilebilir !== false, gelistirilebilir: true });
+    return yeniSablon;
+  }
+
+  async evrenHaritaKullan(sablonId, kaynakSablonId, haritaId = null) {
+    const sablon = await this.depo.sablonGetir(sablonId);
+    if (!sablon) throw new MaceraHata(`Şablon bulunamadı: ${sablonId}`);
+    let kaynak = null;
+    try { kaynak = await this.depo.sablonGetir(kaynakSablonId); } catch (e) { kaynak = null; }
+    if (!kaynak && typeof kaynakSablonId === "object") kaynak = kaynakSablonId;
+    if (!kaynak) throw new MaceraHata(`Kaynak şablon bulunamadı: ${kaynakSablonId}`);
+    const { haritaKullan } = await import("./macera-evren-katalogu.js");
+    const yeni = haritaKullan(sablon, kaynak, haritaId);
+    const yeniSablon = await this.sablonOlustur({ ...yeni, kaynak: sablon.kaynak || "kullanici", secilebilir: sablon.secilebilir !== false, gelistirilebilir: sablon.gelistirilebilir !== false });
+    return yeniSablon;
+  }
+
 }
 
 export default MaceraMotoru;

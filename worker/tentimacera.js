@@ -633,7 +633,16 @@ async function islemCalistir(islem, payload, yetki, depo) {
       if (!oda) throw new IslemHata("Oda bulunamadı.", 404);
       aktifOdaKontrol(oda);
       oda.oyuncular = oda.oyuncular || {};
-      if (oda.oyuncular[yetki.anonId]) return undefined;
+      const mevcutOyuncu = oda.oyuncular[yetki.anonId];
+      if (mevcutOyuncu) {
+        const yeniAd = String(oyuncuGirdi.ad || "").trim().replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 24);
+        if (yeniAd && yeniAd !== mevcutOyuncu.ad) {
+          mevcutOyuncu.ad = yeniAd;
+          oyuncuDurumSenkronla(mevcutOyuncu, oda.evren || {});
+          return oda;
+        }
+        return undefined;
+      }
       const hazir = oyuncuNormalizeEt(
         { ...oyuncuGirdi, id: yetki.anonId, ad: oyuncuGirdi.ad || yetki.kullaniciAdi || "Oyuncu" },
         oda.evren || {},

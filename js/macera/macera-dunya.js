@@ -819,3 +819,7 @@ export function oyuncuEtkilesimUygula(oda, kaynakOyuncu, hedefOyuncu, etkilesimI
     ...(kazanimMesajlari.length ? { kazanimMesajlari } : {})
   };
 }
+
+export * from "./macera-algoritma.js";
+
+export * from "./macera-evren-katalogu.js";
