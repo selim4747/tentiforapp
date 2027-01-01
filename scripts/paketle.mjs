@@ -533,6 +533,7 @@ const hesapSourceNow = fs.readFileSync(path.join(ROOT_DIR, 'js/core/28-hesap.js'
 paket2 = syncNamedFunction(paket2, hesapSourceNow, 'function hesapDonusAdresi(e)', 'hesapDonusAdresi');
 const evrenSourceNow = fs.readFileSync(path.join(ROOT_DIR, 'js/engine/44-evrenler.js'), 'utf8');
 paket2 = syncNamedFunction(paket2, evrenSourceNow, 'function evrendeMi(e,n)', 'evrendeMi');
+paket2 = syncNamedFunction(paket2, evrenSourceNow, 'function okurVitrinHtml(t)', 'okurVitrinHtml');
 paket2 = syncNamedFunction(paket2, evrenSourceNow, 'function evrenSayfaVerisi()', 'evrenSayfaVerisi');
 paket2 = syncNamedFunction(paket2, evrenSourceNow, 'function kanonEvrenIcerigi(e)', 'kanonEvrenIcerigi');
 paket2 = syncNamedFunction(paket2, evrenSourceNow, 'function e99EpostaHtml(e)', 'e99EpostaHtml');
@@ -621,6 +622,8 @@ const homepageSourceNow = fs.readFileSync(path.join(ROOT_DIR, 'js/engine/85-e25-
 paket4 = syncNamedFunction(paket4, homepageSourceNow, 'function anaSayfaRastgeleEvrenCiz()', 'anaSayfaRastgeleEvrenCiz');
 paket4 = syncNamedFunction(paket4, homepageSourceNow, 'function anaEvrenlerCiz()', 'anaEvrenlerCiz');
 
+const kodStilSource = fs.readFileSync(path.join(ROOT_DIR, 'js/engine/73-evren-kod-stil.js'), 'utf8');
+paket4 = syncNamedFunction(paket4, kodStilSource, 'function eksVitrinBolumu(t)', 'eksVitrinBolumu');
 fs.writeFileSync(paket4Path, paket4, 'utf8');
 
 const package4Tag = /<script(?:\s+defer)?\s+src=["']js\/paket-4\.js[^"']*["'](?:\s+defer)?><\/script>/;

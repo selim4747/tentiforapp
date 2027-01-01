@@ -163,7 +163,10 @@ function eksKodBolumu(t){
 
 function eksVitrinBolumu(t){
   const e=t.eser;
-  return String(e.gorunumKodu||"").trim()?'<div class="eks-vitrin">'+eksHtmlTemizle(e.gorunumKodu,e)+"</div>":'<p class="oyun-not">Bu evrenin henüz bir vitrini yok.'+(EVS&&EVS.kaynak==="benim"?" “Kod ile stil” sekmesinden görünüm kodu yaz.":"")+"</p>";
+  const ozel=String(e.gorunumKodu||"").trim();
+  if(ozel)return '<div class="eks-vitrin">'+eksHtmlTemizle(e.gorunumKodu,e)+"</div>";
+  if(typeof okurVitrinHtml==="function"&&typeof EVS!=="undefined"&&EVS&&EVS.kaynak!=="benim"&&EVS.kaynak!=="e99")return '<div class="eks-vitrin evs-otomatik-vitrin">'+okurVitrinHtml(t)+"</div>";
+  return '<p class="oyun-not">Bu evrenin henüz bir vitrini yok.'+(EVS&&EVS.kaynak==="benim"?" “Kod ile stil” sekmesinden görünüm kodu yaz.":"")+"</p>";
 }
 
 const EKS_ORNEK={
