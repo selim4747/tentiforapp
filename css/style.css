@@ -1859,7 +1859,7 @@ body:has(.tf-serit){scroll-padding-top:calc(var(--ust-h,62px) + 72px);padding-to
 
 
 /* Evren sayfası okur modu · 5 ana kapı ve alt sekme çubuğu */
-#evrenSayfa[data-mod="okur"] .evs-gruplar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;overflow:visible;position:sticky;top:0;z-index:4;max-width:720px;width:100%;margin:10px auto 12px;padding:6px;border:1px solid var(--sig);border-radius:16px;background:var(--kar);box-sizing:border-box}
+#evrenSayfa[data-mod="okur"] .evs-gruplar{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;overflow:visible;position:sticky;top:0;z-index:4;max-width:720px;width:100%;margin:10px auto 12px;padding:6px;border:1px solid var(--sig);border-radius:16px;background:var(--kar);box-sizing:border-box}
 #evrenSayfa[data-mod="okur"] .evs-gruplar .evs-sekme{width:100%;min-width:0;min-height:44px;padding:8px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-content:center;text-align:center;font-size:.9rem;line-height:1.2}
 #evrenSayfa[data-mod="okur"] .evs-gruplar .evs-sekme.secili{background:var(--deniz);border-color:var(--deniz);color:var(--beyaz,#fff);font-weight:600;box-shadow:0 4px 12px color-mix(in srgb,var(--deniz) 35%,transparent)}
 #evrenSayfa[data-mod="okur"] .evs-alt-sekmeler{display:flex;flex-wrap:nowrap;gap:8px;max-width:720px;margin:0 auto 14px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:2px 2px 4px;box-sizing:border-box}
