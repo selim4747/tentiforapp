@@ -3834,6 +3834,9 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
       const zeminEtiketi = seviye === "sehir" || seviye === "mahalle" ? "Zemin" : "Deniz";
       const varsRenk = n.duzen.renk || ((typeof EVH_DESENLER !== "undefined" && EVH_DESENLER[(n.duzen.stil || {}).desen]) || {}).deniz || EVH_ALT_RENK[seviye] || "#BFD8EC";
 
+      const tamEkranDugme = typeof window.evrenHaritaTamEkranDugmesi === "function"
+        ? String(window.evrenHaritaTamEkranDugmesi() || "")
+        : "";
       aracHtml = gorselBolumu +
         '<div class="evh-arac">' +
           modBtn("sec", "Seç / taşı") +
@@ -3841,6 +3844,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
           modBtn("cizim", "Alan çiz") +
           modBtn("cizgi", "Nehir / yol") +
           kentDugmeleri +
+          tamEkranDugme +
           '<label class="evh-renk">' + zeminEtiketi + ' <input type="color" data-evh-renk value="' + kac(varsRenk) + '"></label>' +
         "</div>" +
         altSeciciler +
@@ -4825,6 +4829,58 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
       }
     });
   })();
+
+  /* Uygulamaya özel tam ekran çizim katmanı (APK/Windows) için köprü. Web bunu kullanmaz. */
+  let tamEkranTaslak = null;
+  let tamEkranImza = "";
+  let tamEkranBaglam = "";
+
+  function evhTamEkranBaglam() {
+    return [EVS ? EVS.kaynak : "", EVS ? EVS.id : "", EVS ? (EVS.altHarita || "") : "", EVS ? (EVS.gezegen || "") : ""].join("|");
+  }
+
+  window.TentiforEvrenHaritaKopru = {
+    haritaAl: function () {
+      if (typeof evrenSayfaVerisi !== "function" || typeof window.evrenHaritaVerisi !== "function") return null;
+      const sayfa = evrenSayfaVerisi();
+      if (!sayfa || !sayfa.duzenle) return null;
+      const veri = window.evrenHaritaVerisi(sayfa);
+      const harita = veri && veri.duzen;
+      if (!harita || typeof harita !== "object") return null;
+      tamEkranTaslak = harita;
+      tamEkranBaglam = evhTamEkranBaglam();
+      tamEkranImza = JSON.stringify({ yerler: harita.yerler || [], cizgiler: harita.cizgiler || [] });
+      return harita;
+    },
+    yenile: function () {
+      const taslak = tamEkranTaslak;
+      const baglam = tamEkranBaglam;
+      const imza = tamEkranImza;
+      tamEkranTaslak = null;
+      tamEkranBaglam = "";
+      tamEkranImza = "";
+      if (taslak && typeof window.evrenHaritaDegistir === "function" && evhTamEkranBaglam() === baglam) {
+        const simdiki = JSON.stringify({ yerler: taslak.yerler || [], cizgiler: taslak.cizgiler || [] });
+        if (simdiki !== imza) {
+          try {
+            window.evrenHaritaDegistir(function (h) {
+              if (!h || typeof h !== "object") return;
+              h.yerler = Array.isArray(taslak.yerler) ? taslak.yerler : [];
+              h.cizgiler = Array.isArray(taslak.cizgiler) ? taslak.cizgiler : [];
+            });
+          } catch { /* kayıt yoksa sessiz */ }
+        }
+      }
+      if (typeof evrenSayfaCiz === "function") evrenSayfaCiz();
+    },
+    bildir: function (mesaj, tur) {
+      if (typeof bildirimGoster === "function") bildirimGoster(mesaj, tur || "bilgi", false);
+      else if (typeof eckaBildir === "function") eckaBildir(mesaj);
+    },
+    platform: function () {
+      return window.TentiforOrtam && typeof window.TentiforOrtam.platform === "function" ? window.TentiforOrtam.platform() : "web";
+    }
+  };
 
   /* Test ve dış modül erişimi için yardımcı API */
   window.EVH_COKLU = {

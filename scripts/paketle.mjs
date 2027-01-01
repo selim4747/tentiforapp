@@ -881,7 +881,7 @@ if (fs.existsSync(path.dirname(wwwDir))) {
     if (!fs.existsSync(file)) continue;
     let html = fs.readFileSync(file, 'utf8');
     if (html.includes('js/uygulama/') || !html.includes('</body>')) continue;
-    const ek = rel === 'index.html' ? apkEtiketTag : `${apkEtiketTag}\n${apkTamEkranTag}`;
+    const ek = `${apkEtiketTag}\n${apkTamEkranTag}`;
     html = html.replace('</body>', `${ek}\n</body>`);
     fs.writeFileSync(file, html, 'utf8');
   }
@@ -1232,7 +1232,8 @@ if (fs.existsSync(path.join(masaustuDir, 'src-tauri'))) {
     const maceraSayfasi = file.endsWith(path.join('macera', 'index.html'));
     if (!html.includes('js/paket-4.js') && !maceraSayfasi) continue;
     if (!html.includes('</body>')) continue;
-    const tamEkranTag = maceraSayfasi ? `\n<script type="module" src="js/uygulama/harita-tam-ekran.js?v=${karma}"></script>` : '';
+    // Tam ekran çizim yalnız uygulamada: macera sayfası ve evren atölyesi (SPA) sayfaları.
+    const tamEkranTag = `\n<script type="module" src="js/uygulama/harita-tam-ekran.js?v=${karma}"></script>`;
     html = html.replace('</body>', `${appScriptTags}${tamEkranTag}\n</body>`);
     fs.writeFileSync(file, html, 'utf8');
   }

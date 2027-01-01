@@ -164,11 +164,14 @@ for (const file of ['surum.json', 'manifest.webmanifest', 'sw.js']) {
   compare(file, path.join('uygulama/kabuk/www', file));
   compare(file, path.join('dist', file));
 }
-// APK ana sayfası web köküyle aynıdır; yalnız uygulamaya özel sürüm etiketi eklenir.
+// APK ana sayfası web köküyle aynıdır; yalnız uygulamaya özel sürüm etiketi ve tam ekran harita editörü eklenir.
 const apkIndexIcerik = fs.readFileSync(path.join(root, 'uygulama/kabuk/www/index.html'), 'utf8');
 assert.match(apkIndexIcerik, /js\/uygulama\/surum-etiketi\.js/, 'APK ana sayfası sürüm etiketini yüklemeli');
-const apkIndexTemiz = apkIndexIcerik.replace(/\n?<script defer src="js\/uygulama\/surum-etiketi\.js\?v=[^"]+"><\/script>/g, '');
-assert.equal(apkIndexTemiz, fs.readFileSync(path.join(root, 'index.html'), 'utf8'), 'APK ana sayfası sürüm etiketi dışında web köküyle senkron olmalı');
+assert.match(apkIndexIcerik, /js\/uygulama\/harita-tam-ekran\.js/, 'APK ana sayfası evren atölyesi tam ekran harita editörünü yüklemeli');
+const apkIndexTemiz = apkIndexIcerik
+  .replace(/\n?<script defer src="js\/uygulama\/surum-etiketi\.js\?v=[^"]+"><\/script>/g, '')
+  .replace(/\n?<script type="module" src="js\/uygulama\/harita-tam-ekran\.js\?v=[^"]+"><\/script>/g, '');
+assert.equal(apkIndexTemiz, fs.readFileSync(path.join(root, 'index.html'), 'utf8'), 'APK ana sayfası uygulamaya özel scriptler dışında web köküyle senkron olmalı');
 compare('index.html', path.join('dist', 'index.html'));
 // Kaynak veri korunur; web/APK paketleri geçici görünürlük filtresinden geçmiş kopyayı taşır.
 for (const file of ['veri.json']) {

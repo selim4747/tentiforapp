@@ -1,6 +1,7 @@
 // js/uygulama/harita-tam-ekran.js
 // Aşama 2: APK ve Windows için tam ekran harita çizim katmanı.
-// Web çıktısına girmez; paketleme betiği yalnız APK ve masaüstü macera sayfasına ekler.
+// Web çıktısına girmez; paketleme betiği yalnız APK ve masaüstüne ekler.
+// Macera editörü ve Evren Atölyesi harita düzenleyicisinde çalışır.
 // Serbest çizim (kara, nehir, yol), silgi, geri al/yinele, yakınlaştırma ve dokunma kontrolleri.
 
 import {
@@ -1040,9 +1041,49 @@ function dugmeEkle() {
   cubuk.appendChild(btn);
 }
 
+function platformAl() {
+  return window.TentiforOrtam && typeof window.TentiforOrtam.platform === "function"
+    ? window.TentiforOrtam.platform()
+    : "web";
+}
+
+// Evren Atölyesi harita araç çubuğu bu düğmeyi çağırır; web'de boş döner.
+window.evrenHaritaTamEkranDugmesi = function () {
+  if (platformAl() === "web") return "";
+  return '<button type="button" class="dugme" data-evh-tam-ekran>⛶ Tam Ekran Çiz</button>';
+};
+
+function evrenDugmesiEkle() {
+  if (platformAl() === "web") return;
+  const cubuk = document.querySelector("#evrenSayfa .evh-arac");
+  if (!cubuk || cubuk.querySelector("[data-evh-tam-ekran]")) return;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "dugme";
+  btn.setAttribute("data-evh-tam-ekran", "");
+  btn.textContent = "⛶ Tam Ekran Çiz";
+  cubuk.appendChild(btn);
+}
+
+document.addEventListener("click", (ev) => {
+  const btn = ev.target && ev.target.closest ? ev.target.closest("[data-evh-tam-ekran]") : null;
+  if (!btn) return;
+  ev.preventDefault();
+  tamEkranAc(window.TentiforEvrenHaritaKopru);
+});
+
 window.TentiforHaritaTamEkran = {
   ac: () => tamEkranAc(window.TentiforMaceraHaritaKopru)
 };
 
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", dugmeEkle, { once: true });
-else dugmeEkle();
+function uygulamaDugmeleriniEkle() {
+  dugmeEkle();
+  evrenDugmesiEkle();
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", uygulamaDugmeleriniEkle, { once: true });
+else uygulamaDugmeleriniEkle();
+window.addEventListener("hashchange", evrenDugmesiEkle);
+if (platformAl() !== "web" && document.body && typeof MutationObserver === "function") {
+  new MutationObserver(evrenDugmesiEkle).observe(document.body, { childList: true, subtree: true });
+}
