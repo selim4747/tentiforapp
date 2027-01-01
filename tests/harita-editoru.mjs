@@ -319,6 +319,10 @@ assert.equal(uzunCizgi.cizgiler[0].noktalar.length, 300, 'web temizleyici çizgi
 const ortamTest = fs.readFileSync('tests/ortam-algilama.mjs', 'utf8');
 assert.match(ortamTest, /harita-tam-ekran\.js/, 'ortam testi APK/masaüstü enjeksiyonunu doğrulamalı');
 assert.match(fs.readFileSync('macera/index.html', 'utf8'), /TentiforMaceraHaritaKopru/);
+assert.match(fs.readFileSync('js/engine/evren-harita-coklu.js', 'utf8'), /TentiforEvrenHaritaKopru/, 'evren atölyesi tam ekran köprüsü bulunmalı');
+assert.match(fs.readFileSync('js/engine/evren-harita-coklu.js', 'utf8'), /evrenHaritaTamEkranDugmesi/, 'evren atölyesi araç çubuğu düğme kancasını çağırmalı');
+assert.match(fs.readFileSync('js/uygulama/harita-tam-ekran.js', 'utf8'), /evrenHaritaTamEkranDugmesi/, 'uygulama katmanı evren atölyesi düğmesini tanımlamalı');
+assert.match(fs.readFileSync('js/uygulama/harita-tam-ekran.js', 'utf8'), /data-evh-tam-ekran/, 'evren atölyesi tam ekran düğmesi tıklaması bağlanmalı');
 
 console.log(`Harita editörü (Aşama 2): PASS (sadeleştirme, kapanış, yanlış dokunuş, kayıt boyutu ${buyukBoyut} bayt, yakınlaştırma pivotu, ikinci parmak iptali, avuç, geri al/yinele, alan koruma)`);
 process.exit(0);

@@ -89,10 +89,14 @@ assert.match(read('uygulama/kabuk/www/index.html'), /js\/uygulama\/surum-etiketi
 assert.match(read('uygulama/kabuk/www/macera/index.html'), /js\/uygulama\/surum-etiketi\.js/);
 assert.ok(fs.existsSync(path.join(root, 'uygulama/kabuk/www/js/uygulama/harita-tam-ekran.js')), 'APK www tam ekran harita editörünü içermeli');
 assert.match(read('uygulama/kabuk/www/macera/index.html'), /js\/uygulama\/harita-tam-ekran\.js/, 'APK macera sayfası tam ekran harita editörünü yüklemeli');
-assert.doesNotMatch(read('uygulama/kabuk/www/index.html'), /harita-tam-ekran\.js/, 'harita editörü yalnız macera sayfasında yüklenmeli');
+assert.match(read('uygulama/kabuk/www/index.html'), /js\/uygulama\/harita-tam-ekran\.js/, 'APK evren atölyesi (SPA) tam ekran harita editörünü yüklemeli');
 assert.match(read('js/uygulama/surum-etiketi.js'), /'Windows'/, 'masaüstü etiketi kullanıcıya Windows demeli');
 assert.equal(fs.existsSync(path.join(root, 'dist', 'js', 'uygulama', 'harita-tam-ekran.js')), false, 'web dist tam ekran harita editörünü içermemeli');
+assert.match(read('js/engine/evren-harita-coklu.js'), /TentiforEvrenHaritaKopru/, 'evren atölyesi köprüsü bulunmalı');
+assert.match(read('js/uygulama/harita-tam-ekran.js'), /evrenHaritaTamEkranDugmesi/, 'uygulama katmanı evren atölyesi düğmesini tanımlamalı');
 assert.doesNotMatch(read('dist/macera/index.html'), /js\/uygulama\/harita-tam-ekran\.js/, 'web macera sayfası tam ekran harita editörüne referans vermemeli');
+assert.doesNotMatch(read('dist/index.html'), /js\/uygulama\/harita-tam-ekran\.js/, 'web evren atölyesi tam ekran harita editörüne referans vermemeli');
+assert.doesNotMatch(read('dist/atolye/index.html'), /js\/uygulama\/harita-tam-ekran\.js/, 'web atölye sayfası tam ekran harita editörüne referans vermemeli');
 assert.doesNotMatch(read('sw.js'), /js\/uygulama\//, 'web service worker uygulama kodunu önbelleğe almamalı');
 assert.doesNotMatch(read('dist/sw.js'), /js\/uygulama\//);
 
@@ -105,6 +109,8 @@ assert.match(fs.readFileSync(path.join(masaustuWeb, 'index.html'), 'utf8'), /js\
 assert.match(fs.readFileSync(path.join(masaustuWeb, 'index.html'), 'utf8'), /js\/uygulama\/masaustu-kopru\.js/);
 assert.ok(fs.existsSync(path.join(masaustuWeb, 'js/uygulama/harita-tam-ekran.js')), 'masaüstü çıktısı tam ekran harita editörünü içermeli');
 assert.match(fs.readFileSync(path.join(masaustuWeb, 'macera/index.html'), 'utf8'), /js\/uygulama\/harita-tam-ekran\.js/, 'masaüstü macera sayfası tam ekran harita editörünü yüklemeli');
+assert.match(fs.readFileSync(path.join(masaustuWeb, 'index.html'), 'utf8'), /js\/uygulama\/harita-tam-ekran\.js/, 'masaüstü evren atölyesi (SPA) tam ekran harita editörünü yüklemeli');
+assert.match(fs.readFileSync(path.join(masaustuWeb, 'atolye/index.html'), 'utf8'), /js\/uygulama\/harita-tam-ekran\.js/, 'masaüstü atölye sayfası tam ekran harita editörünü yüklemeli');
 
 const tauriConf = JSON.parse(read('uygulama/masaustu/src-tauri/tauri.conf.json'));
 assert.equal(tauriConf.productName, 'TentiFor');
