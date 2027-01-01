@@ -1343,7 +1343,7 @@
 
   <div class="toast-yigin" id="toastYigin" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="../js/core/ortam.js?v=da5341026e89"></script>
+  <script src="../js/core/ortam.js?v=c1fc2534b11d"></script>
   <script type="module">
     import { MaceraMotoru } from "./../js/macera/macera-motor.js";
     import { TursoDepo } from "./../js/macera/macera-depo.js";
@@ -1406,6 +1406,7 @@
       dugumAc,
       aktifHedefDugumleriBul,
       dugumdekiNpcler,
+      npcKararVer,
       aktifDusmanlariListele,
       dugumdekiDusmanlar,
       kosulSaglandiMi,
@@ -3449,7 +3450,9 @@
         const u = document.createElement("div"); u.className = "mekanik-ust";
         const ad = document.createElement("strong"); ad.textContent = npc.unvan ? `${npc.ad} · ${npc.unvan}` : npc.ad;
         const gv = document.createElement("span"); gv.className = "mekanik-meta"; gv.textContent = `Güven: ${npc.durum.guven ?? 0}`;
-        u.appendChild(ad); u.appendChild(gv); k.appendChild(u);
+        const karar = npcKararVer(guncelOda, npc, oyuncu);
+        const ka = document.createElement("span"); ka.className = "mekanik-meta"; ka.textContent = ` · ${karar.aksiyon}`; ka.style.color = "var(--deniz)";
+        u.appendChild(ad); u.appendChild(gv); u.appendChild(ka); k.appendChild(u);
         const bw = document.createElement("div"); bw.className = "mekanik-butonlar";
         for (const sec of npc.diyaloglar || []) {
           const kul = sec.tekSeferlik && npc.durum.kullanilanDiyaloglar.includes(sec.id);
