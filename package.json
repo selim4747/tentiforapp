@@ -1,6 +1,6 @@
 {
   "name": "tentiforapp",
-  "version": "6.6.4",
+  "version": "6.6.5",
   "description": "TentiFor — kurgu evrenleri platformu",
   "type": "module",
   "main": "server.js",

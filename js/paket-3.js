@@ -119,7 +119,7 @@ function sayfaPaketi() {
 
 function yerelSurum() {
   return (typeof veri !== "undefined" && veri && veri.surum) ||
-         (document.querySelector('meta[name="tentifor-surum"]') || {}).content || "6.6.4";
+         (document.querySelector('meta[name="tentifor-surum"]') || {}).content || "6.6.5";
 }
 
 async function guncellemeFetch(url) {

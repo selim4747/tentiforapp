@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oyun Şablonları · TentiFor Macera</title>
+<style>
+  body{margin:0;padding:20px;background:#F4F9FD;color:#0A0F14;font:16px/1.5 system-ui,sans-serif}
+  main{max-width:720px;margin:0 auto}
+  h1,h2{font-family:"Bodoni Moda",Georgia,serif;font-weight:500;line-height:1.15}
+  a{color:#1C5C96}
+  article{background:#fff;border:1px solid #B8D6EC;border-left:12px solid #0D3560;border-radius:3px 20px 20px 3px;box-shadow:6px 6px 0 #DFEDF8;padding:16px;margin-bottom:18px}
+  .d{display:flex;flex-wrap:wrap;gap:8px}
+  .d a{padding:11px 16px;border-radius:12px;border:1px solid #1C5C96;text-decoration:none}
+  .d a.ana{background:#1C5C96;color:#fff}
+</style>
+</head>
+<body>
+<main>
+  <a href="./index.html">‹ Macera</a>
+  <h1>Oyun Şablonları</h1>
+  <div id="liste"></div>
+</main>
+<script type="module">
+  import { HAZIR_SENARYOLAR } from "../js/macera/macera-senaryolar.js";
+  const liste = document.getElementById("liste");
+  const el = (ad, metin, sinif) => { const e = document.createElement(ad); if (metin) e.textContent = metin; if (sinif) e.className = sinif; return e; };
+  for (const s of HAZIR_SENARYOLAR) {
+    const kart = el("article");
+    const d = el("div", "", "d");
+    const yukle = el("a", "Editöre Yükle");
+    yukle.href = "./index.html?sablon=" + encodeURIComponent(s.id);
+    const oda = el("a", "Oda Kur", "ana");
+    oda.href = yukle.href + "&oda=1";
+    d.append(oda, yukle);
+    kart.append(el("h2", s.ad), el("p", s.etiket), d);
+    liste.appendChild(kart);
+  }
+</script>
+</body>
+</html>

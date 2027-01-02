@@ -449,7 +449,8 @@
       <nav class="nav-linkler">
         <a href="/e24/">Evren</a>
         <a href="/harita/">Harita</a>
-        <a href="/oyunlar/">Oyunlar</a>
+        <a href="./sablonlar.html">Oyun Şablonları</a>
+      <a href="/oyunlar/">Oyunlar</a>
       </nav>
       <button id="btnAnonRozet" class="anon-rozet-btn" type="button" aria-haspopup="dialog" aria-expanded="false">
         <span class="anon-nokta" aria-hidden="true"></span>
@@ -1401,7 +1402,7 @@
 
   <div class="toast-yigin" id="toastYigin" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="../js/core/ortam.js?v=0e119eeaded0"></script>
+  <script src="../js/core/ortam.js?v=0788dd8f1a0c"></script>
   <script type="module">
     import { MaceraMotoru } from "./../js/macera/macera-motor.js";
     import { TursoDepo } from "./../js/macera/macera-depo.js";
@@ -4138,15 +4139,23 @@
       taslak.aktifHaritaId = bas.id;
       seciliYerId = bas.yerler[0].id;
 
-      // Hazır kanon senaryolar (Sekme 4'te isteğe bağlı başlangıç olarak)
-      const kartKutu = $("hazirSenaryoKartlar");
-      for (const s of HAZIR_SENARYOLAR) {
-        const k = document.createElement("button"); k.type = "button"; k.className = "senaryo-kart";
-        const a = document.createElement("span"); a.className = "s-ad"; a.textContent = s.ad;
-        const e = document.createElement("span"); e.className = "s-etiket"; e.textContent = s.etiket;
-        k.appendChild(a); k.appendChild(e);
-        k.addEventListener("click", () => { taslakVerisiYukle(senaryoBul(s.id)); bildirimGoster(`Editöre yüklendi: ${s.ad}`, "basari", false); });
-        kartKutu.appendChild(k);
+      // Hazır şablon kartları ayrı sayfada: macera/sablonlar.html
+      const sablonBag = document.createElement("a");
+      sablonBag.href = "./sablonlar.html";
+      sablonBag.className = "senaryo-kart";
+      sablonBag.textContent = "Oyun Şablonları sayfasından seç ›";
+      $("hazirSenaryoKartlar").appendChild(sablonBag);
+      const sablonIstek = new URLSearchParams(window.location.search);
+      if (sablonIstek.get("sablon") && !sablonIstek.get("kod")) {
+        setTimeout(() => {
+          const id = sablonIstek.get("sablon");
+          if (!senaryoBul(id)) return;
+          window.history.replaceState(null, "", window.location.pathname);
+          const secim = $("katHazirEvrenSec");
+          if (![...secim.options].some((o) => o.value === id)) secim.add(new Option(id, id));
+          secim.value = id;
+          $(sablonIstek.get("oda") ? "btnKatHazirOdaKur" : "btnKatHazirEditoreYukle").click();
+        }, 800);
       }
 
       // ---- Evren Kataloğu seçicilerini doldur ----

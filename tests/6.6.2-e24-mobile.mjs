@@ -6,8 +6,8 @@ const data = JSON.parse(fs.readFileSync('veri.json', 'utf8'));
 const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const originalLayers = data.kanonEvrenleri?.e24?.katmanlar;
 
-assert.equal(pkg.version, '6.6.4', 'package version must be 6.6.4');
-assert.equal(data.surum, '6.6.4', 'published app data version must match package version');
+assert.equal(pkg.version, '6.6.5', 'package version must be 6.6.5');
+assert.equal(data.surum, '6.6.5', 'published app data version must match package version');
 assert.equal(Object.hasOwn(data, 'katmanlar'), false, 'the legacy global ice-layer catalog must be removed');
 assert.equal(data.kanonEvrenleri.e24.id, 'e24');
 assert.equal(data.kanonEvrenleri.e24.ad, 'E24');
