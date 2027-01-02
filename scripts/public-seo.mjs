@@ -215,7 +215,7 @@ function renderPublicCharacterList(characters) {
     return `<li><strong>${escapeHtml(ad)}</strong>${meta ? ` (${escapeHtml(meta)})` : ''}${ozet ? `: ${escapeHtml(ozet)}` : ''}</li>`;
   }).filter(Boolean);
   if (!items.length) return '';
-  return `<h2>Karakterler</h2><ul>${items.join('')}</ul>`;
+  return `<h2>Karakterler</h2><ul>${items.join('')}</ul><p><a href="/llms.txt">Açık karakter ve evren bilgileri (llms.txt)</a></p>`;
 }
 
 function publicRoute(item) {
@@ -374,6 +374,9 @@ export function renderSeoPage(indexHtml, item) {
   html = replaceMeta(html, 'name', 'twitter:description', meta.description);
   html = replaceMeta(html, 'name', 'twitter:image', socialImage);
   html = replaceCanonical(html, canonical);
+  if (meta.route === '/e24/' || meta.route === '/evren/e24/') {
+    html = html.replace('</head>', `  <link rel="alternate" type="text/markdown" href="${SEO_ORIGIN}/llms.txt">\n</head>`);
+  }
   const atolyeApp = item.tur === 'sayfa' && item.path === '/atolye/';
   const structured = item.tur === 'profil'
     ? { '@context': 'https://schema.org', '@type': 'ProfilePage', name: cleanText(item.gorunen_ad || item.kullanici_adi, 80), description: meta.description, url: canonical }
@@ -465,7 +468,7 @@ export function buildLlmsTxt(rootDir, sourceData) {
   return `${lines.join('\n').trimEnd()}\n`;
 }
 
-export function buildSitemap(items, staticPaths = ['/', '/e24/', '/fan/', '/oyunlar/', '/atolye/', '/okuma/', '/evren-kurma-rehberi/', '/evren/e24/', '/evren/ax24/', '/evren/e25/', '/evren/e99/'], lastmod = '') {
+export function buildSitemap(items, staticPaths = ['/', '/llms.txt', '/e24/', '/fan/', '/oyunlar/', '/atolye/', '/okuma/', '/evren-kurma-rehberi/', '/evren/e24/', '/evren/ax24/', '/evren/e25/', '/evren/e99/'], lastmod = '') {
   const routes = new Set(staticPaths.map((item) => item.startsWith('http') ? new URL(item).pathname : item).filter((route) => route && !route.startsWith('/u/')));
   for (const item of items || []) {
     const meta = seoMetadata(item);

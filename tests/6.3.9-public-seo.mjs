@@ -251,6 +251,21 @@ for (const secret of leakSecrets) {
     assert.ok(!content.includes(secret), `${label} gizli metin veya doğrulama değeri sızdırmamalı`);
   }
 }
+const distSitemap = read('dist/sitemap.xml');
+const rootSitemap = read('sitemap.xml');
+for (const sitemapText of [distSitemap, rootSitemap]) {
+  assert.match(sitemapText, /<loc>https:\/\/tentifor\.com\/llms\.txt<\/loc>/, 'sitemap llms.txt dosyasını içermeli');
+  assert.match(sitemapText, /<loc>https:\/\/tentifor\.com\/e24\/<\/loc>/, 'sitemap /e24/ rotasını içermeli');
+  assert.match(sitemapText, /<loc>https:\/\/tentifor\.com\/evren\/e24\/<\/loc>/, 'sitemap /evren/e24/ rotasını içermeli');
+}
+assert.match(e24DistHtml, /<link rel="canonical" href="https:\/\/tentifor\.com\/e24\/">/);
+assert.match(e24WorldHtml, /<link rel="canonical" href="https:\/\/tentifor\.com\/evren\/e24\/">/);
+assert.match(e24DistHtml, /<meta name="robots" content="index, follow">/);
+assert.match(e24WorldHtml, /<meta name="robots" content="index, follow">/);
+for (const e24Html of [e24DistHtml, e24WorldHtml]) {
+  assert.match(e24Html, /<link rel="alternate" type="text\/markdown" href="https:\/\/tentifor\.com\/llms\.txt">/, 'E24 sayfaları llms.txt alternatif bağlantısını taşımalı');
+  assert.match(e24Html, /<a href="\/llms\.txt">Açık karakter ve evren bilgileri \(llms\.txt\)<\/a>/, 'E24 sayfaları llms.txt bağlantısını görünür biçimde taşımalı');
+}
 assert.match(read('_headers'), /\/llms\.txt\s+Content-Type: text\/plain; charset=utf-8/);
 assert.match(read('robots.txt'), /Allow: \//);
 assert.doesNotMatch(read('robots.txt'), /llms\.txt/);
