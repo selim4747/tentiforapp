@@ -1066,3 +1066,5 @@ html:not(:has(.okuma-metin)) body #tf644ReadingToolbar.tf644-reading-toolbar {
   #tfOkumaDugme,#tfDockTetik{display:none!important}
   .tf644-reading-toolbar{position:static!important}
 }
+/* Akordeon sayfayla birlikte kayar; eski sekme satırının yapışkanlığını devralmaz. */
+#evrenSayfa .evs-sekmeler.akordeon{position:static!important}
