@@ -989,6 +989,10 @@ for (const oge of distDosyalarVeDizinler) {
     }
   }
 }
+// Canlı siteye geçen APK bu tek modülü buradan yükler; hiçbir sayfa ve önbellek listesi ona başvurmaz.
+fs.mkdirSync(path.join(distDir, 'js', 'uygulama'), { recursive: true });
+fs.copyFileSync(path.join(ROOT_DIR, 'js/uygulama/harita-tam-ekran.js'), path.join(distDir, 'js/uygulama/harita-tam-ekran.js'));
+
 const seoIndex = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 // Crawlers/social bots receive a static page snapshot. Database entries come only from the
 // privacy-filtered public RPC; local universe pages require an approved registry record and a
