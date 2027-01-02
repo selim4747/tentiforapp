@@ -1060,3 +1060,9 @@ html:not(:has(.okuma-metin)) body #tf644ReadingToolbar.tf644-reading-toolbar {
 .evs-akordeon-ic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 10px 10px}
 .evs-akordeon-ic .evs-sekme{width:100%;min-width:0;white-space:normal;border:1px solid var(--sig)!important}
 .evs-sekmeler.akordeon>.evs-sekme{display:block;width:100%;margin:0 0 8px;border:1px solid var(--deniz)!important}
+
+/* Telefonda yüzen ◐ ve ⚡ düğmeleri içeriği örtmesin: ikisi de menüden açılır. Okuma araçları akışta kalır. */
+@media (max-width:760px){
+  #tfOkumaDugme,#tfDockTetik{display:none!important}
+  .tf644-reading-toolbar{position:static!important}
+}
