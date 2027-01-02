@@ -1005,7 +1005,7 @@ const staticSeoPages = [
   { tur: 'sayfa', path: '/e24/', title: 'E24 — TentiFor', description: 'E24 (Tömye) arşivi: karakterler, gezegen haritası, zaman çizelgesi, roman ve okuma rotaları.' },
   { tur: 'sayfa', path: '/fan/', title: 'Fan evrenleri — TentiFor', description: 'Okuyucuların yazdığı fan hikâyeleri ve fan evrenleri. Oku, kendi hikâyeni yaz veya dosyanı aç.' },
   { tur: 'sayfa', path: '/oyunlar/', title: 'Oyunlar — TentiFor', description: 'Nöbet, Gırı Çevirmeni, Yazı Çözme ve günlük bulmaca dahil yedi oyun; yarışlar ve arşiv avı ücretsiz.' },
-  { tur: 'sayfa', path: '/atolye/', title: 'Atölye — TentiFor', description: 'Kendi evrenini kur: kişiler, harita, tarih, takvim ve belgeler. TentiFor Atölye ücretsizdir.' },
+  { tur: 'sayfa', path: '/atolye/', title: 'Evren Kurma Atölyesi — Ücretsiz Evren Kurma Sitesi | TentiFor', description: 'Karakter, harita, tarih, takvim ve kurallarını tek yerde tasarla. Ücretsiz Türkçe evren kurma aracı TentiFor Atölye.' },
   { tur: 'sayfa', path: '/yonetici/', title: 'Yönetici paneli — TentiFor', description: 'TentiFor yönetici paneli ve evren yönetim araçları.' },
   { tur: 'sayfa', path: '/okuma/', title: 'Okuma — TentiFor', description: 'Tömye ve Ax-24 evrenlerinden roman, olaylar, kısa hikâyeler ve okuma rotaları. Nereden başlayacağını seç.' },
   { tur: 'evren', slug: 'e24', baslik: 'E24', ozet: 'E24, evren seçilmeden gezinirken kullanılan varsayılan evrendir. Karakterler, harita ve okuma içerikleri bu evrene bağlıdır.' },
@@ -1087,6 +1087,19 @@ for (const route of [...staticSeoPages, ...publicSeoPages, ...appRoutes]) {
   const rootFlat = path.join(ROOT_DIR, `${rel}.html`);
   if (fs.existsSync(distFlat)) {
     fs.copyFileSync(distFlat, rootFlat);
+  }
+}
+// Bağımsız statik evren kurma rehberi: kök ve dist içine kopyalanır.
+const rehberKaynak = path.join(ROOT_DIR, 'evren-kurma-rehberi.html');
+if (fs.existsSync(rehberKaynak)) {
+  const rehberHtml = fs.readFileSync(rehberKaynak, 'utf8');
+  for (const target of [
+    path.join(distDir, 'evren-kurma-rehberi', 'index.html'),
+    path.join(distDir, 'evren-kurma-rehberi.html'),
+    path.join(ROOT_DIR, 'evren-kurma-rehberi', 'index.html')
+  ]) {
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, rehberHtml, 'utf8');
   }
 }
 // SEO ve uygulama sayfalarının sabit HTML'sinde gizli evren başlıkları kalmasın.

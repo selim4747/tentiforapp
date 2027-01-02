@@ -169,7 +169,16 @@ export function renderSeoBody(item) {
   if (!meta) throw new TypeError('SEO sayfası güvenli ve desteklenen bir public route değil.');
   let body = '';
   if (item.tur === 'sayfa') {
-    body = `<span class="tf639-seo-kind">TentiFor</span><h1>${escapeHtml(meta.title.replace(/\s*[|·].*$/, ''))}</h1><p>${escapeHtml(meta.description)}</p>`;
+    const features = '<h2>Neler yapabilirsin?</h2><ul><li>Karakter ve ilişki ağı kur: kişileri ve aralarındaki bağları tanımla.</li><li>Gezegen haritası çiz: yerleşimleri, sınırları ve coğrafyayı yerleştir.</li><li>Özel takvim oluştur: gün, hafta, ay ve yıl uzunluğunu belirle.</li><li>Zaman çizelgesi hazırla: olayları sıraya koy ve kronolojiyi koru.</li></ul>';
+    const links = '<nav aria-label="İlgili sayfalar"><h2>Daha fazla keşfet</h2><ul>' +
+      '<li><a href="/atolye/">Evren kurma atölyesi</a></li>' +
+      '<li><a href="/evren-kurma-rehberi/">Evren kurma rehberi</a></li>' +
+      '<li><a href="/fan/">Fan evrenleri</a></li>' +
+      '<li><a href="/okuma/">Okuma alanı</a></li>' +
+      '<li><a href="/oyunlar/">Oyunlar</a></li>' +
+      '<li><a href="/evren/e24/">E24 evreni</a></li>' +
+      '</ul></nav>';
+    body = `<span class="tf639-seo-kind">TentiFor</span><h1>${escapeHtml(meta.title.replace(/\s*[|·].*$/, ''))}</h1><p>${escapeHtml(meta.description)}</p>${features}${links}`;
   } else if (item.tur === 'profil') {
     const username = cleanText(item.kullanici_adi, 20).toLowerCase();
     const display = cleanText(item.gorunen_ad || username, 80);
@@ -235,9 +244,17 @@ export function renderSeoPage(indexHtml, item) {
   html = replaceMeta(html, 'name', 'twitter:description', meta.description);
   html = replaceMeta(html, 'name', 'twitter:image', socialImage);
   html = replaceCanonical(html, canonical);
+  const atolyeApp = item.tur === 'sayfa' && item.path === '/atolye/';
   const structured = item.tur === 'profil'
     ? { '@context': 'https://schema.org', '@type': 'ProfilePage', name: cleanText(item.gorunen_ad || item.kullanici_adi, 80), description: meta.description, url: canonical }
-    : { '@context': 'https://schema.org', '@type': item.tur === 'sayfa' ? 'WebPage' : item.tur === 'okuma' ? 'ItemList' : 'CreativeWork', name: cleanText(item.baslik || item.title || item.slug, 120), description: meta.description, url: canonical };
+    : atolyeApp
+      ? {
+        '@context': 'https://schema.org', '@type': 'WebApplication', name: 'TentiFor', url: canonical,
+        applicationCategory: 'DesignApplication', operatingSystem: 'Web, Android', inLanguage: 'tr',
+        description: meta.description,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'TRY' }
+      }
+      : { '@context': 'https://schema.org', '@type': item.tur === 'sayfa' ? 'WebPage' : item.tur === 'okuma' ? 'ItemList' : 'CreativeWork', name: cleanText(item.baslik || item.title || item.slug, 120), description: meta.description, url: canonical };
   const jsonLd = `<script type="application/ld+json">${JSON.stringify(structured).replace(/</g, '\\u003c')}</script>`;
   html = html.replace('</head>', `${jsonLd}\n</head>`);
   html = html.replace(/<main\b(?=[^>]*\bid=["']tepe["'])[^>]*>/i, (tag) => tag.replace(/\s+hidden\b/i, '').replace(/\s+data-seo-route-background\b/i, '').replace(/>$/, ' hidden data-seo-route-background>'));
@@ -264,7 +281,7 @@ export function renderSeoNotFound(indexHtml) {
   return html.replace(/<body\b[^>]*>[\s\S]*?<\/body>/i, fallback);
 }
 
-export function buildSitemap(items, staticPaths = ['/', '/e24/', '/fan/', '/oyunlar/', '/atolye/', '/okuma/', '/evren/e24/', '/evren/ax24/', '/evren/e25/', '/evren/e99/'], lastmod = '') {
+export function buildSitemap(items, staticPaths = ['/', '/e24/', '/fan/', '/oyunlar/', '/atolye/', '/okuma/', '/evren-kurma-rehberi/', '/evren/e24/', '/evren/ax24/', '/evren/e25/', '/evren/e99/'], lastmod = '') {
   const routes = new Set(staticPaths.map((item) => item.startsWith('http') ? new URL(item).pathname : item).filter((route) => route && !route.startsWith('/u/')));
   for (const item of items || []) {
     const meta = seoMetadata(item);

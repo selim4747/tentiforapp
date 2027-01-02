@@ -137,6 +137,7 @@ function rotaUygulamaYoluMu(href) {
     if (url.origin !== location.origin) return false;
     if (ROTA_STATIK_DOSYA.test(url.pathname)) return false;
     if (url.pathname === '/macera' || url.pathname.indexOf('/macera/') === 0) return false;
+    if (url.pathname === '/evren-kurma-rehberi' || url.pathname === '/evren-kurma-rehberi.html' || url.pathname.indexOf('/evren-kurma-rehberi/') === 0) return false;
     if (url.pathname.indexOf('/css/') === 0 || url.pathname.indexOf('/js/') === 0 || url.pathname.indexOf('/ikon/') === 0) return false;
     if (url.pathname.indexOf('/yazitipi/') === 0 || url.pathname.indexOf('/evrenler/') === 0) return false;
     if (url.pathname.indexOf('/uygulama/') === 0 || url.pathname.indexOf('/.well-known/') === 0) return false;
@@ -244,14 +245,14 @@ window.yoldanRota = yoldanRota;
 /* Public route metadata: keeps title/canonical/OG in sync after SPA navigation. */
 (function () {
   const map = {
-    arsiv: ['TentiFor — Kurgu Evrenleri Keşfet, Oku, Oyna ve Kur', 'Kurgu evrenlerini keşfet, oku, oyna veya kendi evrenini kur. Evren seçilmeden gezinirken varsayılan evren E24’tür.', true],
-    '': ['TentiFor — Kurgu Evrenleri Keşfet, Oku, Oyna ve Kur', 'Kurgu evrenlerini keşfet, oku, oyna veya kendi evrenini kur. Evren seçilmeden gezinirken varsayılan evren E24’tür.', true],
+    arsiv: ['TentiFor — Ücretsiz Türkçe Evren Kurma Sitesi ve Kurgu Platformu', 'Ücretsiz Türkçe evren kurma sitesi: karakter, harita, zaman çizelgesi ve takvim oluştur; kurgu evrenlerini keşfet, oku ve oyna.', true],
+    '': ['TentiFor — Ücretsiz Türkçe Evren Kurma Sitesi ve Kurgu Platformu', 'Ücretsiz Türkçe evren kurma sitesi: karakter, harita, zaman çizelgesi ve takvim oluştur; kurgu evrenlerini keşfet, oku ve oyna.', true],
     tomye: ['E24 — TentiFor', 'E24 varsayılan evren arşivi: karakterler, harita ve okuma içerikleri.', true],
     e24: ['E24 — TentiFor', 'E24 varsayılan evren arşivi: karakterler, harita ve okuma içerikleri.', true],
     harita: ['Harita — TentiFor', 'E24 ve Ax-24 gezegen haritaları', true],
     fan: ['Fan evrenleri — TentiFor', 'TentiFor fan evrenleri ve hikâyeleri', true],
     oyunlar: ['Oyunlar — TentiFor', 'TentiFor oyunları', true],
-    atolye: ['Atölye — TentiFor', 'TentiFor üretim atölyesi', true],
+    atolye: ['Evren Kurma Atölyesi — Ücretsiz Evren Kurma Sitesi | TentiFor', 'Karakter, harita, tarih, takvim ve kurallarını tek yerde tasarla. Ücretsiz Türkçe evren kurma aracı TentiFor Atölye.', true],
     okuma: ['Okuma — TentiFor', 'TentiFor okuma alanı', true],
     yonetici: ['Yönetici paneli — TentiFor', 'TentiFor yönetim paneli. Erişim için yönetici kodu gerekir.', false]
   };
