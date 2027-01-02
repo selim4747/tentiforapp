@@ -433,6 +433,13 @@
       #aniPaneli { display: block !important; border: none; padding: 0; margin: 0; }
       .sertifika { border: 2px double #9A742B !important; background: #fff !important; }
     }
+
+    /* Mobil "cilt" düzeni */
+    @media (max-width:760px){
+      .kart-bolumu,#yazarPaneli{border-radius:3px 20px 20px 3px!important;border:1px solid #B8D6EC!important;border-left:12px solid #0D3560!important;box-shadow:6px 6px 0 #DFEDF8!important}
+      #yazarSekmeleri{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;overflow:visible!important}
+      #yazarSekmeleri .sekme-btn{width:100%!important;margin:0!important;border:0!important;border-left:3px solid #1C5C96!important;border-radius:0!important;text-align:left!important;padding:12px 16px!important;font-family:"Bodoni Moda",serif!important;font-size:18px!important}
+    }
   </style>
 </head>
 <body>
@@ -1394,7 +1401,7 @@
 
   <div class="toast-yigin" id="toastYigin" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="../js/core/ortam.js?v=b356508d546e"></script>
+  <script src="../js/core/ortam.js?v=90e293eac1b4"></script>
   <script type="module">
     import { MaceraMotoru } from "./../js/macera/macera-motor.js";
     import { TursoDepo } from "./../js/macera/macera-depo.js";
