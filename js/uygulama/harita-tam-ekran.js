@@ -129,6 +129,7 @@ function tamEkranAc(kopru, secenekler = {}) {
     dokunus: new DokunusOturumu(),
     istemci: new Map(),
     hamNoktalar: [],
+    taslak: [],
     seciliYerId: secenekler.seciliYerId || null,
     baglantiKaynakId: null,
     suruklenen: null,
@@ -257,6 +258,20 @@ function tamEkranAc(kopru, secenekler = {}) {
   kisayol.textContent = "Windows: tekerlekle yakınlaştır, Boşluk + sürükle kaydır, Ctrl+Z geri al, Ctrl+Y yinele. APK: tek parmak çizer, iki parmak kaydırır ve yakınlaştırır.";
   yanPanel.appendChild(kisayol);
 
+  // Çizim "Onayla" denene kadar haritaya işlenmez.
+  const taslakCubuk = document.createElement("div");
+  taslakCubuk.hidden = true;
+  taslakCubuk.setAttribute("style", "position:absolute;left:0;right:0;bottom:12px;display:flex;gap:8px;justify-content:center;z-index:2");
+  const onaylaBtn = dugmeOlustur("✓ Onayla");
+  const parcaBtn = dugmeOlustur("Son parçayı sil");
+  const vazgecBtn = dugmeOlustur("Vazgeç");
+  onaylaBtn.style.background = "#1C5C96";
+  onaylaBtn.addEventListener("click", () => taslakKaydet());
+  parcaBtn.addEventListener("click", () => { durum.taslak.pop(); onizlemeCiz(); });
+  vazgecBtn.addEventListener("click", () => { durum.taslak = []; onizlemeCiz(); durumMesaji("Taslak silindi."); });
+  taslakCubuk.append(onaylaBtn, parcaBtn, vazgecBtn);
+  tuvalKutu.style.position = "relative";
+  tuvalKutu.appendChild(taslakCubuk);
   govde.appendChild(tuvalKutu);
   govde.appendChild(yanPanel);
   katman.appendChild(govde);
@@ -477,15 +492,17 @@ function tamEkranAc(kopru, secenekler = {}) {
   let onizlemeRaf = 0;
   const onizlemeCiz = () => {
     onizlemeKatman.replaceChildren();
-    if (!durum.hamNoktalar.length) return;
+    const tum = durum.taslak.flat().concat(durum.hamNoktalar);
+    taslakCubuk.hidden = !durum.taslak.length;
+    if (!tum.length) return;
     const olcek = durum.olcek;
     const karaMi = durum.mod === "poligon";
     const renk = durum.renkler[durum.mod] || "#3A7CA5";
     const kalin = durum.kalinlik * olcek;
-    if (durum.hamNoktalar.length >= 2) {
-      if (karaMi && durum.hamNoktalar.length >= 3) {
+    if (tum.length >= 2) {
+      if (karaMi && tum.length >= 3) {
         onizlemeKatman.appendChild(svgElemani("polygon", {
-          points: noktaMetni(durum.hamNoktalar),
+          points: noktaMetni(tum),
           fill: renk, "fill-opacity": 0.30,
           stroke: renk, "stroke-width": Math.max(1.5, kalin * 0.5),
           "stroke-dasharray": `${9 * olcek} ${6 * olcek}`,
@@ -493,7 +510,7 @@ function tamEkranAc(kopru, secenekler = {}) {
         }));
       } else {
         onizlemeKatman.appendChild(svgElemani("polyline", {
-          points: noktaMetni(durum.hamNoktalar),
+          points: noktaMetni(tum),
           fill: "none", stroke: renk, "stroke-width": kalin,
           "stroke-linecap": "round", "stroke-linejoin": "round",
           "stroke-dasharray": `${10 * olcek} ${6 * olcek}`
@@ -599,8 +616,19 @@ function tamEkranAc(kopru, secenekler = {}) {
   }
 
   function cizimiTamamla(ham) {
+    // Parmak kalkınca parça taslağa eklenir; sonraki dokunuş aynı çizimi sürdürür.
+    const parca = Array.isArray(ham) ? ham.slice() : [];
+    durum.hamNoktalar = [];
+    if (parca.length >= 3) durum.taslak.push(parca);
+    onizlemeCiz();
+    if (durum.taslak.length) durumMesaji("Devam etmek için çizmeyi sürdür, bitince Onayla.");
+  }
+
+  function taslakKaydet() {
+    const ham = durum.taslak.flat();
     const karaMi = durum.mod === "poligon";
     const sonuc = serbestCizimTamamla(ham, { karaMi });
+    if (sonuc) durum.taslak = [];
     durum.hamNoktalar = [];
     if (onizlemeRaf) { cancelAnimationFrame(onizlemeRaf); onizlemeRaf = 0; }
     onizlemeCiz();
@@ -623,6 +651,7 @@ function tamEkranAc(kopru, secenekler = {}) {
   }
 
   function modAyarla(kod) {
+    if (durum.taslak.length && kod !== durum.mod) { durum.taslak = []; durumMesaji("Onaylanmamış taslak silindi."); }
     durum.mod = kod;
     katman.dataset.mod = kod;
     durum.baglantiKaynakId = null;
@@ -652,6 +681,7 @@ function tamEkranAc(kopru, secenekler = {}) {
   }
 
   function geriAl() {
+    if (durum.taslak.length) { durum.taslak.pop(); onizlemeCiz(); return; }
     const anlik = durum.gecmis.geriAl();
     if (!anlik) return;
     anlikGoruntuyuUygula(harita, anlik);
@@ -989,6 +1019,7 @@ function tamEkranAc(kopru, secenekler = {}) {
   // ---- Kapatma ----
   function kapat(gecmistenDon = true) {
     if (durum.kapali) return;
+    if (durum.taslak.length && !window.confirm("Onaylanmamış çizim silinsin mi?")) return;
     durum.kapali = true;
     clearTimeout(durum.durumZaman);
     if (onizlemeRaf) { cancelAnimationFrame(onizlemeRaf); onizlemeRaf = 0; }
@@ -1063,7 +1094,21 @@ function evrenDugmesiEkle() {
   btn.setAttribute("data-evh-tam-ekran", "");
   btn.textContent = "⛶ Tam Ekran Çiz";
   cubuk.appendChild(btn);
+  // Uygulamada harita sekmesi açılınca doğrudan serbest çizim gelir (harita başına bir kez).
+  const anahtar = location.pathname + location.search;
+  const kopru = window.TentiforEvrenHaritaKopru;
+  if (!otomatikAcilan.has(anahtar) && kopru && kopru.haritaAl && kopru.haritaAl()) {
+    otomatikAcilan.add(anahtar);
+    tamEkranAc(kopru);
+  }
 }
+
+const otomatikAcilan = new Set();
+
+document.addEventListener("click", (ev) => {
+  const sekme = ev.target && ev.target.closest ? ev.target.closest("#yazarSekmeleri .sekme-btn") : null;
+  if (sekme && platformAl() !== "web" && /Harita/.test(sekme.textContent)) setTimeout(() => tamEkranAc(window.TentiforMaceraHaritaKopru), 50);
+});
 
 document.addEventListener("click", (ev) => {
   const btn = ev.target && ev.target.closest ? ev.target.closest("[data-evh-tam-ekran]") : null;

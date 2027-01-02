@@ -66,3 +66,13 @@
   document.addEventListener('DOMContentLoaded', genislet);
   if (document.readyState !== 'loading') genislet();
 }());
+
+/* Canlı siteye geçmiş APK için serbest çizim modülü. Web'de dosya sunucuda durur, tarayıcı onu hiç istemez. */
+(function () {
+  var betik = document.currentScript && document.currentScript.src;
+  if (!betik || !window.TentiforOrtam.isApk() || location.hostname.replace(/^www\./, '') !== 'tentifor.com') return;
+  var etiket = document.createElement('script');
+  etiket.type = 'module';
+  etiket.src = new URL('../uygulama/harita-tam-ekran.js' + new URL(betik).search, betik).href;
+  document.head.appendChild(etiket);
+}());
