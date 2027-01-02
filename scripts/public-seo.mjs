@@ -80,13 +80,142 @@ export function approvedCanonicalUniversePages(rootDir, sourceData) {
       tur: 'evren', slug: id,
       baslik: cleanText(world.ad || entry.ad || id.toUpperCase(), 120),
       ozet: cleanText(world.ozet || entry.ozet, 600),
-      yazar_adi: cleanText(world.yazar_kadi || entry.yazar_kadi || world.yazar || entry.yazar || 'TentiFor', 80)
+      yazar_adi: cleanText(world.yazar_kadi || entry.yazar_kadi || world.yazar || entry.yazar || 'TentiFor', 80),
+      publicCharacters: publicWorldCharacters(world.kisiler)
     };
     if (!seoMetadata(item)) continue;
     seen.add(id);
     pages.push(item);
   }
   return pages;
+}
+
+// Herkese açık karakter listesi için yalnızca temel alanlar okunur. `gizli`
+// blokları, doğrulama hashları, taslak ve test kayıtları hiçbir zaman statik
+// çıktıya taşınmaz.
+export function publicWorldCharacters(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const raw of list) {
+    if (!raw || typeof raw !== 'object' || raw.test === true || raw.gizli === true) continue;
+    const ad = cleanText(raw.ad, 80);
+    if (!ad) continue;
+    out.push({
+      ad,
+      unvan: cleanText(raw.unvan || raw.rol || '', 80),
+      grup: cleanText(raw.grup, 60),
+      ozet: short(raw.ozet || raw.aciklama || '', 220)
+    });
+  }
+  return out;
+}
+
+export function publicE24Characters(sourceData) {
+  const list = sourceData && Array.isArray(sourceData.karakterler) ? sourceData.karakterler : [];
+  const out = [];
+  for (const raw of list) {
+    if (!raw || typeof raw !== 'object' || raw.test === true || raw.gizli === true) continue;
+    // E26 grubuna ait kayıtlar E24 karakter listesine girmez.
+    if (cleanText(raw.grup, 60).toLocaleUpperCase('tr-TR') === 'E26') continue;
+    const ad = cleanText(raw.ad, 80);
+    if (!ad) continue;
+    // Yalnızca dört açık alan: ad, unvan, grup, ozet.
+    out.push({
+      ad,
+      unvan: cleanText(raw.unvan, 80),
+      grup: cleanText(raw.grup, 60),
+      ozet: short(raw.ozet, 220)
+    });
+  }
+  return out;
+}
+
+export function publicUniverseCharacters(rootDir, sourceData, slug) {
+  const id = safeWorldSlug(slug);
+  if (!id) return [];
+  if (id === 'e24') return publicE24Characters(sourceData);
+  let list = null;
+  const kanon = sourceData && sourceData.kanonEvrenleri && sourceData.kanonEvrenleri[id];
+  if (kanon && Array.isArray(kanon.kisiler)) list = kanon.kisiler;
+  if (!list && id === 'e99' && sourceData && sourceData.e99 && Array.isArray(sourceData.e99.kisiler)) list = sourceData.e99.kisiler;
+  if (!list && rootDir) {
+    try {
+      const worldRoot = path.resolve(rootDir, 'evrenler');
+      const file = path.resolve(worldRoot, `${id}.json`);
+      if (file.startsWith(`${worldRoot}${path.sep}`) && fs.existsSync(file)) {
+        const world = JSON.parse(fs.readFileSync(file, 'utf8'));
+        if (world && world.tur === 'evren' && Array.isArray(world.kisiler)) list = world.kisiler;
+      }
+    } catch { /* eksik ya da bozuk evren dosyası listeye eklenmez */ }
+  }
+  return publicWorldCharacters(list);
+}
+
+export function publicE24Sections(sourceData) {
+  const data = sourceData && typeof sourceData === 'object' ? sourceData : {};
+  const entries = Array.isArray(data.evren) ? data.evren : [];
+  const visible = (id) => entries.find((entry) => entry && entry.id === id && entry.gizli !== true);
+  const sections = [];
+  const basic = [];
+  const tomye = visible('tomye');
+  if (tomye) {
+    basic.push(`Gezegen: ${cleanText(tomye.baslik, 80)} — ${cleanText(tomye.ozet, 400)}`);
+    const sentences = cleanText(tomye.metin, 3000).split(/(?<=[.!?])\s+/).map((part) => part.trim()).filter(Boolean);
+    const geography = sentences.filter((part) => /kıta|şehir|ada/i.test(part)).slice(0, 3).join(' ');
+    if (geography) basic.push(`Kıtalar ve bölgeler: ${geography}`);
+  }
+  const calendarEntry = visible('takvim');
+  if (calendarEntry) basic.push(`Takvim: ${cleanText(calendarEntry.ozet, 400)}`);
+  const takvim = data.takvim;
+  if (takvim && typeof takvim === 'object') {
+    const aylar = Array.isArray(takvim.aylar) ? takvim.aylar.map((ay) => ay && ay.ad).filter(Boolean) : [];
+    basic.push(`Takvim özeti: Bir gün ${cleanText(takvim.gunSaat, 10)} saat, bir yıl ${cleanText(takvim.yilGun, 10)} gün, bir hafta ${cleanText(takvim.haftaGun, 10)} gün. ${aylar.length} ay: ${aylar.join(', ')}.`);
+  }
+  const e24Kanon = data.kanonEvrenleri && data.kanonEvrenleri.e24;
+  const yerler = e24Kanon && Array.isArray(e24Kanon.yerler) ? e24Kanon.yerler : [];
+  if (yerler.length) {
+    basic.push(`Harita: ${yerler.map((yer) => `${cleanText(yer.ad, 80)}${yer.tur ? ` (${cleanText(yer.tur, 40)})` : ''}${yer.not ? `: ${cleanText(yer.not, 200)}` : ''}`).join('; ')}`);
+  }
+  const kurallar = e24Kanon && Array.isArray(e24Kanon.kurallar) ? e24Kanon.kurallar : [];
+  for (const kural of kurallar) {
+    if (!kural || typeof kural !== 'object') continue;
+    const ad = cleanText(kural.ad, 80);
+    const aciklama = cleanText(kural.aciklama, 300);
+    if (ad && aciklama) basic.push(`${ad}: ${aciklama}`);
+  }
+  if (basic.length) sections.push({ baslik: 'E24 (Tömye) Temel Bilgileri', satirlar: basic });
+  const delilik = data.delilik;
+  if (delilik && typeof delilik === 'object' && delilik.metin) {
+    const intro = cleanText(delilik.metin, 3000).split(/\n{2,}/).map((part) => part.trim()).filter(Boolean).slice(0, 2).join(' ');
+    if (intro) sections.push({ baslik: 'Delilik Romanı', satirlar: [intro] });
+  }
+  return sections;
+}
+
+function renderPublicSections(sections) {
+  if (!Array.isArray(sections)) return '';
+  return sections.map((section) => {
+    if (!section || typeof section !== 'object') return '';
+    const baslik = cleanText(section.baslik, 120);
+    if (!baslik) return '';
+    const lines = Array.isArray(section.satirlar) ? section.satirlar : [];
+    const paragraphs = lines.map((line) => cleanText(line, 800)).filter(Boolean).map((line) => `<p>${escapeHtml(line)}</p>`).join('');
+    return paragraphs ? `<section><h2>${escapeHtml(baslik)}</h2>${paragraphs}</section>` : '';
+  }).join('');
+}
+
+function renderPublicCharacterList(characters) {
+  if (!Array.isArray(characters)) return '';
+  const items = characters.map((character) => {
+    if (!character || typeof character !== 'object') return '';
+    const ad = cleanText(character.ad, 80);
+    if (!ad) return '';
+    const meta = [cleanText(character.unvan, 80), cleanText(character.grup, 60)].filter(Boolean).join(' · ');
+    const ozet = short(character.ozet, 220);
+    return `<li><strong>${escapeHtml(ad)}</strong>${meta ? ` (${escapeHtml(meta)})` : ''}${ozet ? `: ${escapeHtml(ozet)}` : ''}</li>`;
+  }).filter(Boolean);
+  if (!items.length) return '';
+  return `<h2>Karakterler</h2><ul>${items.join('')}</ul>`;
 }
 
 function publicRoute(item) {
@@ -178,7 +307,7 @@ export function renderSeoBody(item) {
       '<li><a href="/oyunlar/">Oyunlar</a></li>' +
       '<li><a href="/evren/e24/">E24 evreni</a></li>' +
       '</ul></nav>';
-    body = `<span class="tf639-seo-kind">TentiFor</span><h1>${escapeHtml(meta.title.replace(/\s*[|·].*$/, ''))}</h1><p>${escapeHtml(meta.description)}</p>${features}${links}`;
+    body = `<span class="tf639-seo-kind">TentiFor</span><h1>${escapeHtml(meta.title.replace(/\s*[|·].*$/, ''))}</h1><p>${escapeHtml(meta.description)}</p>${renderPublicSections(item.publicSections)}${renderPublicCharacterList(item.publicCharacters)}${features}${links}`;
   } else if (item.tur === 'profil') {
     const username = cleanText(item.kullanici_adi, 20).toLowerCase();
     const display = cleanText(item.gorunen_ad || username, 80);
@@ -192,7 +321,8 @@ export function renderSeoBody(item) {
     const author = cleanText(item.yazar_adi || item.yazar || '', 80);
     body = `<span class="tf639-seo-kind">Yayınlanmış evren</span><h1>${escapeHtml(cleanText(item.baslik || item.slug, 120))}</h1>` +
       (author ? `<p class="tf639-seo-author">Yazar: ${escapeHtml(author)}</p>` : '') +
-      (item.ozet ? `<p>${escapeHtml(cleanText(item.ozet, 600))}</p>` : '<p>TentiFor’te yayınlanmış bir evren.</p>');
+      (item.ozet ? `<p>${escapeHtml(cleanText(item.ozet, 600))}</p>` : '<p>TentiFor’te yayınlanmış bir evren.</p>') +
+      renderPublicSections(item.publicSections) + renderPublicCharacterList(item.publicCharacters);
   } else {
     const author = cleanText(item.yazar_adi || item.yazar || 'TentiFor', 80);
     const steps = Array.isArray(item.adimlar) ? item.adimlar.slice(0, 100) : [];
@@ -279,6 +409,60 @@ export function renderSeoNotFound(indexHtml) {
   html = replaceMeta(html, 'property', 'og:description', 'Bu içerik yayında olmayabilir veya adresi değişmiş olabilir.');
   const fallback = '<body data-seo-not-found><article class="tf639-seo-fallback"><span class="tf639-seo-kind">TentiFor</span><h1>Sayfa bulunamadı</h1><p>Bu içerik yayında olmayabilir veya adresi değişmiş olabilir.</p><p><a href="/">TentiFor ana sayfasına dön</a></p></article></body>';
   return html.replace(/<body\b[^>]*>[\s\S]*?<\/body>/i, fallback);
+}
+
+export function buildLlmsTxt(rootDir, sourceData) {
+  const data = sourceData && typeof sourceData === 'object' ? sourceData : {};
+  const lines = [];
+  const add = (line = '') => lines.push(line);
+  add('# TentiFor');
+  add();
+  add('TentiFor, ücretsiz Türkçe bir evren kurma sitesi ve kurgu evren platformudur. Karakter, gezegen haritası, özel takvim ve zaman çizelgesi kur; Tömye (E24) ve diğer kanon evrenleri keşfet, oku ve oyna.');
+  add();
+  add('## Ana Sayfalar');
+  const mainPages = [
+    ['/', 'TentiFor ana sayfası: ücretsiz Türkçe evren kurma sitesi ve kurgu evren platformu.'],
+    ['/atolye/', 'Evren kurma atölyesi: karakter, harita, takvim, tarih ve kuralları tek yerde tasarla.'],
+    ['/evren-kurma-rehberi/', 'Ücretsiz Türkçe evren kurma rehberi: adım adım evren tasarlama.'],
+    ['/e24/', 'E24 (Tömye) arşivi: gezegen, takvim, karakterler, harita ve roman.'],
+    ['/fan/', 'Fan evrenleri ve okuyucuların yazdığı hikâyeler.'],
+    ['/okuma/', 'Okuma alanı: roman, olaylar, kısa hikâyeler ve okuma rotaları.'],
+    ['/oyunlar/', 'Ücretsiz oyunlar, yarışlar ve günlük bulmacalar.']
+  ];
+  for (const [route, description] of mainPages) add(`- ${SEO_ORIGIN}${route} — ${description}`);
+  add();
+  add('## Kanon Evrenler');
+  const kanon = data.kanonEvrenleri && typeof data.kanonEvrenleri === 'object' ? data.kanonEvrenleri : {};
+  const kanonEntries = [];
+  const pushWorld = (ad, route, ozet) => {
+    if (!ad || !route) return;
+    kanonEntries.push(`- **${cleanText(ad, 80)}** (${SEO_ORIGIN}${route}): ${short(ozet || '', 300)}`);
+  };
+  pushWorld('E24 (Tömye)', '/e24/', kanon.e24 && kanon.e24.ozet);
+  pushWorld(kanon.ax24 && kanon.ax24.ad || 'Ax-24', '/evren/ax24/', kanon.ax24 && kanon.ax24.ozet);
+  pushWorld(kanon.e25 && kanon.e25.ad || 'E25', '/evren/e25/', kanon.e25 && kanon.e25.ozet);
+  pushWorld(data.e99 && data.e99.ad || 'E99', '/evren/e99/', data.e99 && data.e99.ozet);
+  for (const page of approvedCanonicalUniversePages(rootDir, data)) {
+    if (['e24', 'ax24', 'e25', 'e99'].includes(page.slug)) continue;
+    pushWorld(page.baslik, `/evren/${page.slug}/`, page.ozet);
+  }
+  for (const entry of kanonEntries) add(entry);
+  add();
+  add('## E24 (Tömye) Temel Bilgileri');
+  for (const section of publicE24Sections(data)) {
+    if (section.baslik !== 'E24 (Tömye) Temel Bilgileri') add(`### ${section.baslik}`);
+    for (const line of section.satirlar) add(`- ${line}`);
+    add();
+  }
+  add('## E24 Açık Karakter Listesi');
+  for (const character of publicE24Characters(data)) {
+    const meta = [character.unvan, character.grup].filter(Boolean).join(' · ');
+    add(`- **${character.ad}**${meta ? ` (${meta})` : ''}${character.ozet ? `: ${character.ozet}` : ''}`);
+  }
+  add();
+  add('## Not');
+  add('Bu dosya yalnızca herkese açık temel alanları içerir. Spoiler içeren kilitli katmanlar (buz blokları, gizli kimlikler ve doğrulama verileri) statik metinlere eklenmez; yalnızca site içi okuma ve keşif sürecinde açılır.');
+  return `${lines.join('\n').trimEnd()}\n`;
 }
 
 export function buildSitemap(items, staticPaths = ['/', '/e24/', '/fan/', '/oyunlar/', '/atolye/', '/okuma/', '/evren-kurma-rehberi/', '/evren/e24/', '/evren/ax24/', '/evren/e25/', '/evren/e99/'], lastmod = '') {

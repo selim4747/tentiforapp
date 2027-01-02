@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { approvedCanonicalUniversePages, fetchPublicSeoPages, renderSeoNotFound, renderStandaloneAdminPage, seoMetadata, writeSeoRoutes } from './public-seo.mjs';
+import { approvedCanonicalUniversePages, buildLlmsTxt, fetchPublicSeoPages, publicE24Characters, publicE24Sections, publicUniverseCharacters, renderSeoNotFound, renderStandaloneAdminPage, seoMetadata, writeSeoRoutes } from './public-seo.mjs';
 import { syncTerminalRoutes } from './sync-terminal-routes.mjs';
 import { copyPublicAsset, isHiddenUniverseAssetPath, stripHiddenUniverseSections } from './visibility.mjs';
 
@@ -932,6 +932,7 @@ const distDosyalarVeDizinler = [
   'favicon.ico',
   'sw.js',
   'robots.txt',
+  'llms.txt',
   'sitemap.xml',
   'paylasim.png',
   'google-dogrulama.txt',
@@ -1001,17 +1002,19 @@ const seoIndex = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 // unsupported #/ev/site/e126 route. Exclude only these broken URLs until their routes are fixed.
 const excludedUnopenableWorldSlugs = new Set(['deneme']);
 const seoRouteAllowed = (item) => !(item && item.tur === 'evren' && excludedUnopenableWorldSlugs.has(String(item.slug || '').toLowerCase()));
+const e24PublicSections = publicE24Sections(veri);
+const e24PublicCharacters = publicE24Characters(veri);
 const staticSeoPages = [
-  { tur: 'sayfa', path: '/e24/', title: 'E24 — TentiFor', description: 'E24 (Tömye) arşivi: karakterler, gezegen haritası, zaman çizelgesi, roman ve okuma rotaları.' },
+  { tur: 'sayfa', path: '/e24/', title: 'E24 — TentiFor', description: 'E24 (Tömye) arşivi: karakterler, gezegen haritası, zaman çizelgesi, roman ve okuma rotaları.', publicSections: e24PublicSections, publicCharacters: e24PublicCharacters },
   { tur: 'sayfa', path: '/fan/', title: 'Fan evrenleri — TentiFor', description: 'Okuyucuların yazdığı fan hikâyeleri ve fan evrenleri. Oku, kendi hikâyeni yaz veya dosyanı aç.' },
   { tur: 'sayfa', path: '/oyunlar/', title: 'Oyunlar — TentiFor', description: 'Nöbet, Gırı Çevirmeni, Yazı Çözme ve günlük bulmaca dahil yedi oyun; yarışlar ve arşiv avı ücretsiz.' },
   { tur: 'sayfa', path: '/atolye/', title: 'Evren Kurma Atölyesi — Ücretsiz Evren Kurma Sitesi | TentiFor', description: 'Karakter, harita, tarih, takvim ve kurallarını tek yerde tasarla. Ücretsiz Türkçe evren kurma aracı TentiFor Atölye.' },
   { tur: 'sayfa', path: '/yonetici/', title: 'Yönetici paneli — TentiFor', description: 'TentiFor yönetici paneli ve evren yönetim araçları.' },
   { tur: 'sayfa', path: '/okuma/', title: 'Okuma — TentiFor', description: 'Tömye ve Ax-24 evrenlerinden roman, olaylar, kısa hikâyeler ve okuma rotaları. Nereden başlayacağını seç.' },
-  { tur: 'evren', slug: 'e24', baslik: 'E24', ozet: 'E24, evren seçilmeden gezinirken kullanılan varsayılan evrendir. Karakterler, harita ve okuma içerikleri bu evrene bağlıdır.' },
-  { tur: 'evren', slug: 'ax24', baslik: veri.kanonEvrenleri?.ax24?.ad || 'Ax-24', ozet: typeof veri.kanonEvrenleri?.ax24?.ozet === 'string' ? veri.kanonEvrenleri.ax24.ozet : '' },
-  { tur: 'evren', slug: 'e25', baslik: veri.kanonEvrenleri?.e25?.ad || 'E25', ozet: typeof veri.kanonEvrenleri?.e25?.ozet === 'string' ? veri.kanonEvrenleri.e25.ozet : '' },
-  { tur: 'evren', slug: 'e99', baslik: veri.e99?.ad || 'E99', ozet: typeof veri.e99?.ozet === 'string' ? veri.e99.ozet : '' },
+  { tur: 'evren', slug: 'e24', baslik: 'E24', ozet: 'E24, evren seçilmeden gezinirken kullanılan varsayılan evrendir. Karakterler, harita ve okuma içerikleri bu evrene bağlıdır.', publicSections: e24PublicSections, publicCharacters: e24PublicCharacters },
+  { tur: 'evren', slug: 'ax24', baslik: veri.kanonEvrenleri?.ax24?.ad || 'Ax-24', ozet: typeof veri.kanonEvrenleri?.ax24?.ozet === 'string' ? veri.kanonEvrenleri.ax24.ozet : '', publicCharacters: publicUniverseCharacters(ROOT_DIR, veri, 'ax24') },
+  { tur: 'evren', slug: 'e25', baslik: veri.kanonEvrenleri?.e25?.ad || 'E25', ozet: typeof veri.kanonEvrenleri?.e25?.ozet === 'string' ? veri.kanonEvrenleri.e25.ozet : '', publicCharacters: publicUniverseCharacters(ROOT_DIR, veri, 'e25') },
+  { tur: 'evren', slug: 'e99', baslik: veri.e99?.ad || 'E99', ozet: typeof veri.e99?.ozet === 'string' ? veri.e99.ozet : '', publicCharacters: publicUniverseCharacters(ROOT_DIR, veri, 'e99') },
   ...approvedCanonicalUniversePages(ROOT_DIR, veri)
 ].filter(seoRouteAllowed);
 const appRoutes = [
@@ -1101,6 +1104,11 @@ if (fs.existsSync(rehberKaynak)) {
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, rehberHtml, 'utf8');
   }
+}
+// Otomatik llms.txt: yalnızca herkese açık alanlardan, spoiler katmanları hariç üretilir.
+const llmsIcerik = buildLlmsTxt(ROOT_DIR, veri);
+for (const target of [path.join(ROOT_DIR, 'llms.txt'), path.join(distDir, 'llms.txt')]) {
+  fs.writeFileSync(target, llmsIcerik, 'utf8');
 }
 // SEO ve uygulama sayfalarının sabit HTML'sinde gizli evren başlıkları kalmasın.
 for (const root of [ROOT_DIR, distDir, wwwDir]) {

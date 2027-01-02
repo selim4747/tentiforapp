@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { approvedCanonicalUniversePages, buildSitemap, fetchPublicSeoPages, renderNoindexAppRoute, renderSeoNotFound, renderSeoPage, renderStandaloneAdminPage, seoMetadata, writeSeoRoutes } from '../scripts/public-seo.mjs';
+import { approvedCanonicalUniversePages, buildLlmsTxt, buildSitemap, escapeHtml, fetchPublicSeoPages, publicE24Characters, renderNoindexAppRoute, renderSeoNotFound, renderSeoPage, renderStandaloneAdminPage, seoMetadata, writeSeoRoutes } from '../scripts/public-seo.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -199,5 +199,60 @@ assert.equal(emptyPages.length, 0);
 assert.equal(requested.length, 3);
 assert.deepEqual(requested.map((item) => item.body.p_tur), ['profil', 'evren', 'okuma']);
 assert.ok(requested.every((item) => item.method === 'POST' && item.body.p_limit === 100 && item.body.p_offset === 0));
+
+const e24Sample = publicE24Characters({ karakterler: [
+  { ad: 'Açık Kişi', unvan: 'Unvan', grup: 'Grup', ozet: 'Özet', gizli: [{ metin: 'GİZLİ SIZINTI', dogrulama: 'ölümcül-hash' }] },
+  { ad: '', unvan: 'Boş', grup: 'Grup', ozet: 'Özet' }
+] });
+assert.equal(e24Sample.length, 1, 'boş adlı ve gizli kayıtlar açık listeye girmez');
+assert.deepEqual(Object.keys(e24Sample[0]).sort(), ['ad', 'grup', 'ozet', 'unvan'], 'E24 listesi yalnızca dört açık alanı taşır');
+const hostileE24 = renderSeoPage(shell, { tur: 'sayfa', path: '/e24/', title: 'E24', description: 'E24', publicCharacters: [{ ad: '<script>x</script>', unvan: '<b>U</b>', grup: 'G', ozet: '<img src=x onerror=1>' }] });
+assert.match(hostileE24, /&lt;script&gt;x&lt;\/script&gt;/);
+assert.doesNotMatch(hostileE24, /<script>x<\/script>|<img src=x onerror=1>/);
+
+const veriJson = JSON.parse(read('veri.json'));
+const openE24Names = publicE24Characters(veriJson).map((character) => character.ad);
+assert.ok(openE24Names.length >= 40, 'E24 açık karakter listesi veri.json karakterlerinden türetilmeli');
+const llmsPath = path.join(root, 'dist', 'llms.txt');
+assert.ok(fs.existsSync(llmsPath), 'dist/llms.txt paketleme ile üretilmiş olmalı');
+const llmsText = fs.readFileSync(llmsPath, 'utf8');
+for (const heading of ['# TentiFor', '## Ana Sayfalar', '## Kanon Evrenler', '## E24 (Tömye) Temel Bilgileri', '## E24 Açık Karakter Listesi']) {
+  assert.ok(llmsText.includes(heading), `llms.txt bölümü eksik: ${heading}`);
+}
+assert.equal(llmsText, buildLlmsTxt(root, veriJson), 'kök ve dist llms.txt aynı içerikle üretilmeli');
+const e24DistHtml = read('dist/e24/index.html');
+const e24WorldHtml = read('dist/evren/e24/index.html');
+for (const name of openE24Names) {
+  assert.ok(llmsText.includes(`**${name}**`), `llms.txt açık karakteri içermeli: ${name}`);
+  assert.ok(e24DistHtml.includes(escapeHtml(name)), `dist/e24 açık karakteri içermeli: ${name}`);
+  assert.ok(e24WorldHtml.includes(escapeHtml(name)), `dist/evren/e24 açık karakteri içermeli: ${name}`);
+}
+assert.match(e24DistHtml, /<h2>E24 \(Tömye\) Temel Bilgileri<\/h2>/);
+assert.match(e24DistHtml, /Neot ve Votu/);
+assert.match(e24DistHtml, /<h2>Delilik Romanı<\/h2>/);
+assert.match(e24WorldHtml, /<h2>Karakterler<\/h2>/);
+const e126DistHtml = read('dist/evren/e126/index.html');
+assert.match(e126DistHtml, /<h2>Karakterler<\/h2>/);
+assert.match(e126DistHtml, /<strong>Euno<\/strong>/);
+const leakSecrets = [];
+for (const character of veriJson.karakterler || []) {
+  for (const block of Array.isArray(character.gizli) ? character.gizli : []) {
+    if (!block || typeof block !== 'object') continue;
+    if (typeof block.dogrulama === 'string' && block.dogrulama) leakSecrets.push(block.dogrulama);
+    if (typeof block.metin === 'string' && block.metin.trim().length >= 40) leakSecrets.push(block.metin.trim().slice(0, 40));
+  }
+}
+for (const entry of veriJson.evren || []) {
+  if (entry && entry.gizli === true && typeof entry.metin === 'string' && entry.metin.trim().length >= 40) leakSecrets.push(entry.metin.trim().slice(0, 40));
+}
+assert.ok(leakSecrets.length > 0, 'gizli/spoiler test verisi bulunmalı');
+for (const secret of leakSecrets) {
+  for (const [label, content] of [['dist/llms.txt', llmsText], ['dist/e24/index.html', e24DistHtml], ['dist/evren/e24/index.html', e24WorldHtml]]) {
+    assert.ok(!content.includes(secret), `${label} gizli metin veya doğrulama değeri sızdırmamalı`);
+  }
+}
+assert.match(read('_headers'), /\/llms\.txt\s+Content-Type: text\/plain; charset=utf-8/);
+assert.match(read('robots.txt'), /Allow: \//);
+assert.doesNotMatch(read('robots.txt'), /llms\.txt/);
 
 console.log('6.3.9 public SEO: PASS (privacy-gated RPCs, canonical mirror, XSS-safe static pages, whitelisted sitemap, noindex 404, route metadata and safe public-card inputs)');

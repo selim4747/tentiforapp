@@ -1,0 +1,81 @@
+# TentiFor
+
+TentiFor, ücretsiz Türkçe bir evren kurma sitesi ve kurgu evren platformudur. Karakter, gezegen haritası, özel takvim ve zaman çizelgesi kur; Tömye (E24) ve diğer kanon evrenleri keşfet, oku ve oyna.
+
+## Ana Sayfalar
+- https://tentifor.com/ — TentiFor ana sayfası: ücretsiz Türkçe evren kurma sitesi ve kurgu evren platformu.
+- https://tentifor.com/atolye/ — Evren kurma atölyesi: karakter, harita, takvim, tarih ve kuralları tek yerde tasarla.
+- https://tentifor.com/evren-kurma-rehberi/ — Ücretsiz Türkçe evren kurma rehberi: adım adım evren tasarlama.
+- https://tentifor.com/e24/ — E24 (Tömye) arşivi: gezegen, takvim, karakterler, harita ve roman.
+- https://tentifor.com/fan/ — Fan evrenleri ve okuyucuların yazdığı hikâyeler.
+- https://tentifor.com/okuma/ — Okuma alanı: roman, olaylar, kısa hikâyeler ve okuma rotaları.
+- https://tentifor.com/oyunlar/ — Ücretsiz oyunlar, yarışlar ve günlük bulmacalar.
+
+## Kanon Evrenler
+- **E24 (Tömye)** (https://tentifor.com/e24/): E24, evren seçilmeden gezinirken kullanılan varsayılan evrendir. Karakterler, harita ve okuma içerikleri bu evrene bağlıdır.
+- **Ax-24** (https://tentifor.com/evren/ax24/): Gücünü bırakan birinin sıradan bir hayat kurmaya çalıştığı, Tömye ile aynı sistemde dönen gezegen.
+- **E25** (https://tentifor.com/evren/e25/): Evrengezerlerin evreni: Beyaz Taşlar, evrenler arası geçiş ve Evrengezer halkı. Melezlerin (Sabıka soyu) bilgileri burada ve Tömye'de ortaktır; anıları ve hikâyeleri E24 arşivinde kalır.
+- **E99** (https://tentifor.com/evren/e99/): Bomboş bir evren. Kuralını, kişisini, yerini, tarihini, haritasını isteyen yazar. Yazdıkların önce yalnızca senin cihazında durur; gönderdiğinde yönetici okur, onaylayıp yayınlarsa herkes görür.
+- **E126** (https://tentifor.com/evren/e126/): Fantastik · Bazı kişilerin bedenlerinin iki evren arasinda gezmesi
+
+## E24 (Tömye) Temel Bilgileri
+- Gezegen: Tömye — Dünya'ya çok benzeyen, bütün okyanusları donmuş bir gezegen.
+- Kıtalar ve bölgeler: Deniz taşımacılığı diye bir şey yoktur; şehirler arası ulaşım buz üzerinden yapılır. Tömye'de iki kıta vardır: Neot ve Votu. Votu ise meteor kraterini barındıran kıtadır.
+- Takvim: Bir gün 25 saat, bir yıl 310 gün ve 11 ay, bir hafta 6 gün.
+- Takvim özeti: Bir gün 25 saat, bir yıl 310 gün, bir hafta 6 gün. 11 ay: Leg, Sop, Mut, Gerdec, Talım, Geso, Giji, Sitriy, Lipez, Açak, Dezeh.
+- Harita: Tömye (Gezegen): E24 içinde yer alan aysız gezegen; haritası ve takvimi Tömye arşivinde tutulur.
+- E24 arşivi: Tömye’nin anlatıları, haritası ve arşiv kayıtları E24 içinde yer alır.
+- Buz katmanları: Yedi buz katmanı E24 arşivine aittir; mevcut kilit ve doğrulama anahtarları değişmez.
+
+### Delilik Romanı
+- Gündüz kitap satarsın. Gece rafların arasında bir şeyler olur. Delilik önce bir romandır: Tömye Kütüphanesi'nin yedinci görevlisinin hikâyesi. Psikolojik bir çöküş anlatısıdır; doğaüstü öğe yoktur. Dört bölümü vardır ve yapının kendisi hastalığı taklit eder — diyalogla başlar (dış dünya vardır), anlatımla biter (dış dünya kalmaz). Okur, izolasyonu biçim üzerinden yaşar.
+
+## E24 Açık Karakter Listesi
+- **Tarı** (7. Görevli · Kütüphane): Adı "deli" demektir. Romanda bu ismi hiç duymazsınız.
+- **Necale** (8. Görevli · Kütüphane): Adı "macera" demektir. Delilik oyununun oynanan karakteri.
+- **Afor** (9. Görevli · Kütüphane): Adı "love" demektir. Kütüphaneyi işleten bugünkü görevli; mülk sahibi Necale.
+- **Gize** (6. Görevli · Kütüphane): Adı "kısa" demektir. 8 yıl 3 ay 9 gün çalıştı, sonra sıkıldı.
+- **Feil Luyot** (Kurucu · Luyot): Kurucu. Kütüphanenin başında klon bedenleriyle 624 yıl kaldı; her yeni bedeni kendi oğlu diye tanıttı.
+- **Saek Luyot** (Kırmızı · Luyot): Feil'in kardeşi. Kiralık katillerle çalışır ve kardeşinin ne olduğunu bilmez.
+- **Kaelan Luyot** (Siyah · Luyot): Anne babasını arayan kırık bir çocuk. Deneyleri özlemden doğdu.
+- **Pileg** (Renksiz · Luyot): Sabıka üçlüsünün dördüncü kuzeni. Renksizdir ve artık Evrengezer değildir.
+- **Gri** (Ara Renk · Dışarısı): Bir taş taşıyor. Taş ölü ruhları bağlıyor. Kimseyi zorlamaz; fısıldar.
+- **Yejen** (Kaçan · Dışarısı): Adı "yaşam" kelimesinin ses çevirisidir. Soykırımdan son anda kaçtı.
+- **L25** (Süper klon · Starsaver · Dışarısı): L projesinin yirmi beşinci ve son ürünü.
+- **Grum Tuzdo ("Dost")** (L Projesi'nin Kurucusu · Dışarısı): "Her şeyin bilinmesi gerek" cümlesiyle L projesini başlatan filozof.
+- **Kyldo Zarın** (Oyunbozan · Dışarısı): "Garanti ölüm, yüksek para." Sinir küpü ama mutlak disiplinli.
+- **İzdag** (Anne · Blero): Tarı'nın annesi.
+- **Tamıs** (Baba · Deniz işçisi · Blero): Donmuş denizde çalışıyor.
+- **Faralt** (Meslektaş · Blero): Tamıs'ın kıdemli denizci iş arkadaşı.
+- **Huj** (L25'in eşi · Dışarısı): Adı "hoş" kelimesinin ses karşılığıdır.
+- **Zal** (Oğul · Dışarısı): L25 ve Huj'un oğlu.
+- **Danpar** (Müdavim · Blero): Şımarık bir burjuva; sürekli insan olmaya çalışıyor.
+- **Egir** (Müşteri · Blero): Analitik, kitapsever. Romandaki sosyal köprü.
+- **Nıraz** (Müdavim · Blero): Kütüphaneye ara sıra uğrayan biri. Soruları nettir. Kendini anlatmaz.
+- **Zafkı Eşci** (Karşılıksız · Blero): Gastronomi okudu. Tarı'nın karşılıksız aşkı.
+- **Rolde** (Tür · En eski · Türler): Saklan, bekle, hayatta kal. Ve sonunda kazan.
+- **Gırı** (Tür · İlk düşünen · Türler): Adı "ilk" demektir. Galaksiyi gezdi, sonra ormana düştü.
+- **Kyldo** (Tür · Tasarlanmış · Türler): Doğal bir tür değil, tasarlanmış bir köle ırkı. Ve galip gelen taraf.
+- **Star Saver** (L25’in gizli kimliği · Dışarısı): L25’in gerçek kimliği.
+- **Yaşam** (Luyot · Beyaz · Luyot): Feil’in diğer kimliği.
+- **Kütüphaneci** (Feil Luyot · Kütüphaneci kimliği · Luyot): Feil’in kütüphaneci kimliği.
+- **Bilim insanı** (Feil Luyot · Bilim insanı kimliği · Luyot): L25 ile birlikte çalışır.
+- **Rıpep** (En Yaşlı 25. Evrengezer · Dışarısı): Büyük Konsey’in 25. üyesi. Kötü niyetli değil; yalnızca aynı Tanrı’nın evrenlerinden sıkılmış bir maceraperest.
+- **Tusard Ma** (Zaman Çizgisi Arayıcısı · Dışarısı): Her şeyin sonunu ve tüm potansiyelleri önce bir formülle, sonra Beyaz Taşla arayan gezgin.
+- **Kaptan Gulgek** (5. Görevli · Eski Kaptan · Kütüphane): Yalnızca bir kez üretilen T59 Model geminin kaptanı. Buzun altında 42 dakika kaldıktan sonra denizden çekildi.
+- **Ate** (2. Düzey Öğrencisi · Blero): Afor’un küçük kız kardeşi. Kitap almak için ablasının bursundan pay ister ama alamaz.
+- **Külaf** (1. Resmî Görevli · Kütüphane): Kurucu Feil’in 624 yıllık döneminin ardından Tömye Kütüphanesi’nin ilk resmî görevlisi. 95 yıl görev yaptı.
+- **Galın Eşci** (Zafkı’nın Amcası · Blero): Zafkı Eşci’nin amcası. Gemi aşçısı olmasına anlam veremese de onunla gurur duyar.
+- **Farı** (Denizci · Blero): Tamıs ve Faralt ile aynı mahallede oturan denizci arkadaşları.
+- **Ebrad** (Denizci · Blero): Tamıs, Faralt ve Farı’nın aynı mahalledeki denizci arkadaşı.
+- **Saek’in Belalısı** (Katil · Eski Denizci · Dışarısı): Yıllar önce kış seferinde Faralt’a âşık olup onu kaçırmaya çalışan kadın; sonradan katile dönüşüp Saek Luyot’un belalısı oldu.
+- **Geceg Luyot** (Büyükbaba · Eski Evrengezer · Luyot): Sabıka üçlüsünün büyükbabası. Farklı bir hayat için E25’ten ayrıldı, sırrını sakladı ve taşı tükenince eceliyle öldü.
+- **Afrı Luyot (Bura)** (Babaanne · Luyot): Geceg Luyot’un eşi. Kocasının Evrengezer olduğunu hiç bilmedi.
+- **Yulkom Luyot** (Baba · Evrengezer · Luyot): Feil ve Saek’in babası. Taşı zayıflayıp tükendiği için gerçekten öldü.
+- **Nudhal Luyot (Sarı)** (Anne · Luyot): Feil ve Saek’in annesi. Sıradan bir Kyldo’ydu ve Kaelan’ın deneylerinden altı yıl önce öldü.
+- **Ültö Luyot (Sanu)** (Kaelan’ın Annesi · Luyot): Kaelan’ın annesi. Eşi Pıda Luyot ile birlikte bir kazada öldü.
+- **Pıda Luyot** (Kaelan’ın Babası · Luyot): Kaelan’ın babası, Yulkom Luyot’un kardeşi. Eşi Ültö ile bir kazada öldü.
+- **Igme Eldig** (Pileg’in Eşi · Luyot): Dördüncü kuzen Pileg’in eşi. Ax-24’te sıradan ve ölümlü bir hayat sürerler.
+
+## Not
+Bu dosya yalnızca herkese açık temel alanları içerir. Spoiler içeren kilitli katmanlar (buz blokları, gizli kimlikler ve doğrulama verileri) statik metinlere eklenmez; yalnızca site içi okuma ve keşif sürecinde açılır.
