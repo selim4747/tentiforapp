@@ -190,3 +190,43 @@
   document.addEventListener('DOMContentLoaded', boot); document.addEventListener('tf-veri-hazir', refresh); document.addEventListener('tf-hesap-hazir', refresh); window.addEventListener('hashchange', function () { setTimeout(function () { refresh(); restorePosition(); }, 120); });
   window.tf645 = { refresh: refresh, devices: devices, version: '6.6.4' };
 }());
+
+/* Evren bölümleri akordeonu: sekme sayısı çoksa gruplanır, aynı anda tek grup açık kalır. */
+(function () {
+  var GRUPLAR = [
+    ['Dünya', ['harita', 'bilgi', 'icevren', 'baloncuk', 'ag', 'varliklar', 'ansiklopedi']],
+    ['Hikâye', ['oku', 'roman', 'rehber', 'lore', 'cizim', 'defter']],
+    ['Tasarım', ['vitrin', 'stil', 'kodstil', 'yazi']],
+    ['Yönetim', ['oyunlar', 'uygulama', 'kod']]
+  ];
+  function kur() {
+    var kutu = document.querySelector('#evrenSayfa .evs-sekmeler:not(.evs-gruplar):not(.akordeon)');
+    if (!kutu || !window.matchMedia('(max-width: 760px)').matches) return;
+    var dugmeler = [].slice.call(kutu.querySelectorAll('.evs-sekme'));
+    if (dugmeler.length <= 8) return;
+    kutu.classList.add('akordeon');
+    // Düzenleyici en sık kullanılan bölüm: grupların üstünde hep görünür.
+    var duzenle = kutu.querySelector('[data-evs-sekme="kurucu"]');
+    if (duzenle) { kutu.appendChild(duzenle); dugmeler.splice(dugmeler.indexOf(duzenle), 1); }
+    GRUPLAR.concat([['Diğer', null]]).forEach(function (g) {
+      var uyan = dugmeler.filter(function (d) {
+        return !d.parentNode.classList.contains('evs-akordeon-ic') && (!g[1] || g[1].indexOf(d.getAttribute('data-evs-sekme')) !== -1);
+      });
+      if (!uyan.length) return;
+      var grup = document.createElement('details');
+      var baslik = document.createElement('summary');
+      var ic = document.createElement('div');
+      ic.className = 'evs-akordeon-ic';
+      baslik.textContent = g[0] + ' · ' + uyan.length;
+      uyan.forEach(function (d) { ic.appendChild(d); });
+      grup.open = uyan.some(function (d) { return d.classList.contains('secili'); });
+      grup.append(baslik, ic);
+      grup.addEventListener('toggle', function () {
+        if (grup.open) [].forEach.call(kutu.querySelectorAll('details'), function (o) { if (o !== grup) o.open = false; });
+      });
+      kutu.appendChild(grup);
+    });
+  }
+  new MutationObserver(kur).observe(document.documentElement, { childList: true, subtree: true });
+  kur();
+}());
