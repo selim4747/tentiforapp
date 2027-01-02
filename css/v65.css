@@ -1068,3 +1068,11 @@ html:not(:has(.okuma-metin)) body #tf644ReadingToolbar.tf644-reading-toolbar {
 }
 /* Akordeon sayfayla birlikte kayar; eski sekme satırının yapışkanlığını devralmaz. */
 #evrenSayfa .evs-sekmeler.akordeon{position:static!important}
+
+.tf-evren-araclari{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.tf-evren-araclari input{flex:1 1 100%;min-height:44px;border:1px solid var(--sig);border-radius:14px;padding:0 14px;background:var(--beyaz);color:inherit;font:inherit}
+.evs-sekmeler.akordeon [hidden]{display:none!important}
+@media (max-width:760px){header.ust #cuzdanRozet{flex:0 0 auto!important;min-width:max-content!important;overflow:visible!important;white-space:nowrap}}
+@media (max-width:760px){header.ust .tf642-trigger{display:none!important}}
+/* Uzun evren adı cüzdanı ve Giriş'i ekrandan itmesin. */
+@media (max-width:760px){header.ust #evrenSecBtn{flex:0 1 auto!important;min-width:0!important;max-width:92px!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}header.ust #evrenSecBtn *{min-width:0;overflow:hidden;text-overflow:ellipsis}}

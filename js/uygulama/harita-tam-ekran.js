@@ -11,6 +11,7 @@ import {
   haritaCizgiEkle,
   haritaOgeSil,
   serbestCizimTamamla,
+  rdpSadelestir,
   gorunumSinirla,
   gorunumYakinlastir,
   ikiParmakGorunum,
@@ -493,32 +494,25 @@ function tamEkranAc(kopru, secenekler = {}) {
   let onizlemeRaf = 0;
   const onizlemeCiz = () => {
     onizlemeKatman.replaceChildren();
-    const tum = durum.taslak.flat().concat(durum.hamNoktalar);
     taslakCubuk.hidden = !durum.taslak.length;
-    if (!tum.length) return;
     const olcek = durum.olcek;
     const karaMi = durum.mod === "poligon";
     const renk = durum.renkler[durum.mod] || "#3A7CA5";
     const kalin = durum.kalinlik * olcek;
-    if (tum.length >= 2) {
-      if (karaMi && tum.length >= 3) {
-        onizlemeKatman.appendChild(svgElemani("polygon", {
-          points: noktaMetni(tum),
-          fill: renk, "fill-opacity": 0.30,
-          stroke: renk, "stroke-width": Math.max(1.5, kalin * 0.5),
-          "stroke-dasharray": `${9 * olcek} ${6 * olcek}`,
-          "stroke-linejoin": "round"
-        }));
-      } else {
-        onizlemeKatman.appendChild(svgElemani("polyline", {
-          points: noktaMetni(tum),
-          fill: "none", stroke: renk, "stroke-width": kalin,
-          "stroke-linecap": "round", "stroke-linejoin": "round",
-          "stroke-dasharray": `${10 * olcek} ${6 * olcek}`
-        }));
-      }
+    const parcalar = durum.hamNoktalar.length ? durum.taslak.concat([durum.hamNoktalar]) : durum.taslak;
+    for (const grup of taslakGruplari(parcalar)) {
+      if (grup.length < 2) continue;
+      const alan = karaMi && grup.length >= 3;
+      onizlemeKatman.appendChild(svgElemani(alan ? "polygon" : "polyline", {
+        points: noktaMetni(yumusat(grup, alan)),
+        fill: alan ? renk : "none", "fill-opacity": 0.30,
+        stroke: renk, "stroke-width": alan ? Math.max(1.5, kalin * 0.5) : kalin,
+        "stroke-linecap": "round", "stroke-linejoin": "round",
+        "stroke-dasharray": `${9 * olcek} ${6 * olcek}`
+      }));
     }
   };
+
   const onizlemePlanla = () => {
     if (onizlemeRaf) return;
     onizlemeRaf = requestAnimationFrame(() => {
@@ -616,6 +610,45 @@ function tamEkranAc(kopru, secenekler = {}) {
     durumMesaji(cizgiId ? "Çizgi tamamen silindi." : "Kara silindi.");
   }
 
+  // Öncekinin dibinde (ekranda 24 px) başlayan çizgi birleşir, uzakta başlayan ayrı ada olur.
+  function taslakGruplari(parcalar) {
+    const m = onizlemeKatman.getScreenCTM ? onizlemeKatman.getScreenCTM() : null;
+    const pxBirim = m && m.a ? Math.abs(m.a) : 1;
+    const xy = (p) => (Array.isArray(p) ? p : [p.x, p.y]);
+    const gruplar = [];
+    for (const parca of parcalar) {
+      const son = gruplar[gruplar.length - 1];
+      if (son) {
+        const a = xy(son[son.length - 1]);
+        const b = xy(parca[0]);
+        if (Math.hypot((a[0] - b[0]) * durum.w / 100, (a[1] - b[1]) * durum.h / 100) * pxBirim <= 24) { son.push(...parca); continue; }
+      }
+      gruplar.push(parca.slice());
+    }
+    return gruplar;
+  }
+
+  // Chaikin: titrek ve köşeli hatları yuvarlak eğriye çevirir.
+  function yumusat(noktalar, kapali) {
+    // Önce seyrelt: sık noktalarda köşe kırpma gözle görülmez.
+    let n = rdpSadelestir(noktalar, 1);
+    for (let tur = 0; tur < 3; tur++) {
+      const yeni = kapali ? [] : [n[0]];
+      const son = kapali ? n.length : n.length - 1;
+      for (let i = 0; i < son; i++) {
+        const p = n[i];
+        const q = n[(i + 1) % n.length];
+        const ara = (t) => Array.isArray(p)
+          ? [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]
+          : { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t };
+        yeni.push(ara(0.25), ara(0.75));
+      }
+      if (!kapali) yeni.push(n[n.length - 1]);
+      n = yeni;
+    }
+    return n;
+  }
+
   function cizimiTamamla(ham) {
     // Parmak kalkınca parça taslağa eklenir; sonraki dokunuş aynı çizimi sürdürür.
     const parca = Array.isArray(ham) ? ham.slice() : [];
@@ -626,29 +659,26 @@ function tamEkranAc(kopru, secenekler = {}) {
   }
 
   function taslakKaydet() {
-    const ham = durum.taslak.flat();
     const karaMi = durum.mod === "poligon";
-    const sonuc = serbestCizimTamamla(ham, { karaMi });
-    if (sonuc) durum.taslak = [];
+    const renk = durum.renkler[durum.mod] || (karaMi ? "#DCE5D5" : "#8F7E6A");
+    let adet = 0;
+    for (const grup of taslakGruplari(durum.taslak)) {
+      const sonuc = serbestCizimTamamla(yumusat(grup, karaMi), { karaMi, epsilon: 0.25 });
+      if (!sonuc) continue;
+      const kayit = karaMi
+        ? haritaSekilEkle(harita, sonuc.noktalar, { ad: "Yeni Kara", tur: "Kıta", renk, kalinlik: durum.kalinlik })
+        : haritaCizgiEkle(harita, sonuc.noktalar, { ad: durum.mod === "nehir" ? "Nehir" : "Yol", tur: durum.mod, renk, kalinlik: durum.kalinlik });
+      if (kayit) adet++;
+    }
     durum.hamNoktalar = [];
     if (onizlemeRaf) { cancelAnimationFrame(onizlemeRaf); onizlemeRaf = 0; }
+    if (!adet) { durumMesaji("Çok kısa dokunuş: şekil oluşturulmadı."); return; }
+    durum.taslak = [];
     onizlemeCiz();
-    if (!sonuc) {
-      if (Array.isArray(ham) && ham.length >= 2) durumMesaji("Çok kısa dokunuş: şekil oluşturulmadı.");
-      return;
-    }
-    const renk = durum.renkler[durum.mod] || (karaMi ? "#DCE5D5" : "#8F7E6A");
-    let kayit = null;
-    if (karaMi) {
-      kayit = haritaSekilEkle(harita, sonuc.noktalar, { ad: "Yeni Kara", tur: "Kıta", renk, kalinlik: durum.kalinlik });
-    } else {
-      kayit = haritaCizgiEkle(harita, sonuc.noktalar, { ad: durum.mod === "nehir" ? "Nehir" : "Yol", tur: durum.mod, renk, kalinlik: durum.kalinlik });
-    }
-    if (!kayit) return;
     durum.gecmis.kaydet(harita);
     gecmisDugmeleriGuncelle();
     tamCiz();
-    durumMesaji(`${karaMi ? "Kara" : durum.mod === "nehir" ? "Nehir" : "Yol"} kaydedildi (${sonuc.noktalar.length} nokta).`);
+    durumMesaji(`${adet} ${karaMi ? "kara" : durum.mod === "nehir" ? "nehir" : "yol"} kaydedildi.`);
   }
 
   function modAyarla(kod) {

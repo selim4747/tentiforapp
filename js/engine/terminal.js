@@ -622,7 +622,7 @@
       }
 
       case 'surum': {
-        appendLine(container, 'TentiFor V6.6.4 (Platform Engine: 2026-10-09)', 'info');
+        appendLine(container, 'TentiFor V6.6.5 (Platform Engine: 2026-10-09)', 'info');
         break;
       }
 
@@ -661,7 +661,7 @@
           <span class="tf-term-dot yellow" title="Büyüt/Küçült" data-term-act="max"></span>
           <span class="tf-term-dot green" title="Temizle" data-term-act="clear"></span>
         </div>
-        <div class="tf-term-title">tentifor@tomye-terminal: ~ (T-Term V6.6.4)</div>
+        <div class="tf-term-title">tentifor@tomye-terminal: ~ (T-Term V6.6.5)</div>
         <div style="font-size:11px; color:#57C7FF;">[?] 'yardim'</div>
       </div>
       <div class="tf-term-body" data-term-body></div>

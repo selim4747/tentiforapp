@@ -739,7 +739,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
     div.style.marginTop = '18px';
     div.innerHTML = `
       <details class="kutu-y ayar25" open style="margin-bottom:14px;">
-        <summary><b>🔔 Özel Bildirimler (6.6.4)</b></summary>
+        <summary><b>🔔 Özel Bildirimler (6.6.5)</b></summary>
         <div class="ayar25-satir" style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--renk-kenar, #eee);">
           <div>
             <b>Yalnızca Özel Bildirimler Aktif</b>
@@ -773,7 +773,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
             }
             try {
               const kayit = await navigator.serviceWorker.ready;
-              await kayit.showNotification("TentiFor 6.6.4", {
+              await kayit.showNotification("TentiFor 6.6.5", {
                 body: "Bildirim sistemi çalışıyor.",
                 icon: "ikon/ikon-192.png",
                 tag: "tentiforapp-test-bildirim"
@@ -1828,7 +1828,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
 /* 6.2.4 — EvrenGezer / EvrenYazar üyelik politikası */
 (function () {
   'use strict';
-  var SURUM = '6.6.4';
+  var SURUM = '6.6.5';
   var AYAR = 'tf4_uyelik_kullanimi';
   var PLAN = {
     ucretsiz: { ad: 'Ücretsiz', evren: 1, gezgin: 3, hikaye: 10, gezegen: 1, takim: 0 },
@@ -2202,7 +2202,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
     var api=await client(); if(!api)return; var r=await api.rpc('kesif_one_cikanlar',{p_limit:8}),t=box.querySelector('[data-tf634-featured]'); if(r.error)return;
     var rows=Array.isArray(r.data)?r.data:[]; t.innerHTML=rows.length?'<h3>Öne çıkan arşivciler</h3>'+rows.map(function(x){return '<a class="tf634-yazar" href="#/u/'+esc(x.kullanici_adi)+'"><b>@'+esc(x.kullanici_adi)+'</b><span class="oyun-not">'+Number(x.evren_sayisi)+' herkese açık evren · '+Number(x.takipci)+' takipçi</span></a>';}).join(''):'<p class="oyun-not">Henüz öne çıkan arşivci yok.</p>';
   }
-  function mount(){var root=document.querySelector('#kesif');if(!root||mounted)return;mounted=true;var box=document.createElement('section');box.className='tf634-kesif kutu-y';box.innerHTML='<div class="tf634-ust"><div><span class="oyun-etiket">Keşfet · 6.6.4</span><h2>Senin için keşfet</h2></div><div class="oyun-sira"><label class="oyun-not">Tür <select class="kod-giris" name="tf634-tur"><option value="hepsi">Hepsi</option><option value="evren">Evrenler</option><option value="arsivci">Arşivciler</option></select></label><label class="oyun-not">Sıralama <select class="kod-giris" name="tf634-siralama"><option value="onerilen">Önerilen</option><option value="yeni">En yeni</option><option value="populer">Popüler</option></select></label></div></div><div data-tf634-feed><p class="oyun-not">Keşif akışı yükleniyor…</p></div><div data-tf634-featured></div>';
+  function mount(){var root=document.querySelector('#kesif');if(!root||mounted)return;mounted=true;var box=document.createElement('section');box.className='tf634-kesif kutu-y';box.innerHTML='<div class="tf634-ust"><div><span class="oyun-etiket">Keşfet · 6.6.5</span><h2>Senin için keşfet</h2></div><div class="oyun-sira"><label class="oyun-not">Tür <select class="kod-giris" name="tf634-tur"><option value="hepsi">Hepsi</option><option value="evren">Evrenler</option><option value="arsivci">Arşivciler</option></select></label><label class="oyun-not">Sıralama <select class="kod-giris" name="tf634-siralama"><option value="onerilen">Önerilen</option><option value="yeni">En yeni</option><option value="populer">Popüler</option></select></label></div></div><div data-tf634-feed><p class="oyun-not">Keşif akışı yükleniyor…</p></div><div data-tf634-featured></div>';
     root.insertBefore(box,root.querySelector('#surumNotuAlan'));box.addEventListener('change',function(){load(box);});load(box);featured(box);}
   document.addEventListener('DOMContentLoaded',mount,{once:true});document.addEventListener('tf-veri-hazir',mount);new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});
 }());;
@@ -2270,7 +2270,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
     if (!root || mounted || typeof hesapKullanici === 'undefined' || !hesapKullanici || !c()) return;
     mounted = true;
     var box = document.createElement('section'); box.className = 'hesap-kutu tf633-kurucu';
-    box.innerHTML = '<span class="oyun-etiket">Kurucu araçları · 6.6.4</span><h3>Evren taslak merkezi</h3><p class="oyun-not">Yerel editöründeki evren verisini sürümlü olarak sunucuda sakla. Her kayıt yeni bir sürüm oluşturur; mevcut yayın otomatik olarak değişmez.</p><form data-tf633-save><div class="oyun-sira"><input class="kod-giris arac-giris" name="evren" required maxlength="80" placeholder="evren kimliği"><input class="kod-giris arac-giris" name="baslik" required maxlength="160" placeholder="taslak başlığı"></div><select class="kod-giris" name="durum"><option value="taslak">Taslak</option><option value="onizleme">Önizleme</option><option value="arsiv">Arşiv</option></select><textarea class="kod-giris" name="veri" required rows="8" placeholder="Evren JSON verisi"></textarea><button type="button" class="dugme dugme-sade" data-tf633-current>Mevcut editörü doldur</button><button class="dugme" type="submit">Yeni sürüm kaydet</button></form><div data-tf633-drafts><p class="oyun-not">Taslaklar yükleniyor…</p></div><h3>Zaman çizelgesi noktası</h3><form data-tf633-time><div class="oyun-sira"><input class="kod-giris arac-giris" name="evren" required maxlength="80" placeholder="evren kimliği"><input class="kod-giris arac-giris" name="zaman" required maxlength="60" placeholder="zaman / çağ"><input class="kod-giris arac-giris" name="baslik" required maxlength="160" placeholder="olay başlığı"></div><textarea class="kod-giris" name="aciklama" rows="2" maxlength="600" placeholder="olay açıklaması"></textarea><select class="kod-giris" name="tur"><option>olay</option><option>donem</option><option>savas</option><option>dogum</option><option>olum</option><option>donum</option></select><button class="dugme" type="submit">Zaman noktasını ekle</button></form><p data-tf633-msg class="pencere-durum"></p>';
+    box.innerHTML = '<span class="oyun-etiket">Kurucu araçları · 6.6.5</span><h3>Evren taslak merkezi</h3><p class="oyun-not">Yerel editöründeki evren verisini sürümlü olarak sunucuda sakla. Her kayıt yeni bir sürüm oluşturur; mevcut yayın otomatik olarak değişmez.</p><form data-tf633-save><div class="oyun-sira"><input class="kod-giris arac-giris" name="evren" required maxlength="80" placeholder="evren kimliği"><input class="kod-giris arac-giris" name="baslik" required maxlength="160" placeholder="taslak başlığı"></div><select class="kod-giris" name="durum"><option value="taslak">Taslak</option><option value="onizleme">Önizleme</option><option value="arsiv">Arşiv</option></select><textarea class="kod-giris" name="veri" required rows="8" placeholder="Evren JSON verisi"></textarea><button type="button" class="dugme dugme-sade" data-tf633-current>Mevcut editörü doldur</button><button class="dugme" type="submit">Yeni sürüm kaydet</button></form><div data-tf633-drafts><p class="oyun-not">Taslaklar yükleniyor…</p></div><h3>Zaman çizelgesi noktası</h3><form data-tf633-time><div class="oyun-sira"><input class="kod-giris arac-giris" name="evren" required maxlength="80" placeholder="evren kimliği"><input class="kod-giris arac-giris" name="zaman" required maxlength="60" placeholder="zaman / çağ"><input class="kod-giris arac-giris" name="baslik" required maxlength="160" placeholder="olay başlığı"></div><textarea class="kod-giris" name="aciklama" rows="2" maxlength="600" placeholder="olay açıklaması"></textarea><select class="kod-giris" name="tur"><option>olay</option><option>donem</option><option>savas</option><option>dogum</option><option>olum</option><option>donum</option></select><button class="dugme" type="submit">Zaman noktasını ekle</button></form><p data-tf633-msg class="pencere-durum"></p>';
     root.appendChild(box); addPreflight(box); drafts(box); box.addEventListener('submit', submit); box.addEventListener('click', click);
   }
   async function submit(event) {
@@ -6833,7 +6833,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
   function readingMode() { const on = document.documentElement.classList.toggle("v50-okuma"); if (on) { const b = document.createElement("button"); b.className = "dugme v50-okuma-kontrol"; b.dataset.v50Read = "1"; b.textContent = "Okuma modundan çık"; document.body.appendChild(b); } else document.querySelector(".v50-okuma-kontrol")?.remove(); buzz(); render(); }
   function speak() { if (!("speechSynthesis" in window)) { status("Bu cihaz sesli okumayı desteklemiyor.", false); return; } if (speechSynthesis.speaking) { speechSynthesis.cancel(); status("Sesli okuma durduruldu.", true); return; } const root = document.querySelector("main, #icerik, #sayfa, body"), text = String(root?.innerText || "").replace(/\s+/g, " ").trim().slice(0, 12000); if (!text) return; const u = new SpeechSynthesisUtterance(text); u.lang = "tr-TR"; u.rate = 0.95; speechSynthesis.speak(u); status("Sesli okuma başladı.", true); }
   async function offlinePack() { status("Çevrimdışı paket hazırlanıyor…", true); const urls = ["/", "/index.html", "/veri.json", "/manifest.webmanifest", "/sw.js", "/js/paket-1.js", "/js/paket-2.js", "/js/paket-3.js", "/js/paket-4.js", "/js/core/99-v50-mobil.js", "/css/style.css", "/ikon/ikon-192.png"]; try { if (!("caches" in window)) throw new Error("cache yok"); const c = await caches.open("tf-v50-offline"); await Promise.all(urls.map(async (u) => { try { const r = await fetch(u, { cache: "no-cache" }); if (r.ok) await c.put(u, r); } catch {} })); write(KEYS.offline, { time: new Date().toISOString(), count: urls.length }); status("Çevrimdışı paket hazır. İnternet yokken daha önceki içerikler açılabilir.", true); render(); } catch { status("Çevrimdışı paket hazırlanamadı.", false); } }
-  function exportBackup() { const data = { surum: "6.6.4", tarih: new Date().toISOString(), notlar: read(KEYS.notes, []), favoriler: read(KEYS.favs, []), okuma_listesi: read(KEYS.lists, []), devam: read(KEYS.resume, null) }; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); a.download = "tentifor-yedek.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); status("Yedek dosyası hazırlandı.", true, "v50BackupDurum"); }
+  function exportBackup() { const data = { surum: "6.6.5", tarih: new Date().toISOString(), notlar: read(KEYS.notes, []), favoriler: read(KEYS.favs, []), okuma_listesi: read(KEYS.lists, []), devam: read(KEYS.resume, null) }; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); a.download = "tentifor-yedek.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); status("Yedek dosyası hazırlandı.", true, "v50BackupDurum"); }
   function importBackup() { document.getElementById("v50ImportFile")?.click(); }
   async function importFile(file) { try { const d = JSON.parse(await file.text()); if (!d || !Array.isArray(d.notlar) || !Array.isArray(d.favoriler)) throw new Error("geçersiz"); write(KEYS.notes, d.notlar.slice(-100)); write(KEYS.favs, d.favoriler.slice(-100)); write(KEYS.lists, Array.isArray(d.okuma_listesi) ? d.okuma_listesi.slice(-100) : []); if (d.devam) write(KEYS.resume, d.devam); render(); status("Yedek içe aktarıldı.", true, "v50BackupDurum"); } catch { status("Yedek dosyası okunamadı.", false, "v50BackupDurum"); } }
   function menuButton() { if (!isMobile() || document.querySelector("[data-v50-ac]")) return; const menu = document.querySelector(".mm-eylemler"); if (menu) { const b = document.createElement("button"); b.className = "mm-eylem v50-menu"; b.dataset.v50Ac = "1"; b.innerHTML = '<span aria-hidden="true">▣</span> Kütüphanem · notlar ve çevrimdışı'; menu.appendChild(b); } }
@@ -6850,7 +6850,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
 /* TentiforApp 6.6.3 — profil, bildirim, rozet, okuma ve hediye deneyimi */
 (function () {
   'use strict';
-  var V54 = { surum: '6.6.4', timer: 0, filtre: 'hepsi', donem: 'hepsi' };
+  var V54 = { surum: '6.6.5', timer: 0, filtre: 'hepsi', donem: 'hepsi' };
   var esc = window.kacir || function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   function bildirimKategorisi(n) {
     if (n && /^(profil|rozet|okuma|hediye|evren|duyuru)$/.test(String(n.kategori || ''))) return String(n.kategori);
@@ -8680,7 +8680,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
             </div>
             <div class="term-baslik-metin">
               <span>TentiFor Arşiv Terminali</span>
-              <span class="term-baslik-rozet" id="${idPrefix}-rozet">${this.adminOturumu ? 'ROOT / YÖNETİCİ' : 'V6.6.4'}</span>
+              <span class="term-baslik-rozet" id="${idPrefix}-rozet">${this.adminOturumu ? 'ROOT / YÖNETİCİ' : 'V6.6.5'}</span>
             </div>
           </div>
           <div class="term-baslik-sag">
@@ -9329,7 +9329,7 @@ const KAYIT_ANAHTAR="tentiforapp_cozulen";let veri=null,cozulenler={},evrenFiltr
       this.yaz(ekran, `
 <span class="term-banner">
 ╔══════════════════════════════════════════════════════════╗
-║        TENTİFOR ARŞİV TERMİNALİ (V6.6.4)               ║
+║        TENTİFOR ARŞİV TERMİNALİ (V6.6.5)               ║
 ║   Tömye Kozmolojisi & Siber Kurtarma Konsolu            ║
 ╚══════════════════════════════════════════════════════════╝</span>
 <span class="term-parlak">⏳ Zaman, Takvim & Yaş:</span>
@@ -10452,7 +10452,7 @@ Yardım için: <b>yardim admin</b>
           try { window.yoneticiCikis(); } catch {}
         }
         if (istemiEl) istemiEl.innerHTML = this.istemiMetni();
-        if (rozetEl) rozetEl.textContent = 'V6.6.4';
+        if (rozetEl) rozetEl.textContent = 'V6.6.5';
         this.yaz(ekran, '<span class="term-soluk">Yönetici oturumu kapatıldı. Standart moda dönüldü.</span>');
         return;
       }
@@ -10564,7 +10564,7 @@ Raporlanan Fan Evren : 0
         const ekran = modal.querySelector('#term-modal-ekran');
         this.yaz(ekran, `
 <span class="term-banner">
-TentiFor Arşiv Terminali V6.6.4 [Cyber-Console Ready]
+TentiFor Arşiv Terminali V6.6.5 [Cyber-Console Ready]
 Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
 </span>
 <span class="term-soluk">Kullanılabilir komutlar için <b>yardim</b> yazın veya hızlı düğmeleri kullanın.</span>
@@ -11075,7 +11075,7 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
   function drawDiscovery() { var out = document.querySelector("#tf64DiscoverResult"), q = String((document.querySelector("#tf64DiscoverSearch") || {}).value || "").toLocaleLowerCase("tr"); if (!out || typeof veri === "undefined") return; var list = ((veri.fanEserleri || {}).evrenler || []).filter(function (x) { return !q || (String(x.ad) + " " + String(x.yazar || "") + " " + String(x.ozet || "")).toLocaleLowerCase("tr").indexOf(q) !== -1; }); var type = (document.querySelector("#tf64DiscoverType") || {}).value; list.sort(function (a, b) { if (type === "zengin") return Number((b.sayilar || {}).bolum || 0) - Number((a.sayilar || {}).bolum || 0); if (type === "kisa") return Number((a.sayilar || {}).bolum || 0) - Number((b.sayilar || {}).bolum || 0); return String(b.eklenme || b.olusturma || "").localeCompare(String(a.eklenme || a.olusturma || "")); }); out.innerHTML = list.slice(0, 8).map(function (x) { return '<button class="tf64-discover-card" data-tf64-git="#/ev/fan/' + esc(x.id) + '"><b>' + esc(x.ad || "Adsız evren") + '</b><span>' + esc(x.yazar || "TentiFor arşivcisi") + '</span><small>' + esc(String(x.ozet || "Kısa bir evren kaydı").slice(0, 110)) + '</small></button>'; }).join("") || '<p class="oyun-not">Bu filtrelerle eşleşen evren yok. Başka bir kelime dene.</p>'; }
 
   function shareCard() { var route = location.hash || "#/arsiv", title = document.title.replace(/ — TentiFor$/, ""); var text = title + " · TentiFor"; if (navigator.share) navigator.share({ title: title, text: text, url: location.href }).catch(function () {}); else if (typeof panoyaKopyala === "function") panoyaKopyala(location.href).then(function () { notify("Bağlantı kopyalandı", "basari"); }); }
-  function exportSummary() { var data = { surum: "6.6.4", tarih: new Date().toISOString(), okuma: localProgress(), tercihler: read(PREF, {}) }; var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); a.download = "tentifor-6.6.4-ozet.json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); }
+  function exportSummary() { var data = { surum: "6.6.5", tarih: new Date().toISOString(), okuma: localProgress(), tercihler: read(PREF, {}) }; var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); a.download = "tentifor-6.6.5-ozet.json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); }
 
   document.addEventListener("click", function (e) {
     var target = e.target.closest && e.target.closest("[data-tf64-git], [data-tf64-onboard-close], [data-tf64-mute], [data-tf64-block], [data-tf64-payment], [data-tf64-export], [data-tf64-refresh]");
@@ -11236,7 +11236,7 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
       '<button class="dugme dugme-sade" data-tf642-reading="sepya">' + (state.readingTheme === 'sepya' ? 'Normal zemin' : 'Sepya zemin') + '</button>' +
       '</div></section>' +
       '<section class="tf642-card"><h3>Koleksiyonum</h3><p class="tf642-muted">Favori rotalarını cihazında tut.</p><div class="tf642-collection">' + (collection.length ? collection.map(function (x) { return '<a class="tf642-result" href="' + esc(x.route) + '"><strong>' + esc(x.title) + '</strong><small>' + esc(x.route) + '</small></a>'; }).join('') : '<p class="tf642-muted">Henüz kayıt yok.</p>') + '</div><button class="dugme dugme-sade" data-tf642-save-current>Bu sayfayı koleksiyona ekle</button></section>' +
-      '<section class="tf642-card tf642-actions"><button class="dugme dugme-sade" data-tf642-share>Bağlantıyı kopyala</button><button class="dugme dugme-sade" type="button" data-tf642-backup>Yedek al</button><a class="dugme dugme-sade" href="mailto:destek@tentifor.com?subject=TentiFor%206.6.4%20hata%20bildirimi">Hata bildir</a><span class="tf642-muted">Sürüm 6.6.4</span></section>';
+      '<section class="tf642-card tf642-actions"><button class="dugme dugme-sade" data-tf642-share>Bağlantıyı kopyala</button><button class="dugme dugme-sade" type="button" data-tf642-backup>Yedek al</button><a class="dugme dugme-sade" href="mailto:destek@tentifor.com?subject=TentiFor%206.6.5%20hata%20bildirimi">Hata bildir</a><span class="tf642-muted">Sürüm 6.6.5</span></section>';
     panel.querySelector('[data-tf642-search]').addEventListener('input', function (e) { renderSearch(e.target.value); });
     panel.querySelectorAll('[data-tf642-font]').forEach(function (button) { button.addEventListener('click', function () { state.fontScale = Math.max(.9, Math.min(1.3, state.fontScale + (button.dataset.tf642Font === '+' ? .1 : -.1))); save(); applyPrefs(); renderPanel(); }); });
     panel.querySelectorAll('[data-tf642-toggle]').forEach(function (button) { button.addEventListener('click', function () { var key = button.dataset.tf642Toggle; state[key] = !state[key]; save(); applyPrefs(); renderPanel(); }); });
@@ -11255,7 +11255,7 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
     button.className = 'tf642-trigger'; button.type = 'button'; button.textContent = 'Kişisel merkez'; button.setAttribute('aria-label', 'Kişisel merkez panelini aç');
     var host = document.querySelector('.ust') || document.body; host.appendChild(button);
     panel = document.createElement('aside'); panel.className = 'tf642-panel'; panel.hidden = true; panel.dataset.tf642Panel = 'true'; panel.setAttribute('aria-label', 'Kişisel merkez');
-    panel.innerHTML = '<div class="tf642-head"><div><span class="etiket">6.6.4</span><h2>Kişisel merkez</h2></div><button class="pencere-kapat" type="button" data-tf642-close aria-label="Kapat">×</button></div><div data-tf642-body></div>';
+    panel.innerHTML = '<div class="tf642-head"><div><span class="etiket">6.6.5</span><h2>Kişisel merkez</h2></div><button class="pencere-kapat" type="button" data-tf642-close aria-label="Kapat">×</button></div><div data-tf642-body></div>';
     document.body.appendChild(panel);
     button.addEventListener('click', openPanel); panel.querySelector('[data-tf642-close]').addEventListener('click', closePanel);
     panel.addEventListener('click', function (e) { if (e.target === panel || e.target.closest('a[href]')) closePanel(); });
@@ -11265,7 +11265,7 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
     setResume();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
-  window.tf642 = { open: openPanel, close: closePanel, resetSearch: function () { searchIndex = null; }, version: '6.6.4' };
+  window.tf642 = { open: openPanel, close: closePanel, resetSearch: function () { searchIndex = null; }, version: '6.6.5' };
 }());;
 /* === js/arayuz/33-ux-644.js === */
 /* TentiFor 6.4.4 — dayanıklı UX, okuma araçları ve kişisel akışlar. */
@@ -11578,7 +11578,7 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
   });
   document.addEventListener('keydown', keyboardSearch);
   document.addEventListener('DOMContentLoaded', boot); document.addEventListener('tf-veri-hazir', refresh); document.addEventListener('tf-hesap-hazir', refresh); window.addEventListener('hashchange', function () { setTimeout(function () { refresh(); restorePosition(); }, 120); });
-  window.tf645 = { refresh: refresh, devices: devices, version: '6.6.4' };
+  window.tf645 = { refresh: refresh, devices: devices, version: '6.6.5' };
 }());
 
 /* Evren bölümleri akordeonu: sekme sayısı çoksa gruplanır, aynı anda tek grup açık kalır. */
@@ -11612,7 +11612,7 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
       grup.open = uyan.some(function (d) { return d.classList.contains('secili'); });
       grup.append(baslik, ic);
       grup.addEventListener('toggle', function () {
-        if (grup.open) [].forEach.call(kutu.querySelectorAll('details'), function (o) { if (o !== grup) o.open = false; });
+        if (grup.open && !kutu.dataset.ara) [].forEach.call(kutu.querySelectorAll('details'), function (o) { if (o !== grup) o.open = false; });
       });
       kutu.appendChild(grup);
     });
@@ -11623,8 +11623,10 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
 
 /* Yüzen düğmelerin menüdeki karşılıkları (telefon). */
 (function () {
-  var OGELER = [['tfOkumaDugme', '◐ Okunabilirlik'], ['tfDockTetik', '⚡ Hızlı Erişim']];
+  var OGELER = [['tfOkumaDugme', '◐ Okunabilirlik'], ['tfDockTetik', '⚡ Hızlı Erişim'], ['tfKisiselTetik', 'Aa Kişisel görünüm']];
   function ekle() {
+    var kisisel = document.querySelector('.tf642-trigger');
+    if (kisisel && !kisisel.id) kisisel.id = 'tfKisiselTetik';
     var liste = document.querySelector('.mm-sayfalar');
     if (!liste || !window.matchMedia('(max-width: 760px)').matches) return;
     OGELER.forEach(function (o) {
@@ -11648,6 +11650,97 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
     if (hedef) hedef.click();
   }, true);
   new MutationObserver(ekle).observe(document.documentElement, { childList: true, subtree: true });
+}());
+
+/* Evren sayfası: son bölümü hatırlama, bölüm arama, evren yedeği. */
+(function () {
+  var sonYer = '';
+  function anahtar() { return 'tf_evren_bolum:' + location.pathname + location.hash; }
+  function dugme(metin, tik) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'dugme ikincil'; b.textContent = metin;
+    b.addEventListener('click', tik);
+    return b;
+  }
+  function indir(eser) {
+    var kopya = JSON.parse(JSON.stringify(eser));
+    Promise.all((kopya.cizimler || []).map(function (c) {
+      return c.v ? null : Promise.resolve(cizimOku(c.id)).then(function (v) { if (v) c.v = v; });
+    })).then(function () {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ tip: 'tentifor-evren-yedek', surum: 1, eser: kopya })], { type: 'application/json' }));
+      a.download = String(kopya.ad || 'evren').replace(/[^\wçğıöşüÇĞİÖŞÜ-]+/g, '_') + '-yedek.json';
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+  function yukle() {
+    var giris = document.createElement('input');
+    giris.type = 'file'; giris.accept = '.json,application/json';
+    giris.addEventListener('change', function () {
+      if (!giris.files[0]) return;
+      giris.files[0].text().then(function (metin) {
+        var veriDosya = JSON.parse(metin);
+        var eser = veriDosya && veriDosya.eser;
+        if (veriDosya.tip !== 'tentifor-evren-yedek' || !eser || eser.tur !== 'evren') throw new Error('tip');
+        if (typeof uretimAcik === 'function' && !uretimAcik('evren')) { seviyeUyari('evren'); return; }
+        // Var olanın üzerine yazılmaz: yedek her zaman yeni bir evren olur.
+        eser.id = fanId();
+        (eser.cizimler || []).forEach(function (c) { c.id = fanId(); });
+        fanEserlerimYaz(fanEserlerim().concat([eser]));
+        evrenGit('#/ev/benim/' + eser.id);
+      }).catch(function () { window.alert('Bu dosya bir TentiFor evren yedeği değil ya da okunamadı.'); });
+    });
+    giris.click();
+  }
+  function araclar() {
+    var yeni = document.querySelector('[data-es-yeni]');
+    if (yeni && !yeni.parentNode.querySelector('.tf-yedek-yukle')) {
+      var y = dugme('Yedekten evren yükle', yukle); y.classList.add('tf-yedek-yukle'); yeni.parentNode.insertBefore(y, yeni.nextSibling);
+    }
+    var kutu = document.querySelector('#evrenSayfa .evs-sekmeler');
+    if (!kutu || kutu.previousElementSibling && kutu.previousElementSibling.classList.contains('tf-evren-araclari')) return;
+    var benim = typeof EVS !== 'undefined' && EVS && EVS.kaynak === 'benim';
+    var cubuk = document.createElement('div');
+    cubuk.className = 'tf-evren-araclari';
+    if (kutu.classList.contains('akordeon')) {
+      var ara = document.createElement('input');
+      ara.type = 'search'; ara.placeholder = 'Bölüm ara…'; ara.setAttribute('aria-label', 'Bölüm ara');
+      ara.addEventListener('input', function () {
+        var q = ara.value.trim().toLocaleLowerCase('tr');
+        kutu.dataset.ara = q ? '1' : '';
+        [].forEach.call(kutu.querySelectorAll('details'), function (d) {
+          var bulunan = 0;
+          [].forEach.call(d.querySelectorAll('.evs-sekme'), function (b) {
+            var var_ = !q || b.textContent.toLocaleLowerCase('tr').indexOf(q) !== -1;
+            b.hidden = !var_; if (var_) bulunan++;
+          });
+          d.hidden = !bulunan;
+          d.open = q ? bulunan > 0 : !!d.querySelector('.secili');
+        });
+      });
+      cubuk.appendChild(ara);
+    }
+    if (benim) {
+      cubuk.appendChild(dugme('Evreni yedekle', function () {
+        var id = decodeURIComponent(location.href.split('/').filter(Boolean).pop().split('?')[0]);
+        var eser = fanEserlerim().find(function (e) { return e.id === (EVS.id || id); });
+        if (eser) indir(eser); else window.alert('Evren bu cihazda bulunamadı.');
+      }));
+    }
+    if (cubuk.children.length) kutu.parentNode.insertBefore(cubuk, kutu);
+    var k = anahtar();
+    if (sonYer === k) return;
+    sonYer = k;
+    var kayit = null;
+    try { kayit = localStorage.getItem(k); } catch (e) {}
+    var hedef = kayit && !/[?&]sekme=/.test(location.href) && kutu.querySelector('[data-evs-sekme="' + kayit + '"]');
+    if (hedef && !hedef.classList.contains('secili')) hedef.click();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#evrenSayfa [data-evs-sekme]');
+    if (b) try { localStorage.setItem(anahtar(), b.getAttribute('data-evs-sekme')); } catch (x) {}
+  }, true);
+  new MutationObserver(araclar).observe(document.documentElement, { childList: true, subtree: true });
 }());;
 /* === js/core/v65-offline-sync-center.js === */
 /* TentiforApp 6.6.3 — çevrimdışı eşitleme merkezi. */
@@ -11730,7 +11823,7 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
     var remainder = list.length > 40 ? '<p class="oyun-not">İlk 40 kayıt gösteriliyor; toplam ' + list.length + ' kayıt var.</p>' : '';
     var status = resultMessage || (!online ? 'Çevrimdışı: işlemler cihazında bekliyor.' : !user && list.length ? 'Gönderim için hesabına giriş yap.' : list.length ? 'Gönderime hazır kayıtlar aşağıda.' : 'Bekleyen işlem yok.');
     return '<div class="tf65-sync-backdrop" data-tf65-sync-backdrop><section class="tf65-sync-panel kutu-y" role="dialog" aria-modal="true" aria-labelledby="tf65SyncTitle" tabindex="-1">' +
-      '<header class="tf65-sync-head"><div><span class="oyun-etiket">6.6.4 · Çevrimdışı</span><h2 id="tf65SyncTitle">Eşitleme merkezi</h2></div><button type="button" class="pencere-kapat" data-tf65-sync-close aria-label="Kapat">✕</button></header>' +
+      '<header class="tf65-sync-head"><div><span class="oyun-etiket">6.6.5 · Çevrimdışı</span><h2 id="tf65SyncTitle">Eşitleme merkezi</h2></div><button type="button" class="pencere-kapat" data-tf65-sync-close aria-label="Kapat">✕</button></header>' +
       '<p class="tf65-sync-status" role="status" aria-live="polite">' + escapeHtml(status) + '</p>' +
       '<div class="tf65-sync-summary"><span><b>' + list.length + '</b> bekleyen işlem</span><span>Son başarılı eşitleme: ' + escapeHtml(dateLabel(lastSuccess())) + '</span><span>' + (online ? 'Bağlantı var' : 'Çevrimdışı') + '</span></div>' +
       (list.length ? '<ul class="tf65-sync-list">' + rows + '</ul>' + remainder : '<p class="oyun-not tf65-sync-empty">Kuyruk temiz. Yeni çevrimdışı işlemler burada görünür.</p>') +

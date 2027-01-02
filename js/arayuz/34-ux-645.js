@@ -188,7 +188,7 @@
   });
   document.addEventListener('keydown', keyboardSearch);
   document.addEventListener('DOMContentLoaded', boot); document.addEventListener('tf-veri-hazir', refresh); document.addEventListener('tf-hesap-hazir', refresh); window.addEventListener('hashchange', function () { setTimeout(function () { refresh(); restorePosition(); }, 120); });
-  window.tf645 = { refresh: refresh, devices: devices, version: '6.6.4' };
+  window.tf645 = { refresh: refresh, devices: devices, version: '6.6.5' };
 }());
 
 /* Evren bölümleri akordeonu: sekme sayısı çoksa gruplanır, aynı anda tek grup açık kalır. */
@@ -222,7 +222,7 @@
       grup.open = uyan.some(function (d) { return d.classList.contains('secili'); });
       grup.append(baslik, ic);
       grup.addEventListener('toggle', function () {
-        if (grup.open) [].forEach.call(kutu.querySelectorAll('details'), function (o) { if (o !== grup) o.open = false; });
+        if (grup.open && !kutu.dataset.ara) [].forEach.call(kutu.querySelectorAll('details'), function (o) { if (o !== grup) o.open = false; });
       });
       kutu.appendChild(grup);
     });
@@ -233,8 +233,10 @@
 
 /* Yüzen düğmelerin menüdeki karşılıkları (telefon). */
 (function () {
-  var OGELER = [['tfOkumaDugme', '◐ Okunabilirlik'], ['tfDockTetik', '⚡ Hızlı Erişim']];
+  var OGELER = [['tfOkumaDugme', '◐ Okunabilirlik'], ['tfDockTetik', '⚡ Hızlı Erişim'], ['tfKisiselTetik', 'Aa Kişisel görünüm']];
   function ekle() {
+    var kisisel = document.querySelector('.tf642-trigger');
+    if (kisisel && !kisisel.id) kisisel.id = 'tfKisiselTetik';
     var liste = document.querySelector('.mm-sayfalar');
     if (!liste || !window.matchMedia('(max-width: 760px)').matches) return;
     OGELER.forEach(function (o) {
@@ -258,4 +260,95 @@
     if (hedef) hedef.click();
   }, true);
   new MutationObserver(ekle).observe(document.documentElement, { childList: true, subtree: true });
+}());
+
+/* Evren sayfası: son bölümü hatırlama, bölüm arama, evren yedeği. */
+(function () {
+  var sonYer = '';
+  function anahtar() { return 'tf_evren_bolum:' + location.pathname + location.hash; }
+  function dugme(metin, tik) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'dugme ikincil'; b.textContent = metin;
+    b.addEventListener('click', tik);
+    return b;
+  }
+  function indir(eser) {
+    var kopya = JSON.parse(JSON.stringify(eser));
+    Promise.all((kopya.cizimler || []).map(function (c) {
+      return c.v ? null : Promise.resolve(cizimOku(c.id)).then(function (v) { if (v) c.v = v; });
+    })).then(function () {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ tip: 'tentifor-evren-yedek', surum: 1, eser: kopya })], { type: 'application/json' }));
+      a.download = String(kopya.ad || 'evren').replace(/[^\wçğıöşüÇĞİÖŞÜ-]+/g, '_') + '-yedek.json';
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+  function yukle() {
+    var giris = document.createElement('input');
+    giris.type = 'file'; giris.accept = '.json,application/json';
+    giris.addEventListener('change', function () {
+      if (!giris.files[0]) return;
+      giris.files[0].text().then(function (metin) {
+        var veriDosya = JSON.parse(metin);
+        var eser = veriDosya && veriDosya.eser;
+        if (veriDosya.tip !== 'tentifor-evren-yedek' || !eser || eser.tur !== 'evren') throw new Error('tip');
+        if (typeof uretimAcik === 'function' && !uretimAcik('evren')) { seviyeUyari('evren'); return; }
+        // Var olanın üzerine yazılmaz: yedek her zaman yeni bir evren olur.
+        eser.id = fanId();
+        (eser.cizimler || []).forEach(function (c) { c.id = fanId(); });
+        fanEserlerimYaz(fanEserlerim().concat([eser]));
+        evrenGit('#/ev/benim/' + eser.id);
+      }).catch(function () { window.alert('Bu dosya bir TentiFor evren yedeği değil ya da okunamadı.'); });
+    });
+    giris.click();
+  }
+  function araclar() {
+    var yeni = document.querySelector('[data-es-yeni]');
+    if (yeni && !yeni.parentNode.querySelector('.tf-yedek-yukle')) {
+      var y = dugme('Yedekten evren yükle', yukle); y.classList.add('tf-yedek-yukle'); yeni.parentNode.insertBefore(y, yeni.nextSibling);
+    }
+    var kutu = document.querySelector('#evrenSayfa .evs-sekmeler');
+    if (!kutu || kutu.previousElementSibling && kutu.previousElementSibling.classList.contains('tf-evren-araclari')) return;
+    var benim = typeof EVS !== 'undefined' && EVS && EVS.kaynak === 'benim';
+    var cubuk = document.createElement('div');
+    cubuk.className = 'tf-evren-araclari';
+    if (kutu.classList.contains('akordeon')) {
+      var ara = document.createElement('input');
+      ara.type = 'search'; ara.placeholder = 'Bölüm ara…'; ara.setAttribute('aria-label', 'Bölüm ara');
+      ara.addEventListener('input', function () {
+        var q = ara.value.trim().toLocaleLowerCase('tr');
+        kutu.dataset.ara = q ? '1' : '';
+        [].forEach.call(kutu.querySelectorAll('details'), function (d) {
+          var bulunan = 0;
+          [].forEach.call(d.querySelectorAll('.evs-sekme'), function (b) {
+            var var_ = !q || b.textContent.toLocaleLowerCase('tr').indexOf(q) !== -1;
+            b.hidden = !var_; if (var_) bulunan++;
+          });
+          d.hidden = !bulunan;
+          d.open = q ? bulunan > 0 : !!d.querySelector('.secili');
+        });
+      });
+      cubuk.appendChild(ara);
+    }
+    if (benim) {
+      cubuk.appendChild(dugme('Evreni yedekle', function () {
+        var id = decodeURIComponent(location.href.split('/').filter(Boolean).pop().split('?')[0]);
+        var eser = fanEserlerim().find(function (e) { return e.id === (EVS.id || id); });
+        if (eser) indir(eser); else window.alert('Evren bu cihazda bulunamadı.');
+      }));
+    }
+    if (cubuk.children.length) kutu.parentNode.insertBefore(cubuk, kutu);
+    var k = anahtar();
+    if (sonYer === k) return;
+    sonYer = k;
+    var kayit = null;
+    try { kayit = localStorage.getItem(k); } catch (e) {}
+    var hedef = kayit && !/[?&]sekme=/.test(location.href) && kutu.querySelector('[data-evs-sekme="' + kayit + '"]');
+    if (hedef && !hedef.classList.contains('secili')) hedef.click();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#evrenSayfa [data-evs-sekme]');
+    if (b) try { localStorage.setItem(anahtar(), b.getAttribute('data-evs-sekme')); } catch (x) {}
+  }, true);
+  new MutationObserver(araclar).observe(document.documentElement, { childList: true, subtree: true });
 }());

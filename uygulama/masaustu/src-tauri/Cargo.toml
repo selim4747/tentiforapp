@@ -1,6 +1,6 @@
 [package]
 name = "tentifor-masaustu"
-version = "6.6.4"
+version = "6.6.5"
 description = "TentiFor masaüstü uygulaması"
 authors = ["TentiFor"]
 edition = "2021"

@@ -78,7 +78,7 @@
     var remainder = list.length > 40 ? '<p class="oyun-not">İlk 40 kayıt gösteriliyor; toplam ' + list.length + ' kayıt var.</p>' : '';
     var status = resultMessage || (!online ? 'Çevrimdışı: işlemler cihazında bekliyor.' : !user && list.length ? 'Gönderim için hesabına giriş yap.' : list.length ? 'Gönderime hazır kayıtlar aşağıda.' : 'Bekleyen işlem yok.');
     return '<div class="tf65-sync-backdrop" data-tf65-sync-backdrop><section class="tf65-sync-panel kutu-y" role="dialog" aria-modal="true" aria-labelledby="tf65SyncTitle" tabindex="-1">' +
-      '<header class="tf65-sync-head"><div><span class="oyun-etiket">6.6.4 · Çevrimdışı</span><h2 id="tf65SyncTitle">Eşitleme merkezi</h2></div><button type="button" class="pencere-kapat" data-tf65-sync-close aria-label="Kapat">✕</button></header>' +
+      '<header class="tf65-sync-head"><div><span class="oyun-etiket">6.6.5 · Çevrimdışı</span><h2 id="tf65SyncTitle">Eşitleme merkezi</h2></div><button type="button" class="pencere-kapat" data-tf65-sync-close aria-label="Kapat">✕</button></header>' +
       '<p class="tf65-sync-status" role="status" aria-live="polite">' + escapeHtml(status) + '</p>' +
       '<div class="tf65-sync-summary"><span><b>' + list.length + '</b> bekleyen işlem</span><span>Son başarılı eşitleme: ' + escapeHtml(dateLabel(lastSuccess())) + '</span><span>' + (online ? 'Bağlantı var' : 'Çevrimdışı') + '</span></div>' +
       (list.length ? '<ul class="tf65-sync-list">' + rows + '</ul>' + remainder : '<p class="oyun-not tf65-sync-empty">Kuyruk temiz. Yeni çevrimdışı işlemler burada görünür.</p>') +

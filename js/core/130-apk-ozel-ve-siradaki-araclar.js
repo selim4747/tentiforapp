@@ -402,7 +402,7 @@
         var paket = {
           olusturuldu: new Date().toISOString(),
           cihaz: 'TentiforApp Android Native',
-          surum: (typeof window.veri !== 'undefined' && window.veri && window.veri.surum) || '6.6.4',
+          surum: (typeof window.veri !== 'undefined' && window.veri && window.veri.surum) || '6.6.5',
           zenTaslak: localStorage.getItem('tentifor_zen_taslak') || '',
           bolunmusNot: localStorage.getItem('tf_bolunmus_hizli_not') || '',
           okumaIlerleme: localStorage.getItem('tentiforapp_v50_devam') || '',

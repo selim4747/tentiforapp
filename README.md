@@ -1,4 +1,4 @@
-# TentiforApp — TentiFor (v6.6.4)
+# TentiforApp — TentiFor (v6.6.5)
 
 TentiFor kurgu evrenlerini keşfetme, okuma, oynama ve kurma platformudur. Evren seçilmeden gezinirken varsayılan evren E24’tür.
 
