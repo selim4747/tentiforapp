@@ -1,11 +1,11 @@
 {
   "packageName": "dev.pages.tentiforapp",
-  "version": "6.6.3",
-  "versionCode": 6602,
-  "sizeBytes": 7895922,
-  "sha256": "0f69f7e00907a09edea44decc5c98be8a9e56c803b686cb353cd59ce34d382bf",
+  "version": "6.6.5",
+  "versionCode": 6604,
+  "sizeBytes": 8006258,
+  "sha256": "7098107541219aeac9f44718ab406551a70541f166675fc15ca749adebb0d77b",
   "signingType": "debug",
-  "kod": 6602,
-  "surum": "6.6.3",
-  "boyut": 7895922
+  "kod": 6604,
+  "surum": "6.6.5",
+  "boyut": 8006258
 }
