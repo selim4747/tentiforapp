@@ -80,7 +80,9 @@ assert.match(worker, /'http:\/\/tauri\.localhost'/);
 assert.match(worker, /'https:\/\/tauri\.localhost'/);
 
 // Web çıktısı uygulama katmanını taşımaz.
-assert.equal(fs.existsSync(path.join(root, 'dist', 'js', 'uygulama')), false, 'web dist içinde js/uygulama olmamalı');
+// Tek istisna: canlı sayfadaki APK'nin yüklediği çizim modülü. Tarayıcı onu indirmez.
+assert.deepEqual(fs.readdirSync(path.join(root, 'dist', 'js', 'uygulama')), ['harita-tam-ekran.js']);
+assert.doesNotMatch(read('dist/sw.js'), /js\/uygulama\//, 'web önbelleği uygulama modülünü indirmemeli');
 assert.doesNotMatch(read('dist/index.html'), /js\/uygulama\//, 'web ana sayfası uygulama koduna referans vermemeli');
 
 // APK çıktısı uygulama katmanını ve sürüm etiketini taşır.
@@ -91,7 +93,7 @@ assert.ok(fs.existsSync(path.join(root, 'uygulama/kabuk/www/js/uygulama/harita-t
 assert.match(read('uygulama/kabuk/www/macera/index.html'), /js\/uygulama\/harita-tam-ekran\.js/, 'APK macera sayfası tam ekran harita editörünü yüklemeli');
 assert.match(read('uygulama/kabuk/www/index.html'), /js\/uygulama\/harita-tam-ekran\.js/, 'APK evren atölyesi (SPA) tam ekran harita editörünü yüklemeli');
 assert.match(read('js/uygulama/surum-etiketi.js'), /'Windows'/, 'masaüstü etiketi kullanıcıya Windows demeli');
-assert.equal(fs.existsSync(path.join(root, 'dist', 'js', 'uygulama', 'harita-tam-ekran.js')), false, 'web dist tam ekran harita editörünü içermemeli');
+assert.doesNotMatch(read('dist/index.html'), /harita-tam-ekran/, 'web sayfası tam ekran editörünü yüklememeli');
 assert.match(read('js/engine/evren-harita-coklu.js'), /TentiforEvrenHaritaKopru/, 'evren atölyesi köprüsü bulunmalı');
 assert.match(read('js/uygulama/harita-tam-ekran.js'), /evrenHaritaTamEkranDugmesi/, 'uygulama katmanı evren atölyesi düğmesini tanımlamalı');
 assert.doesNotMatch(read('dist/macera/index.html'), /js\/uygulama\/harita-tam-ekran\.js/, 'web macera sayfası tam ekran harita editörüne referans vermemeli');
