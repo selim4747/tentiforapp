@@ -266,6 +266,7 @@ function tamEkranAc(kopru, secenekler = {}) {
   const parcaBtn = dugmeOlustur("Son parçayı sil");
   const vazgecBtn = dugmeOlustur("Vazgeç");
   onaylaBtn.style.background = "#1C5C96";
+  onaylaBtn.style.color = "#fff";
   onaylaBtn.addEventListener("click", () => taslakKaydet());
   parcaBtn.addEventListener("click", () => { durum.taslak.pop(); onizlemeCiz(); });
   vazgecBtn.addEventListener("click", () => { durum.taslak = []; onizlemeCiz(); durumMesaji("Taslak silindi."); });

@@ -28,7 +28,7 @@ for (const [name, engine] of engines) {
     await page.waitForSelector('.ana-tomye', { timeout: 15000 });
     await page.waitForSelector('#altMenu', { timeout: 15000 });
     await page.waitForSelector('#anaEvrenler .ana-evren-sar .ana-yildiz', { timeout: 15000 });
-    await page.waitForSelector('#tfDockTetik', { timeout: 15000 });
+    await page.waitForSelector('#tfDockTetik', { state: 'attached', timeout: 15000 });
     await page.waitForFunction(() => document.querySelector('#turIpucu')?.nextElementSibling?.matches('.hero-eylem') || document.querySelector('.hero-eylem'), { timeout: 15000 });
 
     const mobile = await page.evaluate(() => {
@@ -99,8 +99,13 @@ for (const [name, engine] of engines) {
       assert.equal(await discovery.locator(`a[href="${href}"]`).isVisible(), true, `${name}: homepage should expose crawlable ${href}`);
     }
     assert.equal(await page.locator('a[href^="#/"]').count(), 0, `${name}: homepage must not emit hash router links`);
-    assert.ok(mobile.quickAccessWidth >= 40 && mobile.quickAccessWidth <= 48 && mobile.quickAccessHeight >= 40 && mobile.quickAccessHeight <= 48, `${name}: floating quick access must not cover the primary CTA with a wide pill`);
-    assert.equal(mobile.quickAccessCoversPrimary, false, `${name}: floating quick access must not overlap the primary CTA`);
+    // Yüzen düğme telefonda gizlidir; içeriği örtmemesi için menüden açılır.
+    assert.equal(mobile.quickAccessWidth, 0, `${name}: floating quick access must stay hidden on mobile`);
+    await page.locator('[data-mobil-menu]').first().click();
+    await page.waitForSelector('[data-menu-yuzen="tfDockTetik"]', { state: 'attached', timeout: 15000 });
+    await page.evaluate(() => document.querySelector('[data-menu-yuzen="tfDockTetik"]').click());
+    assert.equal(await page.locator('#tfDockIcerik').isVisible(), true, `${name}: menu entry must open quick access`);
+    await page.evaluate(() => document.querySelector('[data-dock-kapat]').click());
     assert.match(mobile.quickAccessLabel, /Hızlı Erişim/, `${name}: compact quick access remains screen-reader discoverable`);
     assert.ok(mobile.navHeight >= 60, `${name}: bottom navigation should include safe-area space`);
     assert.equal(mobile.primaryOverlapsNav, false, `${name}: fixed bottom navigation must not cover the home primary CTA`);

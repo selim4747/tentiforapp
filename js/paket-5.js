@@ -11619,6 +11619,35 @@ Telif Hakkı (C) 2026 NJG Games / Tentiforverse. Tüm hakları saklıdır.
   }
   new MutationObserver(kur).observe(document.documentElement, { childList: true, subtree: true });
   kur();
+}());
+
+/* Yüzen düğmelerin menüdeki karşılıkları (telefon). */
+(function () {
+  var OGELER = [['tfOkumaDugme', '◐ Okunabilirlik'], ['tfDockTetik', '⚡ Hızlı Erişim']];
+  function ekle() {
+    var liste = document.querySelector('.mm-sayfalar');
+    if (!liste || !window.matchMedia('(max-width: 760px)').matches) return;
+    OGELER.forEach(function (o) {
+      if (!document.getElementById(o[0]) || liste.querySelector('[data-menu-yuzen="' + o[0] + '"]')) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mm-sayfa';
+      b.setAttribute('data-menu-yuzen', o[0]);
+      b.textContent = o[1];
+      liste.appendChild(b);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-menu-yuzen]');
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var menu = document.querySelector('[data-mobil-menu]');
+    if (menu) menu.click();
+    var hedef = document.getElementById(b.getAttribute('data-menu-yuzen'));
+    if (hedef) hedef.click();
+  }, true);
+  new MutationObserver(ekle).observe(document.documentElement, { childList: true, subtree: true });
 }());;
 /* === js/core/v65-offline-sync-center.js === */
 /* TentiforApp 6.6.3 — çevrimdışı eşitleme merkezi. */
